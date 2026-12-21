@@ -1,0 +1,301 @@
+/* atlas.css: the de-boxing pass. Loaded last so it wins ties.
+   An engraved book, not a dashboard: open type, hairline rules, a neatline around canvases only.
+   Square corners, no gradients, no blur. */
+:root{--topH:52px;--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --ko:-2px 0 var(--bg),2px 0 var(--bg),0 -2px var(--bg),0 2px var(--bg),-2px -2px var(--bg),2px 2px var(--bg),-2px 2px var(--bg),2px -2px var(--bg),-3px 0 var(--bg),3px 0 var(--bg),0 -3px var(--bg),0 3px var(--bg)}
+html{scroll-padding-top:calc(var(--topH) + 20px)}
+
+/* ---------- Boxes off ---------- */
+.panel{background:transparent;border:0}
+.panel::before,.panel::after,.tk{display:none!important}
+
+/* ---------- Kickers and small labels: serif small caps, not tracked mono ---------- */
+.kicker,.kicker.mono,.tally-k,.lab-cap-k,.lyr-k,.lab-lens-k,.sky-lens-k,.sens-used .gold,.blueprint summary{
+  font-family:var(--serif)!important;font-variant-caps:all-small-caps;letter-spacing:.06em!important;text-transform:none!important;font-size:16px!important;font-weight:600;line-height:1.3}
+.kicker{margin-bottom:10px}
+.lab-cap-k,.lyr-k{margin-bottom:4px!important}
+.lab-lens-k,.sky-lens-k{margin-right:6px}
+.dossier-facts dt,.brief-list dt,.lab-stats dt,.lyr-vals dt,.tally-c dt,.sy-lab,.sens-hint,.sky-list .hd,.lab-ctrl label,.lab-prof-k,.sens-spec dt,.lyr-dec li b{
+  font-family:var(--serif)!important;font-variant-caps:all-small-caps;letter-spacing:.06em!important;text-transform:none!important;font-size:15px!important;font-weight:600}
+.sens-hint,.lab-ctrl label{color:var(--mute)}
+.oath-w,.channels a span{font-family:var(--serif);font-style:italic;font-variant-caps:normal;letter-spacing:0;text-transform:none;font-size:17px}
+.channels a span{width:auto;font-size:15px;font-variant-caps:all-small-caps;font-style:normal;letter-spacing:.06em;font-weight:600}
+.hint,.lab-note,.lyr-cap,.lyr-probe,.lyr-hedge,.lyr-dec .lyr-hedge{font-family:var(--serif)!important;font-style:italic;letter-spacing:0!important;font-size:16px!important}
+
+/* ---------- Header: opaque band, hairline, text links ---------- */
+.top{background:var(--bg);border-bottom:1px solid var(--line2);pointer-events:auto;height:var(--topH);padding-top:0;padding-bottom:0}
+.brand{background:none;border:0;padding:0}
+.brand-name{font:600 17px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.1em}
+.top-controls{gap:4px 14px;flex-wrap:nowrap}
+.top-controls .seg,.top-controls>button{background:none}
+
+.seg{border:0;gap:0 2px}
+.seg>*{font:600 16px/1 var(--serif)!important;font-variant-caps:all-small-caps;letter-spacing:.06em!important;text-transform:none!important;
+  border:0!important;background:none!important;color:var(--mute);padding:0 8px;min-height:36px}
+.seg>*+*{border-left:0}
+.seg>*:hover{color:var(--fg)}
+.seg>[aria-pressed="true"],.seg>[aria-current="page"]{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+.btn-pdf,.btn-motion{font:600 16px/1 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em;text-transform:none;
+  border:0;background:none;color:var(--mute);padding:0 8px;min-height:44px}
+.btn-pdf:hover,.btn-motion:hover{background:none;color:var(--fg)}
+.btn-motion[aria-pressed="false"],.btn-motion[aria-pressed="false"]:hover{color:var(--gold);background:none;border:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+
+/* ---------- Buttons: underlined serif links; one outlined call to action ---------- */
+.btn,.sy-ctl .btn,.lab-btns .btn,.lyr-row .btn,.lg-actions .btn{
+  border:0;background:none;color:var(--fg);padding:0 16px 0 0;min-height:44px;flex:0 0 auto;justify-content:flex-start;
+  font:600 18px/1 var(--serif);letter-spacing:.02em;text-transform:none;
+  text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:6px}
+.btn:hover,.btn[aria-pressed="true"],.sy-ctl .btn:hover,.lab-btns .btn:hover,.lyr-row .btn:hover,.lg-actions .btn:hover{background:none;color:var(--gold)}
+.btn:not(:has(span))::after{content:"\2192";margin-left:.4em;color:var(--gold);text-decoration:none;display:inline-block}
+.btn-solid,.btn-solid:hover,.lg-actions .btn-solid{background:none}
+.brief-actions .btn-solid{border:1px solid var(--gold);padding:0 20px;text-decoration:none;color:var(--fg);justify-content:center}
+.brief-actions .btn-solid:hover{border-color:var(--fg);color:var(--fg)}
+.brief-actions .btn-solid::after{display:none}
+.lg-actions .btn,.lg-actions .btn:hover{color:#141312;text-decoration-color:#75520D}
+.lg-actions .btn-solid{border:1px solid #141312;padding:0 18px;text-decoration:none}
+.lg-actions .btn:hover{color:#75520D}
+.sy-ctl .btn:disabled{opacity:.4}
+
+/* ---------- Hero: open type over the engraving ---------- */
+.hero{margin-top:var(--topH);height:calc(100vh - var(--topH));height:calc(100svh - var(--topH));min-height:520px}
+.hero-frame{opacity:.2}
+.hero-frame text{display:none}
+.hero-title{top:clamp(18px,4vh,44px)}
+.hero-title .kicker{background:none;padding:0}
+.dnba{background:none;padding:0;text-shadow:-3px 0 var(--bg),3px 0 var(--bg),0 -3px var(--bg),0 3px var(--bg),-3px -3px var(--bg),3px 3px var(--bg),-3px 3px var(--bg),3px -3px var(--bg)}
+.whisper{background:none;padding:0;text-shadow:-3px 0 var(--bg),3px 0 var(--bg),0 -3px var(--bg),0 3px var(--bg),-2px -2px var(--bg),2px 2px var(--bg),-2px 2px var(--bg),2px -2px var(--bg);font-weight:500}
+.dossier{background:var(--bg);border:0;padding:20px 26px 18px;width:min(450px,calc(100% - 28px));
+  left:0;bottom:0;text-shadow:none}
+.dossier-name{font:500 32px/1 var(--serif);margin-bottom:6px}
+.dossier-role{font-size:17px;line-height:1.35;font-style:italic;margin:0 0 8px}
+.dossier-facts{font:500 16px/1.3 var(--serif)!important;letter-spacing:0;margin:8px 0 8px;gap:3px}
+.dossier-facts.mono{font-family:var(--serif)}
+.dossier-facts div{grid-template-columns:70px 1fr;gap:10px}
+.dossier-facts dt{color:var(--gold)}
+.dossier-facts dd{color:var(--fg)}
+.dossier .proof{display:none!important}
+.dossier-tools{margin:0 0 6px;font:600 15px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--mute)}
+.dossier-cta{gap:4px 18px}
+.dossier-cta .btn{min-height:36px}
+.dossier-links{font:600 15px var(--serif)!important;font-variant-caps:all-small-caps;letter-spacing:.06em!important;text-transform:none!important;margin:2px 0 0}
+.dossier-links a{border-bottom:1px solid var(--gold)}
+
+/* ---------- "I am afraid": a plain engraved link under the whisper ---------- */
+.btn-afraid{display:block;margin:2px 0 0;padding:0 10px 0 2px;min-height:44px;width:fit-content;background:var(--bg);border:0;border-radius:0;color:var(--gold);cursor:pointer;
+  font:600 17px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.08em;text-transform:none;
+  text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:6px}
+.btn-afraid:hover{color:var(--fg)}
+.btn-afraid:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.fx-lines{margin-top:6px;font:italic 500 clamp(18px,2vw,24px)/1.35 var(--serif);color:var(--gold)}
+.fx-lines span{display:block;width:fit-content;background:var(--bg);padding:0 8px 2px 2px}
+
+/* ---------- Tally: top and bottom rules only ---------- */
+.tally{border-top:3px double var(--line2);border-bottom:1px solid var(--line2);padding:24px clamp(14px,3vw,44px) 26px}
+.tally::before,.tally::after{display:none}
+.tally-k{color:var(--gold);margin:0 0 10px}
+.tally-grid{background:none;border:0;gap:0 28px}
+.tally-c{background:none;min-height:0;padding:8px 0 6px;gap:2px}
+.tally-c dd{border-bottom:0;padding-bottom:0}
+.tally-c dt{font:italic 500 17px/1.25 var(--serif)!important;font-variant-caps:normal!important;letter-spacing:0!important;color:var(--mute)}
+.tally dd i{font:italic 500 20px var(--serif);letter-spacing:0;text-transform:none;color:var(--gold)}
+
+/* ---------- Section rhythm: Oxford rule, fleuron, drop caps ---------- */
+.band::before{left:clamp(14px,4vw,64px);right:clamp(14px,4vw,64px);top:0;width:auto;height:5px;transform:none;background:none;border:0;border-top:3px double var(--line2)}
+#sensorium::before,#oaths::before,#ground::before{content:"\2766";left:50%;right:auto;width:auto;height:auto;transform:translate(-50%,-50%);padding:0 18px;background:var(--bg);
+  border:0;font:400 26px/1 var(--serif);color:var(--gold);text-align:center}
+#lidar .lede:first-of-type::first-letter,#ground .lede::first-letter,#frontier .lede::first-letter,#oaths .lede::first-letter{
+  float:left;font-size:3.5em;line-height:.8;padding:.05em .09em 0 0;color:var(--gold);font-weight:500}
+.band-head h2{max-width:20em}
+.pull{border-left:0;padding-left:0;border-top:1px solid var(--gold);padding-top:10px}
+
+/* ---------- Descent cards ---------- */
+.d-card{background:var(--bg);padding:22px 24px 20px;border-top:4px double var(--line2)}
+
+/* ---------- LiDAR ---------- */
+.lab-bar,.sky-bar,.lyr-bar,#layers .lyr-bar{border:0;padding:0 0 12px;font:italic 500 17px/1.35 var(--serif);letter-spacing:0;text-transform:none;color:var(--mute)}
+.lab-bar.mono,.sky-bar.mono{font-family:var(--serif)}
+#layers .lyr-bar{font-size:17px;letter-spacing:0;text-transform:none}
+.lab-title{color:var(--fg)}
+.lab-steps{border:0;gap:6px 24px;overflow-x:auto;padding:5px;margin:-5px;scrollbar-width:none}
+.lab-steps::-webkit-scrollbar{display:none}
+.lab-steps button{flex:none;min-width:0;border:0;min-height:44px;background:none;color:var(--mute);font:600 19px var(--serif);letter-spacing:.02em;text-transform:none;padding:0 2px}
+.lab-steps button b{font-variant-caps:normal;font-style:italic;font-weight:500}
+.lab-steps button[aria-selected="true"]{background:none;color:var(--gold)}
+.lab-steps button[aria-selected="true"]::after{height:1px;bottom:6px}
+.lab-steps button .bar{display:none}
+#lidar .lab-lens{border:0;padding:4px 0 10px}
+#lidar .lab-lens-note{font:italic 500 16px var(--serif);letter-spacing:0;color:var(--mute)}
+.lab-view{border:0}
+#terrain,#profile,#layers canvas,#sky{box-shadow:0 0 0 1px var(--line2)}
+.lab-caption,.lab-cell{position:static;background:none;border:0;padding:12px 0 0;max-width:none;pointer-events:auto}
+.lab-cell{font:italic 500 16px/1.4 var(--serif)!important;letter-spacing:0;padding-top:4px}
+.lab-caption p{font-size:18px}
+.lab-side{padding:0 0 0 26px}
+.lab-stats div{border-top:1px solid var(--line)}
+.lab-profile{border:0;padding:20px 0 6px}
+.lab-note{border:0;padding:8px 0 0}
+.lab-ctrl label{color:var(--mute)}
+@media (hover:none),(max-width:760px){
+  #lab-hint .hint-fine{display:none}
+}
+
+#lab-hint .hint-touch{display:none}
+@media (hover:none),(max-width:760px){#lab-hint .hint-touch{display:inline}}
+
+/* ---------- Layers ---------- */
+#layers .lyr-view{border:0}
+#layers canvas{outline-offset:6px}
+#layers .lyr-rot{position:static;justify-content:flex-end;padding-top:6px}
+#layers .lyr-side{padding:0 0 0 26px}
+#layers .lyr-bar span:first-child{color:var(--gold)}
+#layers .lyr-vals{border-top:1px solid var(--line)}
+#layers .lyr-dec{border-top:1px solid var(--gold)}
+#layers .lyr-ctl{border-top:1px solid var(--line);padding:16px 0 4px}
+#layers .lyr-stops button{font:600 18px/1 var(--serif);letter-spacing:.03em;text-transform:none;min-height:44px}
+#layers .lyr-swipe{font:600 15px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em;text-transform:none}
+#layers .lyr-cap{padding:6px 0 0}
+
+/* ---------- Sensorium ---------- */
+.sens-seg{display:flex;flex-wrap:wrap;gap:0 14px;width:100%}
+.sens-seg>button{flex:none}
+.sens-seg>button b{font-style:italic}
+.sens-stage{overflow:visible}
+.sens-cap{border-top:0;padding-top:20px}
+.sens-spec{border:0;border-top:1px solid var(--line2);padding:8px 0 0;font:500 16px var(--serif);letter-spacing:0;text-transform:none}
+.sens-spec div{font-size:16px}
+
+/* ---------- Systems ---------- */
+.blueprint summary{color:var(--gold)}
+.blueprint ol{font-family:var(--serif);font-size:16px}
+
+/* ---------- Sky ---------- */
+.sky-lens{border:0;padding:0 0 8px;gap:0 22px;font-family:var(--serif)}
+.sky-lens button{border:0;background:none;color:var(--mute);font:600 18px var(--serif);letter-spacing:.02em;padding:0 2px;min-height:44px;text-align:left}
+.sky-lens button:hover{color:var(--fg)}
+.sky-lens button[aria-pressed="true"]{background:none;color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+.sky-bar{padding-bottom:14px}
+.sky-status{font:italic 500 17px var(--serif);letter-spacing:0}
+.sky-legend{font:italic 500 15px var(--serif);letter-spacing:0}
+.sky-stage,.sky-stage #sky{border:0}
+.sky-hint{position:static;transform:none;background:none;border:0;padding:8px 0 0;font:italic 500 16px var(--serif);letter-spacing:0;text-transform:none;text-align:center;white-space:normal;color:var(--gold)}
+.sky-panel{padding:0 0 0 26px}
+.sky-list button{border:0;border-bottom:1px solid var(--line);padding:9px 0;font-family:var(--serif);font-size:17px;letter-spacing:0}
+.sky-list button:hover,.sky-list button[aria-pressed="true"]{border-color:var(--gold)}
+.sky-list .ev{border-left:1px solid var(--gold);font-family:var(--serif);font-size:16px}
+
+/* ---------- Plates, ring, map ---------- */
+.plate-frame{border:0;padding:0;background:none}
+.plate-cap{border:0;padding:8px 0 0;margin-top:0;font:italic 500 17px/1.3 var(--serif);letter-spacing:0;text-transform:none;color:var(--mute)}
+#oaths .oaths-fig{border:0}
+.survey-next{position:static;border:0;background:none;padding:10px 0 0;font:italic 500 18px var(--serif);letter-spacing:0;text-align:right;pointer-events:auto}
+.survey-next .gold{font-style:normal}
+.channels a{border:0;border-bottom:1px solid var(--line2);padding:0 2px}
+.brief{padding:0}
+.brief-list{font:500 17px/1.35 var(--serif)}
+.brief-list.mono{font-family:var(--serif)}
+.sy-fig canvas{border:0;box-shadow:0 0 0 1px var(--line)}
+
+/* ---------- Dock: a quiet running footer ---------- */
+.dock{border-top:1px solid var(--line)}
+.dock-links,.dock-chapters{font:600 16px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em;text-transform:none;gap:6px}
+.dock a,.dock button{font-variant-caps:all-small-caps}
+.dock-chapters a{font-size:16px;color:var(--mute)}
+.dock-chapters a.on{background:none;color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+.dock-chapters a.on::before{content:"";width:5px;height:5px;background:var(--gold);transform:rotate(45deg);margin-right:7px}
+
+/* ---------- Ledger header controls keep the same plain links ---------- */
+html[data-view="ledger"] .top{background:var(--bg)}
+
+/* ---------- Tablet and down ---------- */
+@media screen and (max-width:1080px){
+  .lab-view,#sky,.sky-stage{border:0}
+  .lab-side,#layers .lyr-side,.sky-panel{padding:18px 0 0}
+}
+@media screen and (max-width:900px){
+  #layers .lyr-view{border:0}
+}
+@media screen and (max-width:760px){
+  :root{--topH:48px}
+  .top-controls{gap:0 4px}
+  .seg>*,.btn-pdf,.btn-motion{padding:0 6px;font-size:15px!important}
+  .hero{margin-top:var(--topH);min-height:calc(100svh - var(--topH));padding:0 14px 22px;gap:10px}
+  .hero{height:auto;padding-top:100svh}
+  .hero-title{position:absolute;left:14px;top:18px;margin:0;max-width:calc(100% - 28px)}
+  .dossier{position:relative;width:100%;margin-top:0;left:auto;right:auto;bottom:auto;padding:12px 0 0;text-shadow:none;border-top:1px solid var(--line2)}
+  .dossier-facts{font-size:15.5px!important}
+  .lab-caption,.lab-cell{border:0}
+  .lab-steps button,.sky-lens button,.seg>*,#layers .lyr-stops button,.sens-seg>button,.lab-lens .seg>*,.sy-ctl .btn,.btn,.btn-pdf,.btn-motion{min-height:44px}
+  #lidar .lab-lens .seg>*{min-height:44px;flex:0 0 auto;justify-content:flex-start;padding:0 8px 0 0}
+  #lidar .lab-lens .seg{width:auto}
+  .sens-seg{display:flex;grid-template-columns:none}
+  .sens-seg>button{padding:0 2px;font-size:16px!important}
+  .sens-seg>button:nth-child(n+5){border-top:0}
+  .sky-lens button{flex:0 0 auto;padding:0 2px;font-size:17px}
+  .sky-stage{border:0}
+  .band::before{left:14px;right:14px}
+  .lab-side{padding:16px 0 0}
+  .survey-next{text-align:left}
+  .dock{display:none}
+  /* descent: a cleared band at the foot of each stop (like the hero cartouche); the drawing stays in the top half */
+  .d-step,.d-step:first-child,.d-step:last-child{min-height:100svh;padding:0;align-items:flex-end}
+  .d-card{background:var(--bg);border:0;border-top:1px solid var(--line2);padding:12px 16px calc(14px + env(safe-area-inset-bottom));width:100%;max-height:60svh;overflow-y:auto;overscroll-behavior:contain;text-shadow:none}
+  .d-card h2{font-size:22px;margin-bottom:.25em}
+  .d-card h3{font-size:20px;margin-bottom:.25em}
+  .d-card p,.d-card li,.d-card ul{font-size:16px!important;line-height:1.3}
+  .d-card p{margin-bottom:.4em}
+  .d-card ul{padding-left:1.1em}
+  .d-card li{margin:.12em 0}
+  .d-card .pull,.d-card .hint{font-size:14px!important}
+  .d-card .kicker{font-size:14px!important;margin-bottom:3px}
+}
+@media screen and (max-width:440px){
+  .top{padding-left:10px;padding-right:10px}
+  .brand-name{display:none}
+}
+@media print{.btn-afraid,.fx-lines{display:none}}
+@media screen and (max-width:760px){.dossier{background:none;padding:12px 0 0}}
+
+/* ---------- Systems: Build I Slack bots (ranking + mineralization maps), de-boxed ---------- */
+.sy-fig canvas{box-shadow:none;border:0;background:none}
+.sy-figs{display:grid;gap:18px;min-width:0}
+.sy-figs .sy-fig{min-width:0}
+.sy-wide{margin-bottom:12px}
+#sy-c2{cursor:pointer}
+.sy-out{min-height:4.2em;overflow-wrap:anywhere}
+@media screen and (max-width:760px){.sy-figs{gap:10px}}
+/* Systems, Build I: two-bot post text, sticky scrubber on narrow screens, scroll margins */
+#systems{scroll-margin-top:72px}
+#sy-c2{scroll-margin-top:110px}
+.sy-out{white-space:pre-line;font-size:13px;line-height:1.5;min-height:6.5em;letter-spacing:.02em}
+.sy-date{display:none;font-size:13px;letter-spacing:.06em;color:var(--gold);flex:0 0 auto}
+@media screen and (max-width:1080px){
+  .sy-slack{display:flex;flex-direction:column}
+  .sy-slack .sy-txt{display:contents}
+  .sy-slack .sy-figs{order:2;margin-top:10px}
+  .sy-slack .blueprint{order:3}
+  .sy-slack .sy-ctl{position:sticky;top:calc(var(--topH) + 6px);z-index:6;background:var(--bg);padding:4px 0;margin:6px 0;flex-wrap:nowrap}
+  .sy-slack .sy-ctl .btn{flex:0 0 auto}
+  .sy-slack .sy-ctl input[type=range]{flex:1 1 auto;min-width:80px}
+  .sy-date{display:inline}
+}
+
+/* ---------- Audit pass ---------- */
+/* Short laptop screens (761px+ wide, <=900px tall): the cartouche must never cover the title block (title, whisper, "I am afraid", scare lines) */
+@media screen and (min-width:761px) and (max-height:900px){
+  .dossier{padding:14px 22px 12px}
+  .dossier-name{font-size:28px;margin-bottom:4px}
+  .dossier-role{font-size:15px;line-height:1.3;margin:0 0 4px}
+  .dossier-facts{font-size:14.5px!important;margin:4px 0;gap:1px}
+  .dossier-facts div{grid-template-columns:62px 1fr;gap:8px}
+  .dossier-tools{display:none}
+  .dossier-links{margin:0}
+}
+@media screen and (min-width:761px) and (max-height:800px){.dossier-role{display:none}}
+@media screen and (min-width:761px) and (max-height:680px){.dossier-links{display:none}}
+/* Dock: step down so all ten chapters fit from 761px */
+@media screen and (min-width:761px) and (max-width:1080px){
+  .dock{gap:6px;padding-left:12px;padding-right:12px}
+  .dock-links,.dock-chapters{gap:0;letter-spacing:.02em;font-size:14px}
+  .dock-chapters a{font-size:14px;padding:0 5px}
+  .dock a,.dock button{padding:0 5px}
+}

@@ -1,0 +1,22 @@
+/* frontier section styles: the plate is nearly square, so give it room without letting it dwarf the viewport */
+#frontier-map{height:min(1080px,118svh);min-height:640px}
+/* phones: js/frontier.js sets the exact height, so the cartouche sits right under the map */
+@media screen and (max-width:760px){
+  #frontier-map{height:min(150vw,80svh);min-height:0}
+}
+
+/* traverse readout under the plate: mono, two quiet lines */
+.survey-trav{margin:0;padding:10px 0 0;font:500 11px/1.6 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.02em;color:var(--mute)}
+.survey-trav[hidden]{display:none}
+.survey-trav span{display:block}
+.survey-trav .tv1{color:var(--gold)}
+@media screen and (max-width:760px){.survey-trav{font-size:10px;padding-top:8px}}
+
+/* Hiring brief (replaces the old composer) */
+.brief{padding:20px 22px}
+.brief h3{font-size:clamp(24px,2.6vw,32px);margin:6px 0 12px}
+.brief-list{margin:0 0 16px;display:grid;gap:8px;font-size:12px;letter-spacing:.03em}
+.brief-list div{display:grid;grid-template-columns:56px 1fr;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.brief-list dt{color:var(--gold);text-transform:uppercase;letter-spacing:.14em}
+.brief-list dd{margin:0;color:var(--fg)}
+.brief-actions{display:flex;gap:10px;flex-wrap:wrap}

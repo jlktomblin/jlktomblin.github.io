@@ -1,0 +1,14 @@
+/* hero.css: overrides for the hero in site.css */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media screen and (min-width:761px) and (max-height:900px){
+  .dnba{font-size:clamp(48px,min(10vw,14.5vh),150px)}
+  .hero .proof{display:none}
+}
+/* short screens: the scare's text lines must not reach the dossier */
+@media screen and (min-width:761px) and (max-height:800px){
+  .dnba{font-size:clamp(44px,min(10vw,11vh),150px)}
+}
+@media screen and (max-width:760px){
+  #angel{bottom:auto;height:100svh}
+}

@@ -1,0 +1,39 @@
+/* sensorium.css: instrument plates + sensed signal */
+.sens{display:grid;gap:14px}
+.sens-seg{width:100%}
+.sens-seg>button{flex:1 1 auto;justify-content:center;white-space:nowrap}
+.sens-seg>button b{font-weight:600;opacity:.6;margin-right:6px}
+.sens-seg>button[aria-pressed="true"] b{opacity:1}
+.sens-stage{padding:0;overflow:hidden}
+.sens-stage canvas{width:100%;height:480px;cursor:grab;touch-action:pan-y}
+.sens-stage canvas:active{cursor:grabbing}
+.sens-stage canvas:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
+.sens-cap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;border-top:1px solid var(--line2);padding-top:18px}
+.sens-cap h3{font-size:clamp(22px,2.4vw,30px);margin:.1em 0 .25em;letter-spacing:.01em}
+.sens-cap .kicker{margin:0}
+.sens-sense{color:var(--mute);margin:0 0 .6em;max-width:36em}
+.sens-used{margin:0;max-width:36em}
+.sens-used .gold{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-right:.6em}
+.sens-spec{margin:0;border:1px solid var(--line2);padding:10px 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.sens-spec div{display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-bottom:1px solid var(--line)}
+.sens-spec div:last-child{border-bottom:0}
+.sens-spec dt{color:var(--mute)}
+.sens-spec dd{margin:0;text-align:right}
+.sens-hint{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0}
+@media screen and (max-width:760px){
+  .sens-stage canvas{height:640px}
+  .sens-cap{grid-template-columns:1fr;gap:16px}
+  .sens-seg{display:grid;grid-template-columns:repeat(4,1fr)}
+  .sens-seg>button{padding:0 2px;font-size:10px;letter-spacing:.04em;min-height:40px}
+  .sens-seg>button b{margin-right:4px}
+  .sens-seg>button:nth-child(5){border-left:0}
+  .sens-seg>button:nth-child(n+5){border-top:1px solid var(--line2)}
+}
+
+/* ---- one spread: no boxes, the two halves share a gutter ---- */
+#sensorium .sens-stage{border:0;background:transparent;box-shadow:none}
+#sensorium .sens-stage canvas{height:clamp(440px,calc(100vh - 200px),600px);height:clamp(440px,calc(100svh - 200px),600px);box-shadow:none;display:block;outline-offset:2px}
+@media screen and (max-width:760px){
+  #sensorium .sens-stage canvas{height:clamp(600px,calc(100vh - 130px),700px);height:clamp(600px,calc(100svh - 130px),700px)}
+}
+@media print{#sensorium .sens-stage canvas{height:460px}}

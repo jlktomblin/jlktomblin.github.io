@@ -1,0 +1,66 @@
+/* tally.css: "by the numbers" ledger plate between the hero and the descent */
+.tally{position:relative;z-index:3;background:var(--bg);padding:26px clamp(14px,3vw,44px) 30px;border-top:1px solid var(--line2)}
+.tally::before{content:"";position:absolute;left:0;right:0;top:4px;border-top:1px solid var(--line)}
+.tally::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:1px solid var(--line2)}
+.tally-k{margin:0 0 16px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.tally-grid{margin:0;display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line2);border:1px solid var(--line2)}
+.tally-c{background:var(--bg);padding:16px 14px 14px;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:8px;min-height:118px}
+.tally-c dt{font-size:10.5px;line-height:1.35;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tally-c dd{margin:0;display:flex;align-items:baseline;gap:6px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.tally .tn{font:500 clamp(46px,5.4vw,84px)/.95 "Cormorant Garamond",Georgia,serif;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums;color:var(--fg);font-style:normal}
+.tally dd i{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--gold);font-style:normal;text-transform:uppercase}
+@media screen and (max-width:1000px){.tally-grid{grid-template-columns:repeat(3,1fr)}}
+@media screen and (max-width:560px){
+  .tally-grid{grid-template-columns:repeat(2,1fr)}
+  .tally-c{min-height:104px;padding:12px 10px}
+  .tally .tn{font-size:clamp(44px,15vw,64px)}
+}
+/* keep each cell opaque so the grid's divider colour never shows through; fade the contents instead */
+.tally-c.reveal{opacity:1;transform:none}
+.tally-c.reveal>*{opacity:0;transform:translateY(10px);transition:opacity .8s ease,transform .8s ease}
+.tally-c.reveal.in>*{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .tally-c.reveal>*{opacity:1;transform:none;transition:none}
+}
+html.still .tally-c.reveal>*{opacity:1;transform:none;transition:none}
+/* field-book tally marks: hand-ruled five-bar gates under each number, last gate gold */
+.tally-c dd{flex-wrap:wrap}
+.tally-m{flex:0 0 100%;display:block;margin-top:10px;padding-bottom:7px;border-bottom:1px solid var(--line2)}
+.tally-g{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:flex-end}
+.tally-g svg{display:block;overflow:visible;flex:none}
+.tally-g line{stroke:var(--fg);stroke-width:1.1;stroke-linecap:butt;fill:none;stroke-dasharray:1 2;stroke-dashoffset:0;opacity:.85}
+.tally-g .fin line{stroke:var(--gold);opacity:1}
+.tally-l{display:block;margin-top:6px;font:500 9.5px/1.3 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+@media screen and (max-width:560px){.tally-g{gap:4px 7px}.tally-l{font-size:9px;letter-spacing:.05em}}
+@media print{.tally{display:none}}
+/* descent woodcut */
+#descent .d-stage{background:var(--bg)}
+/* more road between stops, so each fall has room to be seen */
+@media screen{#descent .d-step+.d-step{margin-top:55vh;margin-top:55svh}}
+@media screen and (max-width:760px){#descent .d-step+.d-step{margin-top:35vh;margin-top:35svh}}
+#descent-fly{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* cards arrive with their stop and leave the same way. Opacity only hides them from the eye: they stay
+   in the reading and tab order, and focus brings one straight back. */
+@media screen{
+  #descent.d-armed .d-card{opacity:1;transform:none;clip-path:inset(-3px);transition:opacity .3s ease,transform .3s ease,clip-path .3s ease}
+  html:not(.still) #descent.d-armed .d-card:not(.d-on):not(:focus-within){opacity:0;transform:translateX(-28px);clip-path:inset(-3px 100% -3px -3px)}
+}
+@media (prefers-reduced-motion:reduce){#descent.d-armed .d-card{transition:none}}
+#descent .d-hud{top:66px;right:12px;background:var(--bg);padding:7px 10px 8px;letter-spacing:.1em}
+#descent .d-hud .d-hud-scale{display:block;margin:0;padding:0;background:none;font-size:11px}
+#descent .d-hud b{display:block;font-size:15px;letter-spacing:.06em}
+#descent .d-scalebar{margin:5px 0 0 auto;padding:0;background:none;font-size:11px}
+#descent .d-rail{right:12px;gap:0;background:var(--bg);padding:2px 10px}
+#descent .d-rail a{font-size:11px;gap:9px;min-height:40px;padding:0}
+#descent .d-rail a span{padding:0;background:none}
+#descent .d-rail a::after{width:7px;height:7px}
+@media screen and (min-width:761px){
+  #descent .d-card{width:min(440px,100%)}
+}
+@media screen and (max-width:760px){
+  #descent .d-hud{left:10px;right:auto;top:60px;text-align:left;padding:5px 8px 6px}
+  #descent .d-hud .d-hud-scale{font-size:0;letter-spacing:0}
+  #descent .d-hud b{font-size:13px}
+  #descent .d-hud>p{margin-left:0}
+  #descent .d-scalebar{margin:3px 0 0;justify-content:flex-start}
+}

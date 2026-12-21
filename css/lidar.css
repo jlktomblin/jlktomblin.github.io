@@ -1,0 +1,12 @@
+/* lidar section styles: lens bar */
+#lidar [hidden]{display:none!important}
+#lidar .lab-lens{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line2)}
+#lidar .lab-lens-k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+#lidar .lab-lens .seg>*{min-height:44px}
+#lidar .lab-lens-note{flex:1;min-width:200px;font-size:11px;letter-spacing:.04em;color:var(--mute);line-height:1.4}
+@media screen and (max-width:760px){
+  #lidar .lab-lens{padding:8px 12px;gap:8px}
+  #lidar .lab-lens .seg{width:100%}
+  #lidar .lab-lens .seg>*{flex:1 1 auto;justify-content:center;padding:0 6px;min-height:40px}
+  #lidar .lab-lens-note{min-width:0;flex-basis:100%}
+}

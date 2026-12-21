@@ -1,0 +1,30 @@
+/* oaths.css: five principles, each a woodcut medallion cut in as you reach it */
+#oaths{padding-top:clamp(64px,9vh,100px);padding-bottom:clamp(56px,8vh,90px)}
+#oaths .oaths{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,80px);align-items:start}
+#oaths .oaths-fig{position:sticky;top:11vh;height:min(76vh,640px);margin:0;border:1px solid var(--line)}
+#oaths .oaths-fig canvas{display:block;width:100%;height:100%}
+#oaths .oaths-list{list-style:none;margin:0;padding:0}
+#oaths .oath{display:flex;align-items:center;border-top:1px solid var(--line);padding:34px 0}
+#oaths .oath:last-child{border-bottom:1px solid var(--line)}
+#oaths .oath-mini{display:none;width:104px;height:104px}
+#oaths .oath-body{transition:opacity .5s}
+#oaths .oath-n{color:var(--gold);font-size:12px;letter-spacing:.2em;margin:0 0 6px}
+#oaths .oath-t{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(30px,3.4vw,48px);line-height:1.08;margin:.1em 0 .45em;text-wrap:balance}
+#oaths .oath-k{color:var(--mute);font-size:17px;max-width:34em;margin:0 0 10px}
+#oaths .oath-w{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg);margin:0}
+@media screen and (min-width:761px){
+  #oaths .oath .oath-body{opacity:.55}
+  #oaths .oath.on .oath-body{opacity:1}
+}
+@media screen and (max-width:760px){
+  #oaths .oaths{grid-template-columns:minmax(0,1fr);gap:20px}
+  #oaths{padding-top:52px;padding-bottom:40px}
+  #oaths .oaths-list{order:1}
+  #oaths .oaths-fig{order:2;position:static;height:auto;aspect-ratio:1/1;max-width:340px;width:100%;margin:0 auto}
+  #oaths .oath{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start;padding:18px 0}
+  #oaths .oath-mini{display:block}
+  #oaths .oath-t{font-size:28px}
+  #oaths .oath-k{font-size:16px}
+}
+#oaths .oath-w a{color:var(--gold);text-decoration:none;border-bottom:1px solid var(--line2);display:inline-flex;align-items:flex-end;min-height:44px;padding-bottom:2px}
+#oaths .oath-w a:hover{border-bottom-color:var(--gold)}

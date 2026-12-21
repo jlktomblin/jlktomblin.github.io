@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jonathan Tomblin | Field Agronomy, LiDAR &amp; GIS, Environmental Management</title>
+<meta name="description" content="Jonathan Tomblin: Environmental Management co-op at the University of Guelph. Field agronomy, LiDAR and geospatial data, and the tools that turn a field into a decision. Looking toward ag-tech and precision agriculture, GIS and environmental data, and land-use planning and policy. Next: Excess Soil Coordinator (co-op) at Amrize.">
+<link rel="canonical" href="https://jlktomblin.github.io/">
+<meta name="theme-color" content="#0B0B0C">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Jonathan Tomblin | Do not be afraid. It's just a resume.">
+<meta property="og:site_name" content="Jonathan Tomblin">
+<meta property="og:description" content="Environmental Management co-op, University of Guelph. Three field terms at an ag-robotics startup, LiDAR and GIS, Python and SQL tools. Aimed at ag-tech, GIS and land-use planning. Next: Excess Soil Coordinator (co-op), Amrize.">
+<meta property="og:image" content="https://jlktomblin.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An engraved eye inside a gold surveying ring beside the words: Do not be afraid. It's just a resume.">
+<meta property="og:url" content="https://jlktomblin.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jlktomblin.github.io/assets/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230B0B0C'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23EDE6D6' stroke-width='3'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='8' fill='%23EDE6D6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%230B0B0C'/%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23C9A24B' stroke-width='2' stroke-dasharray='2 4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Jacquard+24&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/site.css?v=33">
+<link rel="stylesheet" href="css/lidar.css?v=33">
+<link rel="stylesheet" href="css/layers.css?v=33">
+
+<link rel="stylesheet" href="css/sensorium.css?v=33">
+<link rel="stylesheet" href="css/systems.css?v=33">
+<link rel="stylesheet" href="css/sky.css?v=33">
+<link rel="stylesheet" href="css/frontier.css?v=33">
+<link rel="stylesheet" href="css/oaths.css?v=33">
+<link rel="stylesheet" href="css/hero.css?v=33">
+<link rel="stylesheet" href="css/tally.css?v=33">
+<link rel="stylesheet" href="css/plates.css?v=33">
+<link rel="stylesheet" href="css/atlas.css?v=33">
+<link rel="stylesheet" href="css/ground.css?v=33">
+<link rel="stylesheet" href="css/finale.css?v=33">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Jonathan Tomblin","jobTitle":"Environmental Management Co-op Student","alumniOf":{"@type":"CollegeOrUniversity","name":"University of Guelph"},"address":{"@type":"PostalAddress","addressRegion":"ON","addressCountry":"CA"},"url":"https://jlktomblin.github.io/","sameAs":["https://www.linkedin.com/in/jonathan-tomblin/","https://github.com/jlktomblin"],"knowsAbout":["Agronomy","LiDAR","GIS","QGIS","ArcGIS","Soil sampling","Drone imagery","NDVI","Python","SQL","Excess soil management"]}
+</script>
+<script>try{localStorage.removeItem('jt-realm');document.documentElement.dataset.realm='obsidian';if(location.hash==='#ledger')document.documentElement.dataset.view='ledger'}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#ledger">Skip to resume</a>
+<a class="skip" href="#descent">Skip to content</a>
+
+<header class="top" id="top">
+  <a class="brand" href="#signal" aria-label="Jonathan Tomblin, back to the top">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">J. TOMBLIN</span>
+  </a>
+  <div class="top-controls">
+    <div class="seg view-seg" role="group" aria-label="View">
+      <a href="#codex" data-view-link="codex" aria-current="page">Portfolio</a>
+      <a href="#ledger" data-view-link="ledger">Resume</a>
+    </div>
+    <button type="button" class="btn-pdf" data-print>PDF</button>
+    <button type="button" class="btn-motion" aria-pressed="true" title="Pause or resume all animation">Motion</button>
+  </div>
+</header>
+
+<main>
+<div id="codex">
+
+<!-- ============ 00 · SIGNAL ============ -->
+<section id="signal" class="hero" aria-labelledby="hero-title">
+  <canvas id="angel" role="img" aria-label="A one-bit engraving of an angel made of interlocking wheels covered in eyes, six wings, and a gold halo, towering over a tiny figure on a cliff. The central eye follows your pointer."></canvas>
+  <svg class="hero-frame" aria-hidden="true" preserveAspectRatio="none"><g id="frame-ticks"></g></svg>
+
+  <div class="hero-title">
+    <h1 id="hero-title"><span class="dnba">Do not<br>be afraid.</span></h1>
+    <p class="whisper">It&rsquo;s just a resume.</p>
+    <button type="button" class="btn-afraid" id="afraid">I am afraid</button>
+    <div class="fx-lines" id="fx-lines" aria-hidden="true"></div>
+  </div>
+  <p class="sr" id="fx-status" role="status" aria-live="polite"></p>
+
+  <div class="dossier">
+    <p class="dossier-name">Jonathan Tomblin</p>
+    <p class="dossier-role">I stand in fields with farmers in the morning and turn what we found into maps, tools and decisions by the afternoon.</p>
+    <dl class="dossier-facts mono">
+      <div><dt>Next</dt><dd>Excess Soil Coordinator (co-op), Amrize · Winter and Summer 2027</dd></div>
+      <div><dt>Field</dt><dd>3 co-op terms, Upside Robotics · about 40 fields · 200+ drone flights · findings to the CEO &amp; CTO</dd></div>
+      <div><dt>School</dt><dd>Environmental Management, University of Guelph · 2028</dd></div>
+      <div><dt>Range</dt><dd>Wherever the journey takes</dd></div>
+      <div><dt>Open to</dt><dd>full-time roles from 2028</dd></div>
+    </dl>
+    <p class="dossier-tools">QGIS · ArcGIS Pro · Pix4D · Python · SQL</p>
+    <ul class="proof mono" aria-label="Proof at a glance">
+      <li>Python + SQL dashboards</li><li>LiDAR · QGIS · ArcGIS</li><li>TC drone pilot</li><li>Soil · tissue sampling</li><li>Full G · WHMIS</li>
+    </ul>
+    <div class="dossier-cta">
+      <a class="btn btn-link" href="#descent">Descend <span aria-hidden="true">↓</span></a>
+      <a class="btn btn-link" href="#ledger">Resume / PDF</a>
+    </div>
+    <p class="dossier-links mono"><a href="https://www.linkedin.com/in/jonathan-tomblin/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/jlktomblin" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+
+</section>
+
+<!-- ============ BY THE NUMBERS ============ -->
+<section id="tally" class="tally" aria-label="By the numbers">
+  <p class="tally-k mono">Upside Robotics · 2025 to 2026</p>
+  <dl class="tally-grid">
+    <div class="tally-c reveal"><dt class="mono">fields worked</dt><dd><b class="tn" data-to="40" data-noun="fields">40</b></dd></div>
+    <div class="tally-c reveal"><dt class="mono">drone flights</dt><dd><b class="tn" data-to="200" data-noun="flights" data-suf="+">200+</b></dd></div>
+    <div class="tally-c reveal"><dt class="mono">soil and tissue samples</dt><dd><b class="tn" data-to="1000" data-noun="samples" data-suf="s">1000s</b></dd></div>
+    <div class="tally-c reveal"><dt class="mono">field range, Chatham to Paisley</dt><dd><b class="tn" data-to="224" data-noun="km">224</b><i>km</i></dd></div>
+    <div class="tally-c reveal"><dt class="mono">co-op terms</dt><dd><b class="tn" data-to="3" data-noun="terms">3</b></dd></div>
+    <div class="tally-c reveal"><dt class="mono">people at a field day</dt><dd><b class="tn" data-to="100" data-noun="people" data-suf="+">100+</b></dd></div>
+  </dl>
+</section>
+
+<!-- ============ I · DESCENT ============ -->
+<section id="descent" aria-labelledby="descent-title">
+  <div class="d-stage">
+    <canvas id="descent-canvas" aria-hidden="true"></canvas>
+    <canvas id="descent-fly" aria-hidden="true"></canvas>
+    <div class="d-hud mono" aria-hidden="true">
+      <p class="d-hud-scale">FIELD OF VIEW <b id="d-scale">450 km</b></p>
+      <div class="d-scalebar"><i id="d-bar"></i><span id="d-bar-label">100 km</span></div>
+    </div>
+    <nav class="d-rail mono" aria-label="Descent stops">
+      <a href="#stop-orbit" data-stop="0"><span>450 km</span></a>
+      <a href="#stop-drone" data-stop="1"><span>120 m</span></a>
+      <a href="#stop-row" data-stop="2"><span>1.5 m</span></a>
+      <a href="#stop-leaf" data-stop="3"><span>0.3 m</span></a>
+      <a href="#stop-cell" data-stop="4"><span>40 µm</span></a>
+    </nav>
+  </div>
+  <div class="d-steps">
+    <article class="d-step" id="stop-orbit">
+      <div class="d-card panel reveal">
+        <p class="kicker mono">The descent · 450 km</p>
+        <h2 id="descent-title">From orbit to one cell of one leaf.</h2>
+        <p>Southwestern Ontario: drumlins, tile drains, the Grand and the Thames. I grew up in rural Perth County, and my field work has taken me all over Ontario, on concession roads in every season.</p>
+        <p class="pull">&ldquo;I can direct a truck driver, work through a design with an engineer, and present data to an executive. I have done all three.&rdquo;</p>
+        <p class="hint mono">Keep scrolling: each stop is closer. <a href="#lidar">Skip to the LiDAR lab ↓</a></p>
+      </div>
+    </article>
+    <article class="d-step" id="stop-drone">
+      <div class="d-card panel reveal">
+        <p class="kicker mono">Upside Robotics · Agronomy co-op · 120 m above ground</p>
+        <h3>Trial blocks, seen by a certified drone pilot.</h3>
+        <ul>
+          <li>Three co-op terms at an agricultural robotics startup building autonomous fertilizer robots, 2025 to 2026.</li>
+          <li>Built research trial blocks, flew 200+ drone flights and ran NDVI/NDRE analysis; processed orthomosaics in Pix4D, QGIS and ArcGIS into maps that helped decide which fields got visited first.</li>
+          <li>Ran a proof of concept comparing satellite radar (SAR) with drone revisits for plot trials; the drone's finer resolution won, so the work stayed with the drone.</li>
+        </ul>
+      </div>
+    </article>
+    <article class="d-step" id="stop-row">
+      <div class="d-card panel reveal">
+        <p class="kicker mono">Crop rows · 1.5 m</p>
+        <h3>I measured the field until the problem spots showed.</h3>
+        <ul>
+          <li>Crop walks, pest and disease ID, and thousands of soil and plant-tissue samples across about 40 fields, in rain or shine, every sample ID logged before leaving the field.</li>
+          <li>Installed and calibrated soil-moisture sensors and weather stations; assembled, deployed and troubleshot the robots, remotely over SSH.</li>
+          <li>Presented findings regularly to the CEO, CTO and founding agronomist. The maps helped decide which fields got visited first.</li>
+          <li>Represented the company at field days, spoke to crowds of 100+, and worked alongside agronomists from OMAFA, the University of Guelph, Bayer and Corteva.</li>
+        </ul>
+      </div>
+    </article>
+    <article class="d-step" id="stop-leaf">
+      <div class="d-card panel reveal">
+        <p class="kicker mono">The ear leaf · 0.3 m</p>
+        <h3>My own trial: feed the soil, not only the crop.</h3>
+        <ul>
+          <li>Designed and led a soil health trial asking whether precision fertilizing changes soil biology as well as crop nutrition, and presented it to farmers.</li>
+          <li>Built a repeatable pipeline for lab results (soil nitrate, plant tissue, Solvita CO₂ jar test).</li>
+          <li>Validated incoming field and sample data, reconciled field records against system outputs, and documented sources and methods so anyone on the team could reproduce a result.</li>
+        </ul>
+      </div>
+    </article>
+    <article class="d-step" id="stop-cell">
+      <div class="d-card panel reveal">
+        <p class="kicker mono">Inside the leaf · 40 <span class="nocase">µm</span></p>
+        <h3>Nitrogen release follows heat units, so timing follows the weather.</h3>
+        <ul>
+          <li>Built Python and SQL tools on open LiDAR and planting data that tracked nitrogen-leaching risk and organic-matter mineralization, so the team knew which field needed attention first.</li>
+          <li>The gold points are nitrogen. Nitrogen has to reach this cell in the right week.</li>
+        </ul>
+        <a class="btn" href="#lidar">See the land underneath <span aria-hidden="true">↓</span></a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ II · PROOF IN THE LAND ============ -->
+<section id="lidar" class="band" aria-labelledby="lidar-title">
+  <header class="band-head reveal">
+    <h2 id="lidar-title">Where the water goes before it rains.</h2>
+    <p class="lede">LiDAR strips away the crop and the trees and leaves bare ground. From that surface you can see where surface water is likely to run and pond. This is the method behind my drainage dashboard. Here it runs on a 560 m demo block.</p>
+  </header>
+
+  <div class="lab panel reveal">
+    <div class="lab-bar mono">
+      <span class="lab-title">LiDAR terrain lab · D8 flow, four lenses · demo terrain</span>
+      <span class="lab-hint" id="lab-hint"><span class="hint-fine">Drag to rotate · hover to trace water · click to make it rain</span><span class="hint-touch">Drag to rotate · tap to make it rain</span></span>
+    </div>
+    <div class="lab-steps" role="tablist" aria-label="What the model is showing">
+      <button type="button" role="tab" data-step="0" aria-selected="true"><b>1</b> Terrain</button>
+      <button type="button" role="tab" data-step="1" aria-selected="false"><b>2</b> Flow</button>
+      <button type="button" role="tab" data-step="2" aria-selected="false"><b>3</b> Accumulate</button>
+      <button type="button" role="tab" data-step="3" aria-selected="false"><b>4</b> Pond</button>
+      <button type="button" role="tab" data-step="4" aria-selected="false"><b>5</b> Rain</button>
+    </div>
+    <div class="lab-lens mono">
+      <span class="lab-lens-k">Lens</span>
+      <div class="seg" role="group" aria-label="Sensing lens">
+        <button type="button" data-lens="0" aria-pressed="true">Contours</button>
+        <button type="button" data-lens="1" aria-pressed="false">Hachures</button>
+        <button type="button" data-lens="2" aria-pressed="false">Point cloud</button>
+        <button type="button" data-lens="3" aria-pressed="false">Wetness</button>
+      </div>
+      <span class="lab-lens-note" id="lens-note">Same ground, four ways of seeing it.</span>
+    </div>
+    <div class="lab-grid">
+      <div class="lab-view">
+        <canvas id="terrain" tabindex="0" role="img" aria-label="Rotatable 3D terrain model. Use left and right arrow keys to rotate, up and down to tilt."></canvas>
+        <div class="lab-caption" aria-live="polite">
+          <p class="mono lab-cap-k" id="cap-k">Step 1 · Terrain</p>
+          <p id="cap-t">A modelled block shaped like Perth County till plain, on 10 m cells. The long ridges are drumlins, shaped by moving ice. The trough is an old meltwater valley. My real dashboard uses open LiDAR.</p>
+        </div>
+        <p class="lab-cell mono" id="cell-readout" aria-live="off">Hover the terrain: <b class="gold">gold</b> = everything that drains through that point, <b class="cy">blue</b> = where it goes next.</p>
+      </div>
+      <aside class="lab-side">
+        <div class="lab-ctrl">
+          <label class="mono" for="zex">Vertical exaggeration <output id="zex-out">4×</output></label>
+          <input type="range" id="zex" min="1" max="10" step="0.5" value="4">
+          <label class="mono" for="cut">Laser transect <output id="cut-out">row 30</output></label>
+          <input type="range" id="cut" min="0" max="55" step="1" value="30">
+          <div class="lab-btns">
+            <button type="button" class="btn" id="rain-btn" aria-pressed="false">Rain: off</button>
+            <button type="button" class="btn" id="narrate-btn">Replay story</button>
+          </div>
+        </div>
+        <dl class="lab-stats mono">
+          <div><dt>Relief</dt><dd id="st-relief">–</dd></div>
+          <div><dt>Steepest slope</dt><dd id="st-slope">–</dd></div>
+          <div><dt>Channel cells</dt><dd id="st-chan">–</dd></div>
+          <div><dt>Ponding area</dt><dd id="st-pond">–</dd></div>
+          <div><dt>Main outlet drains</dt><dd id="st-out">–</dd></div>
+          <div><dt>Raindrops out / held</dt><dd id="st-drops">0 / 0</dd></div>
+        </dl>
+      </aside>
+    </div>
+    <div class="lab-profile">
+      <p class="mono lab-prof-k">2D elevation profile · synced to the red laser · <span id="prof-range"></span></p>
+      <canvas id="profile" role="img" aria-label="Elevation profile along the laser transect."></canvas>
+    </div>
+    <p class="lab-note mono">Procedural DEM tuned to Perth County till-plain relief. The real dashboard runs the same steps on Ontario open LiDAR with planting data layered on top.</p>
+  </div>
+</section>
+
+<!-- ============ THREE LAYERS, ONE DECISION ============ -->
+<section id="layers" class="band" aria-labelledby="layers-title">
+  <header class="band-head reveal">
+    <h2 id="layers-title">Three layers, one decision.</h2>
+    <p class="lede">Soil tells you what the field can hold, wetness tells you where water sits, and NDVI tells you what the crop did about it. Stacked, they say where to sample and where to change the rate.</p>
+    <p class="lede">I flew NDVI and NDRE from drone flights, combined orthomosaics, soil characteristics and field data in QGIS and ArcGIS into maps that helped decide which fields got visited first, and worked with open LiDAR for soil layers. This is that thinking on an invented field.</p>
+  </header>
+  <div class="lyr panel reveal">
+    <div class="lyr-bar mono"><span>Field to decision · synthetic 41 ha till-plain</span><span>Drag to rotate · hover or tap for values</span></div>
+    <div class="lyr-grid">
+      <div class="lyr-view">
+        <canvas id="lyr-cv" tabindex="0" role="img" aria-label="Rotatable 3D model of a synthetic field showing soil, topographic wetness, NDVI and the combined management zones. Use the arrow keys to rotate and tilt."></canvas>
+        <div class="lyr-rot" role="group" aria-label="Rotate the field"><div class="seg"><button type="button" data-rot="l" aria-label="Rotate left">&larr;</button><button type="button" data-rot="r" aria-label="Rotate right">&rarr;</button><button type="button" data-rot="u" aria-label="Tilt up">&uarr;</button><button type="button" data-rot="d" aria-label="Tilt down">&darr;</button></div></div>
+      </div>
+      <aside class="lyr-side" aria-live="polite">
+        <p class="lyr-k mono" id="lyr-name">Layer 1 of 3 · Soil</p>
+        <h3 id="lyr-title">Soil texture and organic matter</h3>
+        <p class="lyr-what" id="lyr-what"></p>
+        <dl class="lyr-vals mono" aria-label="Values under the pointer">
+          <div><dt>Soil</dt><dd id="v-soil">&ndash;</dd></div>
+          <div><dt>TWI</dt><dd id="v-twi">&ndash;</dd></div>
+          <div><dt>NDVI</dt><dd id="v-ndvi">&ndash;</dd></div>
+          <div><dt>Zone</dt><dd id="v-zone">&ndash;</dd></div>
+        </dl>
+        <p class="lyr-probe mono" id="lyr-probe"></p>
+        <div class="lyr-dec" id="lyr-dec" hidden>
+          <ul></ul>
+          <p class="lyr-hedge mono">Teaching illustration. Real rates depend on crop, history, soil and tissue results, and a local agronomist's call.</p>
+        </div>
+      </aside>
+    </div>
+    <div class="lyr-ctl">
+      <div class="lyr-track">
+        <input type="range" id="lyr-range" min="0" max="3" step="0.01" value="0" aria-label="Layer: soil, TWI, NDVI, decision" aria-valuetext="Soil">
+        <div class="lyr-stops"><button type="button" aria-current="true">Soil</button><button type="button" aria-current="false">TWI</button><button type="button" aria-current="false">NDVI</button><button type="button" aria-current="false">Decision</button></div>
+      </div>
+      <div class="lyr-row">
+        <button type="button" class="btn" id="lyr-play" aria-pressed="false">Walk through</button>
+        <button type="button" class="btn" id="lyr-ov" aria-pressed="false">Compare two layers</button>
+        <label class="lyr-swipe mono" id="lyr-swipe" hidden>Swipe <input type="range" id="lyr-swipe-r" min="0" max="100" step="1" value="50" aria-label="Swipe line position"></label>
+      </div>
+    </div>
+    <p class="lyr-cap mono"><b>Synthetic field. Method illustration, not client data.</b> Soil, wetness and NDVI are generated on a 64 by 64 grid; TWI is computed from the terrain.</p>
+  </div>
+</section>
+
+<!-- ============ III · SENSORIUM ============ -->
+<section id="sensorium" class="band" aria-labelledby="sensorium-title">
+  <header class="band-head reveal">
+    <h2 id="sensorium-title">Instruments and data I have worked with, and what they saw.</h2>
+    <p class="lede">Seven instruments and data sources I have worked with, each drawn as a plate you can turn, beside the signal it records. The point is range: I can place, read and sanity-check the data from the sensor in the ground to the dashboard on the screen.</p>
+  </header>
+  <div class="sens reveal">
+    <div class="seg sens-seg" id="sens-seg" role="group" aria-label="Choose an instrument"></div>
+    <div class="sens-stage panel">
+      <canvas id="sens-cv" tabindex="0" role="img" aria-label="Turnable line engraving of the selected field instrument beside an illustration of the signal it measures. Use left and right arrow keys to change instrument."></canvas>
+    </div>
+    <div class="sens-cap">
+      <div class="sens-cap-main" aria-live="polite">
+        <p class="kicker mono" id="sens-no">Plate 1 of 7</p>
+        <h3 id="sens-name"></h3>
+        <p class="sens-sense" id="sens-sense"></p>
+        <p class="sens-used"><span class="gold mono">Where I used it</span> <span id="sens-used"></span></p>
+      </div>
+      <dl class="sens-spec mono" id="sens-spec"></dl>
+    </div>
+    <p class="sens-hint mono">Drag the plate to turn it · ← → change instrument · signal panels are illustrative, not client data</p>
+  </div>
+</section>
+
+<!-- ============ IV · SYSTEMS ============ -->
+<section id="systems" class="band" aria-labelledby="systems-title">
+  <header class="band-head reveal">
+    <h2 id="systems-title">Things I built to help the team decide faster.</h2>
+    <p class="lede">Prototype bots, a data check and my AI setup. All the data here is synthetic.</p>
+  </header>
+  <div class="relics sy-grid">
+    <article class="relic panel sy-b1 reveal">
+      <p class="kicker mono">Build I · Python · Slack</p>
+      <h3>Two Slack bots, one question: how much nitrogen has the soil released?</h3>
+      <p>The first compared this season's heat to past seasons. The second turned that heat, organic matter and wetness into a nitrogen estimate. Early-season prototypes that saw little use. Synthetic data.</p>
+      <div id="syn" class="syn">
+        <div class="syn-post syn-p1" id="syn-p1" aria-live="polite"></div>
+        <div class="syn-post syn-p2" id="syn-p2" aria-live="polite"></div>
+        <div class="sy-ctl syn-ctl">
+          <button type="button" class="btn" id="syn-play"><span>Play</span></button>
+          <input type="range" id="syn-day" min="0" max="152" value="75" step="1" aria-label="Day of the season">
+          <span class="mono" id="syn-date" aria-hidden="true"></span>
+        </div>
+        <figure class="syn-fa">
+          <figcaption><b>1</b> GDD against history</figcaption>
+          <canvas id="syn-a" role="img" aria-label="Accumulated growing degree days from May 1: this season in gold against ten past seasons and their average. Drag or tap to choose the day; the day slider does the same."></canvas>
+        </figure>
+        <figure class="syn-fb">
+          <figcaption><b>2</b> <span id="syn-bt">Nitrogen released</span></figcaption>
+          <div class="syn-stage">
+            <canvas id="syn-b" tabindex="0" role="img" aria-label="The field in three dimensions: height is kilograms of nitrogen per hectare released so far. Drag or use the arrow keys to rotate and tilt."></canvas>
+            <div class="syn-read mono" id="syn-read"><span></span><span></span></div>
+          </div>
+        </figure>
+        <div class="syn-in" role="group" aria-label="The three inputs to the estimate. Choose one to see it alone.">
+          <button type="button" data-in="gdd" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Heat, from bot 1</span><span class="mono" id="syn-gdd"></span></button>
+          <button type="button" data-in="om" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Organic matter</span><span class="mono">1.8 to 5.5 %</span></button>
+          <button type="button" data-in="twi" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Wetness (TWI)</span><span class="mono">4 to 13</span></button>
+        </div>
+        <svg class="syn-link" aria-hidden="true"><path id="syn-link"/></svg>
+      </div>
+      <details class="blueprint"><summary class="mono">Open blueprint</summary>
+        <ol class="mono">
+          <li><b>Heat</b> daily GDD, base 10 C, summed from May 1</li>
+          <li><b>Compare</b> against ten past seasons: how many GDD and days ahead or behind</li>
+          <li><b>Estimate</b> N released = OM x wetness factor x GDD, cell by cell</li>
+          <li><b>Post</b> both answers to Slack</li>
+        </ol>
+        <p class="syn-note mono">A simplified teaching version of the method.</p>
+      </details>
+    </article>
+
+    <article class="relic panel sy-b2 reveal">
+      <div>
+        <p class="kicker mono">Build II · QA/QC · SQL</p>
+        <h3>Reconciliation: checking the numbers match</h3>
+        <p>Field sheet against system output, row by row. Every mismatch is resolved with a note. That is how sample and soil tracking stays checked and documented.</p>
+        <div class="sy-ctl"><button type="button" class="btn" id="sy-replay">Replay</button><button type="button" class="btn" id="sy-skip">Show result</button></div>
+        <details class="blueprint"><summary class="mono">Open blueprint</summary>
+          <ol class="mono">
+            <li><b>Log</b> sample IDs, depth and date in the field, before leaving the site</li>
+            <li><b>Validate</b> incoming data against the system output</li>
+            <li><b>Resolve</b> each discrepancy and write down why</li>
+            <li><b>Document</b> sources and methods so anyone can reproduce the result</li>
+          </ol>
+        </details>
+      </div>
+      <figure class="sy-fig sy-led" id="sy-c3" role="group" aria-label="Two ledgers, field sheet and system output. Three mismatched sample records are flagged, resolved with notes, and stamped reproducible.">
+        <div class="sy-lh mono"><span>Field sheet</span><span>System output</span></div>
+        <ol></ol>
+        <ul class="sy-notes mono"></ul>
+        <div class="sy-stamp"><b>Reproducible</b><span class="mono"></span></div>
+        <figcaption class="mono">Synthetic records · depth in cm</figcaption>
+      </figure>
+    </article>
+
+    <article class="relic panel sy-orch reveal">
+      <p class="kicker mono">Build III · Python</p>
+      <h3>Multi-model AI orchestrator</h3>
+      <p>My own setup: one model plans, cheaper models do the pieces through local tools, with a browser-automation engine and a mocked test suite that checks the routing logic. Cheap models do the routine work; a stronger one checks the hard calls.</p>
+      <figure class="sy-fig sy-orch-fig"><canvas id="sy-c4" role="img" aria-label="A small line diagram: one task enters a router, splits to plan, fetch, draft and check workers tagged by cost tier, and merges into one answer while a cost tally stays below a single large model."></canvas></figure>
+      <details class="blueprint"><summary class="mono">Open blueprint</summary>
+        <ol class="mono">
+          <li><b>Route</b> each task to the cheapest model that can do it</li>
+          <li><b>Split</b> independent parts across parallel workers</li>
+          <li><b>Escalate</b> only when a check fails</li>
+          <li><b>Synthesize</b> one answer, with tests on the routing logic</li>
+        </ol>
+      </details>
+    </article>
+  </div>
+</section>
+
+<!-- ============ V · INSTRUMENTS ============ -->
+<section id="instruments" class="band" aria-labelledby="instruments-title">
+  <header class="band-head reveal">
+    <h2 id="instruments-title">Tools, methods and training, joined by the work.</h2>
+    <p class="lede">Every star is a tool, method or course I have used. Pick a kind of job below and the matching stars light up in gold, with the proof beside them. Drag the sky to turn it, or tap any star.</p>
+  </header>
+  <div class="sky panel reveal">
+    <div class="sky-lens mono" role="group" aria-label="What are you hiring for?">
+      <span class="sky-lens-k">1 &middot; What are you hiring for?</span>
+      <button type="button" data-lens="agro" aria-pressed="false">Ag-tech &amp; field research</button>
+      <button type="button" data-lens="gis" aria-pressed="false">GIS &amp; remote sensing</button>
+      <button type="button" data-lens="data" aria-pressed="false">Data &amp; automation</button>
+      <button type="button" data-lens="plan" aria-pressed="false">Planning &amp; policy</button>
+      <button type="button" data-lens="comm" aria-pressed="false">Communication &amp; leadership</button>
+      <button type="button" data-lens="none" aria-pressed="true">Whole sky</button>
+    </div>
+    <div class="sky-bar mono">
+      <p class="sky-status" id="sky-status" aria-live="polite">Pick a job above.</p>
+      <p class="sky-legend" aria-label="Legend: bigger stars are tools used more; gold stars match your choice">
+        <span class="sky-mag"><i class="m1"></i>Used most</span>
+        <span class="sky-mag"><i class="m2"></i>Used often</span>
+        <span class="sky-mag"><i class="m3"></i>Used sometimes</span>
+        <span class="sky-mag"><i class="mg"></i>Matches your pick</span>
+      </p>
+    </div>
+    <div class="sky-grid">
+      <div class="sky-stage">
+        <canvas id="sky" tabindex="0" role="img" aria-label="Rotatable star chart of tools and the jobs that joined them. Use arrow keys to turn it. The same information is listed beside it."></canvas>
+        <p class="sky-hint mono" id="sky-hint" aria-hidden="true">Drag to turn &middot; tap a star</p>
+      </div>
+      <aside class="sky-panel" aria-live="polite">
+        <p class="kicker mono" id="sky-k">2 &middot; The proof</p>
+        <h3 id="sky-h">Instruments</h3>
+        <p id="sky-p">Pick what you are hiring for above.</p>
+        <details class="sky-more" id="sky-more" open><summary>Jobs, tools and evidence</summary><ul class="sky-list mono" id="sky-list"></ul></details>
+      </aside>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ VI · GROUND TRUTH ============ -->
+<section id="ground" class="band" aria-labelledby="ground-title">
+  <div class="gt-open">
+    <header class="band-head gt-head reveal">
+      <h2 id="ground-title">The person holding the probe.</h2>
+      <p class="lede">Maps don&rsquo;t walk a field, chair a meeting or teach a nervous kid to swim. This is the rest of the record.</p>
+    </header>
+    <!-- FIELD PLATES: my own photos as pixel art (tools/make_plates.mjs, js/plates.js) -->
+    <figure class="plate-photo gt-ski" data-src="assets/plates/night-ski-wide.png" data-src-narrow="assets/plates/night-ski-tall.png" data-src-short="assets/plates/night-ski-short.png" data-anchor="0.15" data-alt="Ski tips pointing down a floodlit run at night" data-caption="Night run, under the lights" data-coord="Ontario"><noscript><img src="assets/plates/night-ski-wide.png" alt="Ski tips pointing down a floodlit run at night"></noscript></figure>
+  </div>
+  <div class="gt-spread">
+    <article class="truth gt-train reveal">
+      <div>
+        <p class="kicker mono">Training</p>
+        <h3>University of Guelph</h3>
+        <p class="gt-point">Environmental Management co-op, Bachelor of Bio-Resource Management, expected 2028.</p>
+        <p class="gt-q">Entrance Scholarship (85+). A solid policy foundation: I have argued mock regulatory hearings from the evidence, so I know how a decision gets made as well as how the data gets collected.</p>
+      </div>
+      <details class="gt-more" open><summary>Coursework and certificates</summary>
+      <ul>
+        <li><b>Argued two mock regulatory hearings</b> from the evidence: the Highway 413 Environmental Assessment, and DDT toxicity versus policy.</li>
+        <li><b>Environmental law and policy</b>, environmental economics and cost-benefit analysis, land-use planning (Planning Act, Provincial Planning Statement).</li>
+        <li><b>Groundwater, aquifers and water quality</b> (coursework, with labs); GIS and spatial analysis; Indigenous-settler environmental governance.</li>
+        <li><b>Transport Canada drone pilot (Basic).</b> Full G, WHMIS, Standard First Aid, National Lifeguard, Ontario boating licence.</li>
+      </ul>
+      </details>
+    </article>
+    <article class="truth gt-lead reveal">
+      <p class="kicker mono">Leadership</p>
+      <h3>Elected president, twice</h3>
+      <ul>
+        <li><b>Student council president</b>, Listowel District Secondary School: spirit days, fundraisers and assemblies, and the link between students and staff. Honour roll throughout.</li>
+        <li><b>Youth group president</b> in my community: chaired meetings, negotiated venues and local sponsors, and ran events for 30 to 60+ people.</li>
+      </ul>
+      <details class="gt-more" open><summary>MC, lifeguard, shipping</summary>
+      <ul>
+        <li><b>Master of ceremonies</b> for the Millbank Heritage and Arts Society, volunteering since 2018.</li>
+        <li><b>Lifeguard and swim instructor</b>: enforced the rules with the public and wrote lesson plans for every skill level.</li>
+        <li><b>Shipping and receiving</b> at Earthscape Play: truck schedules, drivers and deadlines, plus design reports to engineering.</li>
+      </ul>
+      </details>
+    </article>
+    <article class="truth gt-int reveal">
+      <p class="kicker mono">Interests</p>
+      <h3>Off the clock</h3>
+      <ul>
+        <li><b>Downhill skiing</b> at Blue Mountain, through the glades and over small jumps.</li>
+        <li><b>Travel:</b> Ireland and Cape Town so far.</li>
+        <li><b>Summers on the water.</b></li>
+      </ul>
+      <details class="gt-more" open><summary>Music, geography, tech</summary>
+      <ul>
+        <li>Sang in choirs that performed at Centre In The Square in Kitchener, and Grade 6 Royal Conservatory piano.</li>
+        <li>History and geography: I can name most countries by their flag or border outline. Type <b class="mono">flags</b> on this page. I also read Canadian history.</li>
+        <li>Fascinated by tech: I build my own AI tools for fun. <a href="#systems">See the orchestrator</a>.</li>
+        <li>An old sedan with a lot of concession roads on it.</li>
+      </ul>
+      </details>
+    </article>
+    <div class="gt-strip" role="group" aria-label="Photographs">
+      <figure class="plate-photo gt-trinity" data-anchor="0" data-src="assets/plates/g-trinity-210x290.png" data-fit="trinity:172x232 trinity:210x290 trinity:240x322 trinity:172x330 trinity:210x390 trinity:172x480 trinity:210x460" data-src-narrow="assets/plates/trinity-card.png" data-alt="The campanile bell tower in Trinity College Dublin" data-caption="Trinity College" data-coord="Dublin"><noscript><img src="assets/plates/g-trinity-210x290.png" alt="The campanile bell tower in Trinity College Dublin"></noscript></figure>
+      <figure class="plate-photo gt-abbey" data-src="assets/plates/g-abbey-210x290.png" data-fit="abbey:172x232 abbey:210x290 abbey:240x322" data-src-narrow="assets/plates/abbey-card.png" data-alt="A ruined medieval abbey and its graveyard above a harbour on the Irish coast" data-caption="Abbey ruin on the Irish coast" data-coord="Ireland"><noscript><img src="assets/plates/g-abbey-210x290.png" alt="A ruined medieval abbey and its graveyard above a harbour on the Irish coast"></noscript></figure>
+      <figure class="plate-photo gt-tower" data-src="assets/plates/g-martello-210x290.png" data-fit="martello:172x232 martello:210x290 martello:240x322" data-anchor-x="0.9" data-src-narrow="assets/plates/martello-card.png" data-alt="A Martello tower on the rocks beside the Irish Sea" data-caption="Martello tower, Irish Sea" data-coord="Ireland"><noscript><img src="assets/plates/g-martello-210x290.png" alt="A Martello tower on the rocks beside the Irish Sea"></noscript></figure>
+      <figure class="plate-photo gt-lake" data-src="assets/plates/g-lake-440x290.png" data-fit="lake:364x232 lake:440x290 lake:494x322 lake:364x340 lake:440x380" data-anchor="1" data-anchor-x="0.7" data-src-narrow="assets/plates/lake-card.png" data-alt="Pink and orange sunset over a lake, with a wooden dock in the foreground" data-caption="Summers on the water" data-coord="Ontario"><noscript><img src="assets/plates/g-lake-440x290.png" alt="Pink and orange sunset over a lake, with a wooden dock in the foreground"></noscript></figure>
+      <figure class="plate-photo gt-lion" data-src="assets/plates/g-lion-210x290.png" data-fit="lion:172x232 lion:210x290 lion:240x322 lionland:364x232 lionland:440x290 lionland:494x322" data-anchor-x="0.3" data-src-narrow="assets/plates/lions-head-card.png" data-alt="Lion&#39;s Head peak above Cape Town under a grey sky, with a boardwalk in the foreground" data-caption="Lion&#39;s Head, Cape Town" data-coord="Cape Town"><noscript><img src="assets/plates/g-lion-210x290.png" alt="Lion&#39;s Head peak above Cape Town under a grey sky, with a boardwalk in the foreground"></noscript></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VII · OATHS ============ -->
+<section id="oaths" class="band" aria-labelledby="oaths-title">
+  <header class="band-head reveal">
+    <h2 id="oaths-title">Five ways I work, with the evidence.</h2>
+    <p class="lede">Each one is drawn as you reach it. Click a mark on the ring to jump to that principle.</p>
+  </header>
+  <div class="oaths">
+    <figure class="oaths-fig"><canvas id="oaths-ring" aria-hidden="true"></canvas></figure>
+    <ol class="oaths-list">
+      <li class="oath reveal" data-i="0">
+        <canvas class="oath-mini" aria-hidden="true"></canvas>
+        <div class="oath-body">
+          <p class="oath-n mono">01</p>
+          <h3 class="oath-t">Measure before you move.</h3>
+          <p class="oath-k">Before a trial went into the ground, I read the soil layers from open LiDAR and walked the field. Sampling came before conclusions.</p>
+          <p class="oath-w mono">Open LiDAR · <a href="#lidar">the terrain lab ↑</a></p>
+        </div>
+      </li>
+      <li class="oath reveal" data-i="1">
+        <canvas class="oath-mini" aria-hidden="true"></canvas>
+        <div class="oath-body">
+          <p class="oath-n mono">02</p>
+          <h3 class="oath-t">Log the sample before you leave.</h3>
+          <p class="oath-k">Every sample ID logged on site, under one labelling protocol, so nothing has to be reconstructed later.</p>
+          <p class="oath-w mono">Soil and plant-tissue sampling · <a href="#sensorium">the core sampler ↑</a></p>
+        </div>
+      </li>
+      <li class="oath reveal" data-i="2">
+        <canvas class="oath-mini" aria-hidden="true"></canvas>
+        <div class="oath-body">
+          <p class="oath-n mono">03</p>
+          <h3 class="oath-t">Leave a record others can trust.</h3>
+          <p class="oath-k">Field data validated, field records reconciled against system outputs, and methods written down so someone else can repeat them.</p>
+          <p class="oath-w mono">Data validation · <a href="#systems">the reconciliation build ↑</a></p>
+        </div>
+      </li>
+      <li class="oath reveal" data-i="3">
+        <canvas class="oath-mini" aria-hidden="true"></canvas>
+        <div class="oath-body">
+          <p class="oath-n mono">04</p>
+          <h3 class="oath-t">Make the evidence easy to decide on.</h3>
+          <p class="oath-k">Findings presented to the CEO, CTO and founding agronomist. Design reports to engineering and management. A mock hearing on the Highway 413 Environmental Assessment.</p>
+          <p class="oath-w mono">Presenting · Earthscape Play · University of Guelph</p>
+        </div>
+      </li>
+      <li class="oath reveal" data-i="4">
+        <canvas class="oath-mini" aria-hidden="true"></canvas>
+        <div class="oath-body">
+          <p class="oath-n mono">05</p>
+          <h3 class="oath-t">Show up for the hard ground.</h3>
+          <p class="oath-k">Field work all over Ontario, three summers building playgrounds with truck schedules and shipping to run, and lifeguard and swim instructor shifts too.</p>
+          <p class="oath-w mono">Field range · wherever the journey takes · <a href="#frontier">the map ↓</a></p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ ∞ · FRONTIER ============ -->
+<section id="frontier" class="band" aria-labelledby="frontier-title">
+  <header class="band-head reveal">
+    <h2 id="frontier-title">Not yet surveyed.</h2>
+    <p class="lede">The hatched ground is where I have already worked, all over Southwestern Ontario. The blank is where I go next. Move across the map; the reticle turns gold once you leave the surveyed ground.</p>
+  </header>
+  <div class="survey panel reveal">
+    <canvas id="frontier-map" tabindex="0" role="img" aria-label="Hand-drawn survey map of Southwestern Ontario. Hatched ground with a triangulation network marks where Jonathan has worked, from Chatham in the south-west to Paisley in the north, about 224 km apart. A large blank region labelled not yet surveyed lies beyond, and a surveyor's reticle follows your pointer."></canvas>
+    <p class="survey-trav" id="frontier-trav" aria-live="polite" hidden><span class="tv1"></span><span class="tv2"></span></p>
+    <p class="survey-next mono"><span class="gold">Next ▸</span> Excess Soil Coordinator (co-op) · Amrize</p>
+  </div>
+
+  <div class="dispatch">
+    <div class="dispatch-copy reveal">
+      <h3>Bring me the field, the data and the deadline. I'll bring back a decision you can act on.</h3>
+      <p>Open to co-op and full-time conversations in precision agriculture and ag-tech, GIS and environmental data, and land-use planning and policy.</p>
+      <ul class="channels mono">
+        <li><a href="https://www.linkedin.com/in/jonathan-tomblin/" target="_blank" rel="noopener"><span>LinkedIn (best way to reach me)</span>in/jonathan-tomblin</a></li>
+        <li><a href="https://github.com/jlktomblin" target="_blank" rel="noopener"><span>GitHub</span>jlktomblin</a></li>
+      </ul>
+    </div>
+    <aside class="brief panel reveal" aria-labelledby="brief-title">
+      <p class="kicker mono">Availability</p>
+      <h3 id="brief-title">What I bring, in one card</h3>
+      <dl class="brief-list mono">
+        <div><dt>Next</dt><dd>Excess Soil Coordinator (co-op), Amrize · Winter and Summer 2027</dd></div>
+        <div><dt>Then</dt><dd>Open to full-time roles from 2028</dd></div>
+        <div><dt>Fit</dt><dd>Ag-tech &amp; precision agriculture · GIS &amp; environmental data · land-use planning &amp; policy · field data QA</dd></div>
+        <div><dt>Ready</dt><dd>Full G · own vehicle · TC drone pilot · WHMIS · First Aid · all-weather fieldwork</dd></div>
+      </dl>
+      <div class="brief-actions">
+        <a class="btn btn-solid" href="https://www.linkedin.com/in/jonathan-tomblin/" target="_blank" rel="noopener">Message me on LinkedIn</a>
+        <a class="btn" href="assets/Jonathan_Tomblin_Resume.pdf" download>Resume PDF <span aria-hidden="true">↓</span></a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ THE LAST PLATE ============ -->
+<section id="finale" class="finale" aria-labelledby="finale-line">
+  <canvas id="finale-cv" role="img" aria-label="A one-bit engraving of a Southwestern Ontario field at first light: corn rows running to the rising sun, a woodlot, a bank barn with a silo and fence posts. One small person holding a soil probe looks up at a distant angel of eyed wheels and wings, whose great eye looks down and then closes."></canvas>
+  <div class="finale-ground" id="finale-ground">
+    <p class="finale-line" id="finale-line">The map isn&rsquo;t finished. That is the good part.</p>
+    <button type="button" class="finale-back" id="finale-back">Back to the beginning</button>
+  </div>
+</section>
+</div>
+
+<!-- ============ LEDGER ============ -->
+<section id="ledger" aria-labelledby="ledger-name" tabindex="-1">
+  <div class="ledger-sheet">
+    <header class="lg-head">
+      <div>
+        <div class="lg-name" id="ledger-name">Jonathan Tomblin</div>
+        <p class="lg-role">Environmental Management Co-op · Precision Agriculture · GIS &amp; LiDAR · Python &amp; SQL</p>
+      </div>
+      <p class="lg-contact mono">Perth County, Ontario<br><a href="https://jlktomblin.github.io/">jlktomblin.github.io</a><br><a href="https://www.linkedin.com/in/jonathan-tomblin/" target="_blank" rel="noopener">linkedin.com/in/jonathan-tomblin</a><br><a href="https://github.com/jlktomblin" target="_blank" rel="noopener">github.com/jlktomblin</a></p>
+    </header>
+    <div class="lg-actions no-print">
+      <a class="btn btn-solid" href="assets/Jonathan_Tomblin_Resume.pdf" download>Download PDF <span aria-hidden="true">↓</span></a>
+      <button type="button" class="btn" data-print>Print</button>
+      <button type="button" class="btn" id="copy-bio">Copy plain-text bio</button>
+      <a class="btn" href="#codex">Back to the portfolio</a>
+    </div>
+    <section class="lg-sec"><h2>Summary</h2>
+      <p>Environmental Management co-op student at the University of Guelph (B.B.R.M., expected 2028) with three field terms at an agricultural robotics startup: trial design, soil and tissue sampling, Transport Canada RPAS Basic certified drone pilot, sensor installation, and the Python and SQL tools that turn field data into decisions presented to the CEO and CTO. Aiming at ag-tech, GIS and environmental data, and land-use planning and policy. Incoming Excess Soil Coordinator (co-op) at Amrize, Winter and Summer 2027.</p>
+    </section>
+    <section class="lg-sec"><h2>Experience</h2>
+      <div class="lg-item"><p class="lg-line"><b>Excess Soil Coordinator (Co-op)</b> · Amrize <span>Incoming · Winter and Summer 2027</span></p></div>
+      <div class="lg-item"><p class="lg-line"><b>Agronomy Co-op</b> · Upside Robotics (ag-robotics startup), Kitchener, ON <span>2025 – 2026 · three terms</span></p>
+        <ul>
+          <li>Built research trial blocks and ran crop walks, soil and plant-tissue sampling across farm sites from Chatham to Paisley, logging every sample ID to a consistent labelling protocol (about 40 fields, thousands of samples, rain or shine).</li>
+          <li>Flew 200+ drone flights as a Transport Canada RPAS Basic certified pilot, with NDVI/NDRE analysis; combined orthomosaics, soil and field data in QGIS and ArcGIS into maps that helped decide which fields got visited first.</li>
+          <li>Built Python and SQL tools on open LiDAR and planting data to track soil layers, nitrogen-leaching risk and organic-matter mineralization, to flag which fields needed attention first.</li>
+          <li>Prototyped two Slack bots: one compared growing degree days (GDD) with past seasons, the other estimated nitrogen mineralization from organic matter, topographic wetness and GDD.</li>
+          <li>Validated field and sample data, reconciled field records against system outputs, and documented methods; installed and QC&rsquo;d soil-moisture sensors, weather stations and loggers.</li>
+          <li>Designed and led a soil health trial on whether precision fertilizing changes soil biology (soil nitrate, tissue and Solvita CO₂ jar test).</li>
+          <li>Assembled, deployed and troubleshot autonomous fertilizer robots, including remote monitoring over SSH/Bash.</li>
+          <li>Presented findings regularly to the CEO, CTO and founding agronomist; represented the company at field days and ag shows (crowds of 100+) and worked with OMAFA, University of Guelph, Bayer and Corteva staff.</li>
+        </ul></div>
+      <div class="lg-item"><p class="lg-line"><b>Playground Construction / Shipping &amp; Receiving</b> · Earthscape Play, Wallenstein, ON <span>Summers 2022–2024</span></p>
+        <ul><li>Coordinated shipping schedules, deliveries and truck logistics with drivers; worked outdoors in all weather to team deadlines.</li>
+          <li>Wrote follow-up reports on playground material design improvements and presented them to engineering and management.</li></ul></div>
+      <div class="lg-item"><p class="lg-line"><b>Lifeguard / Swim Instructor</b> · Wilmot Recreation Centre, New Hamburg, ON <span>2021–2022</span></p>
+        <ul><li>Enforced pool regulations and safety policies with the public; prepared individualized lesson plans for every skill level.</li></ul></div>
+    </section>
+    <section class="lg-sec"><h2>Education</h2>
+      <div class="lg-item"><p class="lg-line"><b>University of Guelph</b> · Bachelor of Bio-Resource Management, Environmental Management (Co-op) <span>Expected 2028</span></p>
+        <ul>
+          <li>Policy foundation: argued mock regulatory hearings from the evidence (Highway 413 Environmental Assessment; DDT toxicity and policy).</li>
+          <li>Coursework: environmental law and policy; environmental economics and cost-benefit analysis; land-use planning; groundwater and water quality; GIS and spatial analysis; Indigenous-settler environmental governance.</li>
+          <li>University of Guelph Entrance Scholarship (85+).</li>
+        </ul></div>
+    </section>
+    <section class="lg-sec"><h2>Leadership</h2>
+      <ul>
+        <li><b>President (elected)</b>, community youth group, Perth County, ON (2024–present): agendas, meetings, venue and sponsorship agreements, events of 30–60+ people.</li>
+        <li><b>Student Council President (elected)</b>, Listowel District Secondary School (2022–2023): school-wide events and fundraisers; Student Athletic Association; Honour Roll.</li>
+        <li><b>Volunteer and Master of Ceremonies</b>, Millbank Heritage and Arts Society (2018–present).</li>
+      </ul>
+    </section>
+    <section class="lg-sec lg-two">
+      <div><h2>Tools</h2><p>QGIS, ArcGIS Pro, Pix4D, NDVI/NDRE, Python, SQL, SSH/Bash, Git/GitHub, Slack bots, Notion, Excel, Word, PowerPoint</p></div>
+      <div><h2>Certifications</h2><p>Transport Canada Drone Pilot Certificate, Basic Operations (RPAS) · Full G licence · WHMIS · Standard First Aid · National Lifeguard · Ontario Boating Licence</p></div>
+    </section>
+    <section class="lg-sec"><h2>Interests</h2>
+      <p>Downhill skiing, travel, choir (performed at Centre In The Square, Kitchener), Grade 6 RCM piano, history and geography, technology.</p>
+    </section>
+  </div>
+</section>
+</main>
+
+<footer class="dock" id="dock">
+  <div class="dock-links mono">
+    <a href="https://www.linkedin.com/in/jonathan-tomblin/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/jlktomblin" target="_blank" rel="noopener">GitHub</a>
+    <button type="button" data-print>PDF</button>
+  </div>
+  <nav class="dock-chapters mono" aria-label="Chapters">
+    <a href="#signal" data-ch="signal" title="Signal">Top</a>
+    <a href="#descent" data-ch="descent" title="Descent">Descent</a>
+    <a href="#lidar" data-ch="lidar" title="Proof in the land">Terrain</a>
+    <a href="#layers" data-ch="layers" title="Layers">Layers</a>
+    <a href="#sensorium" data-ch="sensorium" title="Sensorium">Sensors</a>
+    <a href="#systems" data-ch="systems" title="Systems">Builds</a>
+    <a href="#instruments" data-ch="instruments" title="Instruments">Tools</a>
+    <a href="#ground" data-ch="ground" title="Ground truth">Ground</a>
+    <a href="#oaths" data-ch="oaths" title="Oaths">Oaths</a>
+    <a href="#frontier" data-ch="frontier" title="Next ground">Contact</a>
+  </nav>
+  <div class="ski-lane" aria-hidden="true"><span class="skier"></span></div>
+</footer>
+
+<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+<canvas id="ink" aria-hidden="true"></canvas>
+
+<script src="js/core.js?v=33"></script>
+<script src="js/ink.js?v=33"></script>
+<script src="js/angel.js?v=33"></script>
+</body>
+</html>

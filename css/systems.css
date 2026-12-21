@@ -1,0 +1,111 @@
+/* systems.css: two fine-line instruments and one small diagram. atlas.css loads later, so #systems out-specifies it. */
+.relics.sy-grid{grid-template-columns:1fr}
+.sy-fig{margin:0;min-width:0}
+#systems canvas{display:block;width:100%;border:0;box-shadow:none;background:none}
+.sy-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0}
+.sy-ctl .btn{min-height:44px;padding:0 14px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.sy-ctl .btn:disabled{opacity:.4;cursor:default}
+
+/* Build I: two posts, one day control, and the two pictures it drives */
+.sy-b1>p{margin:0 0 12px;max-width:52em}
+.syn{position:relative;display:grid;grid-template-columns:minmax(0,40fr) 136px minmax(0,56fr);grid-template-areas:"p1 p2 p2" "ctl ctl ctl" "a in b";column-gap:18px}
+.syn>*{min-width:0}
+.syn-post{font:600 clamp(19px,1.85vw,26px)/1.15 "Cormorant Garamond",Georgia,serif;height:1.55em;white-space:nowrap;overflow:hidden;border-top:1px solid var(--line2);padding-top:6px}
+.syn-p1{grid-area:p1}.syn-p2{grid-area:p2}
+#systems .syn-ctl{grid-area:ctl;flex-wrap:nowrap;margin:0 0 4px}
+#syn-day{flex:1 1 auto;min-width:0}
+#syn-date{font-size:16px;color:var(--gold);min-width:4.5em}
+.syn figure{margin:0}
+.syn-fa{grid-area:a}.syn-fb{grid-area:b}
+.syn figcaption{font:600 19px/1.2 "Cormorant Garamond",Georgia,serif;height:26px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.syn figcaption b{color:var(--gold);font-weight:600;margin-right:6px}
+#systems #syn-a{height:clamp(360px,calc(100vh - 290px),480px);cursor:ew-resize;touch-action:pan-y}
+.syn-stage{position:relative}
+#systems #syn-b{height:clamp(360px,calc(100vh - 290px),480px);cursor:grab;touch-action:pan-y}
+#systems #syn-b:active{cursor:grabbing}
+#systems #syn-b:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.syn-read{position:absolute;left:0;top:0;right:0;font-size:11.5px;line-height:1.5;pointer-events:none;text-shadow:var(--ko)}
+.syn-read span{display:block;min-height:1.5em}
+.syn-read span+span{color:var(--mute)}
+.syn-in{grid-area:in;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding-top:26px}
+.syn-in button{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font:inherit;text-align:center;cursor:pointer}
+.syn-in button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#systems .syn-in canvas{height:clamp(76px,calc((100vh - 290px)/3 - 44px),112px);pointer-events:none}
+.syn-in span{display:block;font:600 15px/1.25 "Cormorant Garamond",Georgia,serif}
+.syn-in span.mono{font:500 10.5px/1.5 "IBM Plex Mono",monospace;color:var(--mute)}
+.syn-in button[aria-pressed="true"] span{color:var(--gold)}
+.syn-in button[aria-pressed="true"] span:not(.mono){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.syn-link{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.syn-link path{fill:none;stroke:var(--gold);stroke-width:1;stroke-dasharray:2 3}
+#systems .syn-note{font-size:11px;color:var(--mute);margin:6px 0 0}
+
+/* Build II */
+.sy-b2{display:grid;grid-template-columns:minmax(230px,.6fr) 1.6fr;gap:36px;align-items:start}
+.sy-led{overflow-x:clip}
+.sy-led ol,.sy-led ul{list-style:none;margin:0;padding:0}
+.sy-lh{display:grid;grid-template-columns:1fr 1fr;font-size:12px;letter-spacing:.1em;text-transform:uppercase;text-align:center;margin-bottom:6px}
+.sy-led ol{overflow:hidden;padding:0 14px}
+.sy-led ol li{display:grid;grid-template-columns:1fr 1fr;height:40px;margin-bottom:2px;font:500 clamp(11px,3.1vw,16px) "IBM Plex Mono",monospace}
+.sy-led ol span{display:flex;justify-content:center;align-items:center;gap:clamp(5px,1.4vw,18px);white-space:nowrap;transition:transform .35s cubic-bezier(.4,1.8,.5,1),background-color .2s,color .2s}
+.sy-led b{font-weight:500}
+.sy-led li span.a{transform:translateX(-12px)}
+.sy-led li span.b{transform:translateX(12px)}
+.sy-led li.ok span{transform:none;background:var(--fg);color:var(--bg);font-weight:600}
+.sy-led li.ok b{font-weight:600}
+.sy-led li.bad span{background:#2a2823}
+.sy-led li.bad.off-a span.a{transform:translate(-10px,9px) rotate(-3deg)}
+.sy-led li.bad.off-b span.b{transform:translate(10px,9px) rotate(3deg)}
+.sy-led li.bad{position:relative;z-index:1}
+.sy-led li.bad b.wrong{background:var(--gold);color:var(--bg);font-weight:600;padding:2px 4px}
+.sy-notes{margin:14px 14px 0!important;font-size:12px;line-height:1.7;min-height:5.1em}
+.sy-notes li{visibility:hidden}
+.sy-notes li.on{visibility:visible}
+.sy-notes li::before{content:"\203A  ";color:var(--gold)}
+.sy-stamp{visibility:hidden;width:max-content;max-width:100%;margin:10px auto;padding:10px 26px;text-align:center;color:var(--gold);border:4px double var(--gold);transform:rotate(-2deg) scale(1.4);opacity:0;transition:transform .25s cubic-bezier(.5,1.7,.5,1),opacity .15s}
+.sy-stamp.on{visibility:visible;opacity:1;transform:rotate(-2deg)}
+.sy-stamp b{display:block;font:600 clamp(24px,4vw,40px)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+.sy-stamp span{font-size:11px}
+.sy-led figcaption{font-size:11px;text-align:center}
+
+/* Build III */
+.sy-orch{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline;padding-top:16px;padding-bottom:12px}
+.sy-orch .kicker{grid-column:1}
+.sy-orch h3{grid-column:2;margin:0 0 4px;font-size:21px}
+.sy-orch p:not(.kicker){grid-column:2;font-size:16px;margin:0 0 4px}
+.sy-orch .blueprint,.sy-orch .sy-orch-fig{grid-column:2}
+.sy-orch-fig{margin:8px 0 10px;max-width:760px}
+#systems #sy-c4{height:176px}
+
+@media screen and (max-width:1080px){
+  .syn{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"p1 p1" "p2 p2" "ctl ctl" "a b" "in in"}
+  .syn-in{flex-direction:row;justify-content:center;gap:18px;padding-top:12px}
+  .syn-in button{width:150px}
+  .syn-link{display:none}
+  .syn figcaption{height:2.5em;white-space:normal}
+}
+@media screen and (max-width:900px){
+  .sy-b2{grid-template-columns:minmax(0,1fr);gap:18px}
+}
+@media screen and (max-width:760px){
+  #systems{padding-top:48px;padding-bottom:40px}
+  #systems .relic{padding-top:14px;padding-bottom:10px}
+  #systems .relic p{font-size:16px}
+  .syn{display:block} /* sticky needs the whole block, not a grid cell */
+  .syn-post{font-size:20px;height:2.7em;white-space:normal}
+  #systems .syn-ctl{position:sticky;top:var(--topH);z-index:6;background:var(--bg);padding:4px 0;margin:0}
+  #systems #syn-a{height:320px}
+  .syn-stage{margin:0 -12px}
+  #systems #syn-b{height:340px}
+  .syn figcaption{height:auto;min-height:2.6em;white-space:normal;padding-top:8px}
+  .syn-read{position:static;font-size:11px;min-height:5em}
+  .syn-in{gap:10px}
+  .syn-in button{width:auto;flex:1 1 0;min-width:0}
+  #systems .syn-in canvas{height:96px}
+  .sy-orch{display:block}
+  .sy-ctl{flex-wrap:nowrap}
+  .sy-b2{gap:8px!important}
+  .sy-led ol li{height:32px}
+  .sy-notes{margin-top:8px!important;font-size:11px;min-height:5.1em}
+  .sy-stamp{margin:6px auto;padding:4px 14px}
+  #systems #sy-c4{height:156px}
+}
