@@ -22,21 +22,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Jacquard+24&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=33">
-<link rel="stylesheet" href="css/lidar.css?v=33">
-<link rel="stylesheet" href="css/layers.css?v=33">
+<link rel="stylesheet" href="css/site.css?v=34">
+<link rel="stylesheet" href="css/lidar.css?v=34">
+<link rel="stylesheet" href="css/layers.css?v=34">
 
-<link rel="stylesheet" href="css/sensorium.css?v=33">
-<link rel="stylesheet" href="css/systems.css?v=33">
-<link rel="stylesheet" href="css/sky.css?v=33">
-<link rel="stylesheet" href="css/frontier.css?v=33">
-<link rel="stylesheet" href="css/oaths.css?v=33">
-<link rel="stylesheet" href="css/hero.css?v=33">
-<link rel="stylesheet" href="css/tally.css?v=33">
-<link rel="stylesheet" href="css/plates.css?v=33">
-<link rel="stylesheet" href="css/atlas.css?v=33">
-<link rel="stylesheet" href="css/ground.css?v=33">
-<link rel="stylesheet" href="css/finale.css?v=33">
+<link rel="stylesheet" href="css/sensorium.css?v=34">
+<link rel="stylesheet" href="css/systems.css?v=34">
+<link rel="stylesheet" href="css/sky.css?v=34">
+<link rel="stylesheet" href="css/frontier.css?v=34">
+<link rel="stylesheet" href="css/oaths.css?v=34">
+<link rel="stylesheet" href="css/hero.css?v=34">
+<link rel="stylesheet" href="css/tally.css?v=34">
+<link rel="stylesheet" href="css/plates.css?v=34">
+<link rel="stylesheet" href="css/atlas.css?v=34">
+<link rel="stylesheet" href="css/ground.css?v=34">
+<link rel="stylesheet" href="css/finale.css?v=34">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Jonathan Tomblin","jobTitle":"Environmental Management Co-op Student","alumniOf":{"@type":"CollegeOrUniversity","name":"University of Guelph"},"address":{"@type":"PostalAddress","addressRegion":"ON","addressCountry":"CA"},"url":"https://jlktomblin.github.io/","sameAs":["https://www.linkedin.com/in/jonathan-tomblin/","https://github.com/jlktomblin"],"knowsAbout":["Agronomy","LiDAR","GIS","QGIS","ArcGIS","Soil sampling","Drone imagery","NDVI","Python","SQL","Excess soil management"]}
 </script>
@@ -79,6 +79,7 @@
 
   <div class="dossier">
     <p class="dossier-name">Jonathan Tomblin</p>
+    <p class="dossier-line">Precision Agriculture · GIS &amp; LiDAR · Python &amp; SQL</p>
     <p class="dossier-role">I stand in fields with farmers in the morning and turn what we found into maps, tools and decisions by the afternoon.</p>
     <dl class="dossier-facts mono">
       <div><dt>Next</dt><dd>Excess Soil Coordinator (co-op), Amrize · Winter and Summer 2027</dd></div>
@@ -157,7 +158,7 @@
         <h3>I measured the field until the problem spots showed.</h3>
         <ul>
           <li>Crop walks, pest and disease ID, and thousands of soil and plant-tissue samples across about 40 fields, in rain or shine, every sample ID logged before leaving the field.</li>
-          <li>Installed and calibrated soil-moisture sensors and weather stations; assembled, deployed and troubleshot the robots, remotely over SSH.</li>
+          <li>Installed and calibrated soil-moisture sensors and weather stations; assembled, deployed and troubleshot the robots, including remote monitoring over SSH.</li>
           <li>Presented findings regularly to the CEO, CTO and founding agronomist. The maps helped decide which fields got visited first.</li>
           <li>Represented the company at field days, spoke to crowds of 100+, and worked alongside agronomists from OMAFA, the University of Guelph, Bayer and Corteva.</li>
         </ul>
@@ -260,7 +261,7 @@
   <header class="band-head reveal">
     <h2 id="layers-title">Three layers, one decision.</h2>
     <p class="lede">Soil tells you what the field can hold, wetness tells you where water sits, and NDVI tells you what the crop did about it. Stacked, they say where to sample and where to change the rate.</p>
-    <p class="lede">I flew NDVI and NDRE from drone flights, combined orthomosaics, soil characteristics and field data in QGIS and ArcGIS into maps that helped decide which fields got visited first, and worked with open LiDAR for soil layers. This is that thinking on an invented field.</p>
+    <p class="lede">I flew NDVI and NDRE from drone flights, combined orthomosaics, soil characteristics and field data in QGIS and ArcGIS into maps that helped decide which fields got visited first, and worked with open LiDAR for terrain and drainage. This is that thinking on an invented field.</p>
   </header>
   <div class="lyr panel reveal">
     <div class="lyr-bar mono"><span>Field to decision · synthetic 41 ha till-plain</span><span>Drag to rotate · hover or tap for values</span></div>
@@ -269,8 +270,8 @@
         <canvas id="lyr-cv" tabindex="0" role="img" aria-label="Rotatable 3D model of a synthetic field showing soil, topographic wetness, NDVI and the combined management zones. Use the arrow keys to rotate and tilt."></canvas>
         <div class="lyr-rot" role="group" aria-label="Rotate the field"><div class="seg"><button type="button" data-rot="l" aria-label="Rotate left">&larr;</button><button type="button" data-rot="r" aria-label="Rotate right">&rarr;</button><button type="button" data-rot="u" aria-label="Tilt up">&uarr;</button><button type="button" data-rot="d" aria-label="Tilt down">&darr;</button></div></div>
       </div>
-      <aside class="lyr-side" aria-live="polite">
-        <p class="lyr-k mono" id="lyr-name">Layer 1 of 3 · Soil</p>
+      <aside class="lyr-side">
+        <p class="lyr-k mono" id="lyr-name" aria-live="polite">Layer 1 of 3 · Soil</p>
         <h3 id="lyr-title">Soil texture and organic matter</h3>
         <p class="lyr-what" id="lyr-what"></p>
         <dl class="lyr-vals mono" aria-label="Values under the pointer">
@@ -337,8 +338,8 @@
       <h3>Two Slack bots, one question: how much nitrogen has the soil released?</h3>
       <p>The first compared this season's heat to past seasons. The second turned that heat, organic matter and wetness into a nitrogen estimate. Early-season prototypes that saw little use. Synthetic data.</p>
       <div id="syn" class="syn">
-        <div class="syn-post syn-p1" id="syn-p1" aria-live="polite"></div>
-        <div class="syn-post syn-p2" id="syn-p2" aria-live="polite"></div>
+        <div class="syn-post syn-p1" id="syn-p1"></div>
+        <div class="syn-post syn-p2" id="syn-p2"></div>
         <div class="sy-ctl syn-ctl">
           <button type="button" class="btn" id="syn-play"><span>Play</span></button>
           <input type="range" id="syn-day" min="0" max="152" value="75" step="1" aria-label="Day of the season">
@@ -364,9 +365,9 @@
       </div>
       <details class="blueprint"><summary class="mono">Open blueprint</summary>
         <ol class="mono">
-          <li><b>Heat</b> daily GDD, base 10 C, summed from May 1</li>
+          <li><b>Heat</b> daily GDD, base 10 °C, summed from May 1</li>
           <li><b>Compare</b> against ten past seasons: how many GDD and days ahead or behind</li>
-          <li><b>Estimate</b> N released = OM x wetness factor x GDD, cell by cell</li>
+          <li><b>Estimate</b> N released = 0.016 × OM % × wetness factor × GDD, cell by cell</li>
           <li><b>Post</b> both answers to Slack</li>
         </ol>
         <p class="syn-note mono">A simplified teaching version of the method.</p>
@@ -538,7 +539,7 @@
         <div class="oath-body">
           <p class="oath-n mono">01</p>
           <h3 class="oath-t">Measure before you move.</h3>
-          <p class="oath-k">Before a trial went into the ground, I read the soil layers from open LiDAR and walked the field. Sampling came before conclusions.</p>
+          <p class="oath-k">Before a trial went into the ground, I read the terrain and drainage from open LiDAR and walked the field. Sampling came before conclusions.</p>
           <p class="oath-w mono">Open LiDAR · <a href="#lidar">the terrain lab ↑</a></p>
         </div>
       </li>
@@ -586,11 +587,11 @@
 <section id="frontier" class="band" aria-labelledby="frontier-title">
   <header class="band-head reveal">
     <h2 id="frontier-title">Not yet surveyed.</h2>
-    <p class="lede">The hatched ground is where I have already worked, all over Southwestern Ontario. The blank is where I go next. Move across the map; the reticle turns gold once you leave the surveyed ground.</p>
+    <p class="lede">The hatched ground is where I have already worked, from Chatham to Paisley. The blank is where I go next. Move across the map; the reticle turns gold once you leave the hatched ground.</p>
   </header>
   <div class="survey panel reveal">
-    <canvas id="frontier-map" tabindex="0" role="img" aria-label="Hand-drawn survey map of Southwestern Ontario. Hatched ground with a triangulation network marks where Jonathan has worked, from Chatham in the south-west to Paisley in the north, about 224 km apart. A large blank region labelled not yet surveyed lies beyond, and a surveyor's reticle follows your pointer."></canvas>
-    <p class="survey-trav" id="frontier-trav" aria-live="polite" hidden><span class="tv1"></span><span class="tv2"></span></p>
+    <canvas id="frontier-map" tabindex="0" role="img" aria-label="Hand-drawn survey map of Southwestern Ontario. Hatched ground with a triangulation network marks where I have worked, from Chatham in the south-west to Paisley in the north, about 224 km apart. A large blank region labelled not yet surveyed lies beyond, and a surveyor's reticle follows your pointer."></canvas>
+    <p class="survey-trav" id="frontier-trav" hidden><span class="tv1"></span><span class="tv2"></span></p>
     <p class="survey-next mono"><span class="gold">Next ▸</span> Excess Soil Coordinator (co-op) · Amrize</p>
   </div>
 
@@ -655,7 +656,7 @@
         <ul>
           <li>Built research trial blocks and ran crop walks, soil and plant-tissue sampling across farm sites from Chatham to Paisley, logging every sample ID to a consistent labelling protocol (about 40 fields, thousands of samples, rain or shine).</li>
           <li>Flew 200+ drone flights as a Transport Canada RPAS Basic certified pilot, with NDVI/NDRE analysis; combined orthomosaics, soil and field data in QGIS and ArcGIS into maps that helped decide which fields got visited first.</li>
-          <li>Built Python and SQL tools on open LiDAR and planting data to track soil layers, nitrogen-leaching risk and organic-matter mineralization, to flag which fields needed attention first.</li>
+          <li>Built Python and SQL tools on open LiDAR and planting data to track terrain and drainage, nitrogen-leaching risk and organic-matter mineralization, to flag which fields needed attention first.</li>
           <li>Prototyped two Slack bots: one compared growing degree days (GDD) with past seasons, the other estimated nitrogen mineralization from organic matter, topographic wetness and GDD.</li>
           <li>Validated field and sample data, reconciled field records against system outputs, and documented methods; installed and QC&rsquo;d soil-moisture sensors, weather stations and loggers.</li>
           <li>Designed and led a soil health trial on whether precision fertilizing changes soil biology (soil nitrate, tissue and Solvita CO₂ jar test).</li>
@@ -718,8 +719,8 @@
 <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 <canvas id="ink" aria-hidden="true"></canvas>
 
-<script src="js/core.js?v=33"></script>
-<script src="js/ink.js?v=33"></script>
-<script src="js/angel.js?v=33"></script>
+<script src="js/core.js?v=34"></script>
+<script src="js/ink.js?v=34"></script>
+<script src="js/angel.js?v=34"></script>
 </body>
 </html>

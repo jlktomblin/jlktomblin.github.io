@@ -128,10 +128,12 @@ const dock=document.getElementById('dock'),hero=document.getElementById('signal'
 const chapters=[...document.querySelectorAll('.dock-chapters a')];
 const secs=chapters.map(a=>document.getElementById(a.dataset.ch)).filter(Boolean);
 let ticking=false;
+/* off screen means out of the tab order too */
+function showDock(on){if(dock){dock.classList.toggle('show',on);dock.inert=!on}}
 function onScroll(){
   ticking=false;
   const past=Site.view==='ledger'||scrollY>(hero?hero.offsetHeight*.55:300);
-  dock?.classList.toggle('show',past);
+  showDock(past);
   if(Site.view==='ledger')return;
   const mid=scrollY+innerHeight*.4;let cur=secs[0];
   for(const s of secs){if(s.offsetTop<=mid)cur=s}
@@ -171,7 +173,7 @@ function deitsch(){
   Site.toast('Wilkumm. That\u2019s the only word I know.');
   setTimeout(()=>{old.forEach(([el,v])=>el.innerHTML=v);deitschOn=false},10000);
 }
-function ski(){const s=document.querySelector('.skier');if(!s)return;dock?.classList.add('show');s.classList.remove('go');void s.offsetWidth;s.classList.add('go');Site.toast('Through the glades.')}
+function ski(){const s=document.querySelector('.skier');if(!s)return;showDock(true);s.classList.remove('go');void s.offsetWidth;s.classList.add('go');Site.toast('Through the glades.')}
 const FLAGS=['Bhutan','Kiribati','Mozambique','Nepal','Eswatini','Sri Lanka','Belize','Dominica','Kyrgyzstan','Papua New Guinea','Brunei','Moldova'];
 function flags(){const c=FLAGS[Math.floor(Math.random()*FLAGS.length)];Site.toast(`Most countries, by flag or outline. Quiz me on ${c} at the interview.`)}
 
@@ -198,23 +200,27 @@ function drawInk(){
    because canvases use touch-action:pan-y. */
 Site.drag=function(cv,h){
   let down=null,moved=false;
+  const end=e=>{if(down){down=null;h.onUp&&h.onUp(e)}},mine=e=>down&&down.id===e.pointerId;
   cv.addEventListener('pointerdown',e=>{
+    if(down)return;
     if(e.pointerType==='mouse'&&e.button!==0)return;
     down={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse'};moved=false;
     if(h.onDown){const r=cv.getBoundingClientRect();if(h.onDown(e.clientX-r.left,e.clientY-r.top,e)===true)down.touch=false}
     if(!down.touch){try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
   cv.addEventListener('pointermove',e=>{
     const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-    if(down&&down.id===e.pointerId){const dx=e.clientX-down.x,dy=e.clientY-down.y;
+    if(mine(e)&&e.pointerType==='mouse'&&(e.buttons&1)===0)end(e); // released where we could not see it
+    if(mine(e)){const dx=e.clientX-down.x,dy=e.clientY-down.y;
       if(down.touch&&!moved){const tx=e.clientX-down.x0,ty=e.clientY-down.y0;
-        if(Math.abs(ty)>8&&Math.abs(ty)>Math.abs(tx)){down=null;h.onUp&&h.onUp(e);return} // vertical swipe: let the page scroll
+        if(Math.abs(ty)>8&&Math.abs(ty)>Math.abs(tx)){end(e);return} // vertical swipe: let the page scroll
         if(Math.abs(tx)<=6)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}}
       if(moved||Math.abs(dx)+Math.abs(dy)>4){moved=true;down.x=e.clientX;down.y=e.clientY;h.onDrag&&h.onDrag(dx,dy,e)}}
     else if(!down)h.onHover&&h.onHover(x,y,e);
   });
-  const up=e=>{if(down&&!moved&&h.onTap){const r=cv.getBoundingClientRect();h.onTap(e.clientX-r.left,e.clientY-r.top,e)}if(down){down=null;h.onUp&&h.onUp(e)}};
-  cv.addEventListener('pointerup',up);
-  cv.addEventListener('pointercancel',e=>{if(down){down=null;h.onUp&&h.onUp(e)}});
+  cv.addEventListener('pointerup',e=>{if(!mine(e))return;if(!moved&&h.onTap){const r=cv.getBoundingClientRect();h.onTap(e.clientX-r.left,e.clientY-r.top,e)}end(e)});
+  const lost=e=>{if(mine(e))end(e)};
+  cv.addEventListener('pointercancel',lost);
+  cv.addEventListener('lostpointercapture',lost); // after a normal pointerup this finds nothing to do
   cv.addEventListener('pointerleave',e=>{if(!down&&h.onLeave)h.onLeave(e)});
 };
 /* ---------- lazy scenes ----------

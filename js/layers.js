@@ -412,7 +412,7 @@ function fillDecision(){
   const ha=z=>(ZSTAT[z]*CELLM*CELLM/10000).toFixed(0);
   const cnt=z=>SAMPLES.filter(s=>s.z===z).length;
   el.dec.querySelector('ul').innerHTML=
-    '<li><b>Zone A · wet clay swale · ≈'+ha(0)+' ha</b>Cut the N rate by about 20%. Leaching and denitrification risk is high, and the crop here is already stressed by wet feet. '+cnt(0)+' sample points.</li>'+
+    '<li><b>Zone A · wet clay swale · ≈'+ha(0)+' ha</b>Trim the N rate by about 20%, because wet feet cap the yield here. Saturated clay also loses nitrate to denitrification, so apply it later, in season. '+cnt(0)+' sample points.</li>'+
     '<li><b>Zone B · sandy knoll · ≈'+ha(1)+' ha</b>Split the application. Sand holds little water or nitrate, so part at planting and part in season. '+cnt(1)+' sample points.</li>'+
     '<li><b>Zone C · base · ≈'+ha(2)+' ha</b>Base rate. Soil, water and crop agree nothing special is needed. '+cnt(2)+' reference points.</li>';
 }

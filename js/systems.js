@@ -404,6 +404,19 @@ function board(){
     else{put(read.firstElementChild,'Height is kg N/ha released.');put(read.lastElementChild,'Point at the field to see the sum.')}
   }
 
+  /* ---------- screen readers: the two posts, once, after the day has settled ---------- */
+  const say=document.createElement('p');say.className='sr';say.setAttribute('role','status');root.appendChild(say);
+  let sayT=0,owed=false,held=false,touched=false; // the opening run stays silent
+  ['pointerdown','keydown','input','click'].forEach(t=>root.addEventListener(t,()=>{touched=true},true));
+  function announce(){
+    if(!touched)return;
+    owed=true;clearTimeout(sayT);
+    sayT=setTimeout(()=>{if(!owed||held||playing)return;owed=false;say.textContent=post1(day())+'. '+post2(day())},600);
+  }
+  const letGo=()=>{if(held){held=false;if(owed)announce()}};
+  [slider,cvA].forEach(el=>el.addEventListener('pointerdown',()=>{held=true}));
+  addEventListener('pointerup',letGo);addEventListener('pointercancel',letGo);addEventListener('blur',letGo);
+
   /* ---------- one frame: advance, then repaint only what moved ---------- */
   const ease=(v,to,k,eps)=>Math.abs(to-v)<eps||!Site.motion?to:v+(to-v)*k;
   function frame(t){
@@ -426,7 +439,7 @@ function board(){
     }
     if(pos!==drawn){drawn=pos;dA=dB=dI=true}
     if(yaw!==wy||tilt!==wt)dB=true;
-    const d=day();if(d!==shownDay){shownDay=d;words()}
+    const d=day();if(d!==shownDay){shownDay=d;words();announce()}
     if(dA){drawA();drawLink();dA=false}
     if(dB){drawB();dB=false}
     if(dI){drawInputs();dI=false}
@@ -436,9 +449,9 @@ function board(){
 
   /* ---------- controls ---------- */
   function setPlaying(on){
+    if(playing&&!on)announce();
     playing=on&&Site.motion;
     put(playBtn.firstElementChild,playing?'Pause':'Play');
-    p1.setAttribute('aria-live',playing?'off':'polite');p2.setAttribute('aria-live',playing?'off':'polite');
   }
   /* a hand on any control ends the opening run */
   function take(){autoDone=true;auto=false;if(playing){setPlaying(false);target=pos=day()}}

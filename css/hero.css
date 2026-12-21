@@ -12,3 +12,13 @@
 @media screen and (max-width:760px){
   #angel{bottom:auto;height:100svh}
 }
+/* phones: name, one line and the resume link sit on solid black at the foot of the first screen.
+   Visual order only; the rest of the dossier follows below the fold. */
+.dossier-line{display:none}
+@media screen and (max-width:600px){
+  #signal.hero{--foot:128px;padding-top:calc(100vh - var(--topH) - var(--foot));padding-top:calc(100svh - var(--topH) - var(--foot))}
+  #signal .dossier{display:flex;flex-direction:column;width:auto;margin:0 -14px;padding:10px 14px 0;background:var(--bg)}
+  #signal .dossier-name{order:-3}
+  #signal .dossier-line{display:block;order:-2;margin:0 0 4px;font:italic 500 15px/1.35 var(--serif);color:var(--gold)}
+  #signal .dossier-cta{order:-1;margin-bottom:24px}
+}

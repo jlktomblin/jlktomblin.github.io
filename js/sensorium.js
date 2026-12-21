@@ -138,7 +138,7 @@ const INS=[
 
 {short:'LiDAR',name:'Airborne LiDAR (open data)',view:[.35,.34],
  sense:'A laser counting its own echoes. First returns catch the canopy, last returns reach bare earth, and the difference is height. Strip the trees and the drainage shows.',
- used:'Processed open-source LiDAR into the drainage and soil-layer dashboards I built (see the terrain lab above).',
+ used:'Processed open-source LiDAR into the drainage and terrain dashboards I built (see the terrain lab above).',
  spec:'Source|Open airborne LiDAR|Returns|First · last|Derived|Bare-earth DEM|Tools|Python · SQL',
  build(M,s){
   M.parts(`B g 0 .86 0 .5 .05 .34;P w 0 0 .55 .68 .4 .26 18;P g 0 0 .49 .55 .45 .45 18;
@@ -375,8 +375,9 @@ const INS=[
     for(let v=1.5;v<=4.5;v+=.5)box(ctx,c.fg,q.N(v),q.ny,1.5,v%1?3:6);
     for(let v=2;v<=4;v++)tx(ctx,v.toFixed(1),q.N(v),q.ny+15,c.mute,'center');
     tx(ctx,'LEAF N, % OF DRY MATTER',q.x0,q.ny-52,c.mute);
-    box(ctx,c.fg,q.N(2.8),q.ny-9,q.N(4)-q.N(2.8),5);
-    txc(ctx,'REFERENCE BAND',q.N(3.4),q.ny-22,c.fg,q.x0,q.x1)},
+    /* Ontario: 2.5 critical, 3.5 maximum normal, ear leaf at silking (fieldcropnews.com, Table 1) */
+    box(ctx,c.fg,q.N(2.5),q.ny-9,q.N(3.5)-q.N(2.5),5);
+    txc(ctx,'NORMAL AT SILKING',q.N(3),q.ny-22,c.fg,q.x0,q.x1)},
   over(ctx,g,c,p){const q=this.geo(g),v=1.6+1.8*p,x=q.N(v);
     /* the cut at the collar, and the tag tied just inside it */
     const base=this.at(g,0,0),next=this.at(g,.02,0),an=Math.atan2(next[1]-base[1],next[0]-base[0]),R=(g.x1-g.x0)/20*1.5,

@@ -999,7 +999,7 @@ function render(t,dt){
   if(r.bottom<0||r.top>innerHeight){Pd=null;lastP=null;open=0;D.on=false;return}
   const box=cv.getBoundingClientRect(),w=Math.round(box.width),h=Math.round(box.height);
   if(w<2||h<2)return;
-  if(w!==W||Math.abs(h-H)>80){W=w;H=h;setup();Pd=null;lastP=null}
+  if(w!==W||Math.abs(h-H)>(w>760?0:80)){W=w;H=h;setup();Pd=null;lastP=null}
   /* progress from where the step cards sit, so it stays true whatever heights CSS gives them */
   const vc=innerHeight/2,c=steps.map(q=>{const b=q.getBoundingClientRect();return b.top+b.height/2});
   let q=0;while(q<3&&c[q+1]<=vc)q++;
@@ -1026,13 +1026,15 @@ function render(t,dt){
   if(alive){tt=t;stepDots(dt)}
   if(changed||alive){
     lastKey=key;hold=still;
+    const cw=cv.width,ch=cv.height;
     ctx=Site.fitCanvas(cv,1.5).ctx;C=Site.colors();
+    const resized=cv.width!==cw||cv.height!==ch;     /* resizing clears the canvas: repaint all of it */
     if('letterSpacing' in ctx)ctx.letterSpacing='.7px';
     if(falling){FALLS[k](plate(k),plate(k+1),f);show()}
     else{
       const pl=plate(still);
       if(still===0&&T<1){assemble(pl,T);show()}
-      else if(!changed){                                  /* only the nitrogen moved: repaint its cell */
+      else if(!changed&&!resized){                                  /* only the nitrogen moved: repaint its cell */
         const q=pl.cell,x=Math.max(0,Math.floor(q.x-q.R)),y=Math.max(0,Math.floor(q.y-q.R)),s=Math.ceil(2*q.R)+1;
         ctx.save();ctx.beginPath();ctx.rect(x*PX,y*PX,s*PX,s*PX);ctx.clip();pl.P.blit(ctx,0,0);live4(pl);labels(pl);ctx.restore();
       }else{pl.P.blit(ctx,0,0);if(still===4)live4(pl);labels(pl)}

@@ -45,7 +45,7 @@ const LBL={'Lake Simcoe':[44.3,-79.0]}; // nudged east, clear of the Blue Mounta
 const STN=GEO.stations.map(st=>P(st.lat,st.lon));
 const SC=GEO.stations.find(s=>s.id==='chatham'),SP=GEO.stations.find(s=>s.id==='paisley');
 const RANGE=GEO.distBearing(SC.lat,SC.lon,SP.lat,SP.lon);
-/* surveyed land area, grid-sampled, water excluded */
+/* hatched region area, grid-sampled, water excluded */
 function area(){
   const st=.02;let n=0;
   for(let y=HB.y0;y<HB.y1;y+=st)for(let x=HB.x0;x<HB.x1;x+=st){const cx=x+st/2,cy=y+st/2;
@@ -337,7 +337,7 @@ const b=best,al=b.a[0]==='L'||b.a==='TL'||b.a==='BL'?'right':(b.a==='T'||b.a==='
     g.fillStyle=C.bg;g.fillRect(x,y,cw,ch);g.strokeStyle=C.fg;g.lineWidth=1.1;g.strokeRect(x,y,cw,ch);g.lineWidth=.6;g.strokeRect(x+3,y+3,cw-6,ch-6);
     txt(g,'FIELD RANGE',x+10,y+(L.phone?13:16),'600 '+(L.phone?10:11)+'px '+MONO,C.gold,'left',C.bg,2);
     g.strokeStyle=A(C.fg,.5);g.lineWidth=.6;g.beginPath();g.moveTo(x+8,y+(L.phone?21:26));g.lineTo(x+cw-8,y+(L.phone?21:26));g.stroke();
-    const rows=[['CHATHAM ▸ PAISLEY',RANGE.km.toFixed(0)+' km'],['SURVEYED LAND','≈ '+fmtKm(Math.round(AREA/100)*100)+' km²'],['STATIONS',String(GEO.stations.length)]];
+    const rows=[['CHATHAM ▸ PAISLEY',RANGE.km.toFixed(0)+' km'],['REGION SHOWN','≈ '+fmtKm(Math.round(AREA/100)*100)+' km²'],['STATIONS',String(GEO.stations.length)]];
     rows.forEach((r,i)=>{const yy=y+(L.phone?31:38)+i*lh;txt(g,r[0],x+10,yy,'400 '+fs+'px '+MONO,C.mute,'left');txt(g,r[1],x+cw-10,yy,'500 '+fs+'px '+MONO,C.fg,'right')});}
 
   /* engraved border: double frame, alternating blocks, ticks, corner rosettes */

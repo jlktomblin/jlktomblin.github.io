@@ -56,8 +56,7 @@ function run(){
     if(k<1)requestAnimationFrame(step);else final();
   })(t0);
 }
-/* hold the first paint at zero until the band is seen */
-els.forEach(e=>{e.dataset.cur=0;e.textContent=fmt(e)});
+/* the real numbers stay in the page until the count starts, so anyone who jumps past still reads them */
 new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)){o.disconnect();run()}},{threshold:.35}).observe(sec);
 Site.on('motion',on=>{if(!on)final()});
 })();

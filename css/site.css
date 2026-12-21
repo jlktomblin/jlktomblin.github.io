@@ -202,8 +202,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--bg);
 
 /* ---------- Dock ---------- */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px clamp(12px,2.4vw,28px);
-  background:var(--bg);border-top:1px solid var(--line2);transform:translateY(105%);transition:transform .35s ease}
-.dock.show{transform:none}
+  background:var(--bg);border-top:1px solid var(--line2);transform:translateY(105%);visibility:hidden;transition:transform .35s ease,visibility .35s linear}
+.dock.show{transform:none;visibility:visible}
 .dock-links,.dock-chapters{display:flex;gap:2px;align-items:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 .dock a,.dock button{color:var(--fg);text-decoration:none;background:none;border:0;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:0 9px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
 .dock a:hover,.dock button:hover{color:var(--gold)}
@@ -386,4 +386,12 @@ html{scroll-padding-top:76px;scroll-padding-bottom:68px}
   .d-card{padding:16px 16px 14px}
   .d-card h2{font-size:28px}
   .d-card ul{font-size:16px}
+}
+
+/* print: no tracking on headings and labels, so PDF text extracts as whole words */
+@media print{
+  #ledger .lg-name,#ledger .lg-role,#ledger .lg-sec h2,#ledger .lg-line span{letter-spacing:0!important}
+  #ledger .lg-role{font-size:7pt!important;font-weight:500;white-space:nowrap}
+  #ledger .lg-sec h2{font-size:8.8pt;font-weight:600}
+  #ledger .lg-line span{font-size:7.8pt;font-weight:400}
 }

@@ -9,14 +9,14 @@ const lensBtns=[...document.querySelectorAll('.sky-lens [data-lens]')];
 const D=Math.PI/180,TAU=Math.PI*2;
 
 /* ---------- data ---------- */
-/* Stars = tools/skills. Magnitude 1 = used most, 3 = used occasionally. Every "where" line comes from his own documents. */
+/* Stars = tools/skills. Magnitude 1 = used most, 3 = used occasionally. */
 const USE={1:'Used most',2:'Used often',3:'Used sometimes'};
 const DOMS={field:'Field',geo:'Geospatial',code:'Data & code',comm:'Communication',ops:'Operations & safety'};
 const TOOLS=[
   ['arc','ArcGIS Pro','geo',2,180,'Spatial analysis that combined orthomosaics, soil characteristics and field data into maps and reports.'],
   ['qgis','QGIS','geo',1,180,'Field-level spatial analysis and maps at Upside Robotics that informed which fields got attention first.'],
   ['ortho','Orthomosaic imagery','geo',2,180,'Drone orthomosaics combined with soil and field data in QGIS analysis.'],
-  ['lidar','Open-source LiDAR','geo',2,180,'Open-source LiDAR with internal planting data fed a drainage dashboard and the tools that track soil layers and field conditions.'],
+  ['lidar','Open-source LiDAR','geo',2,180,'Open-source LiDAR with internal planting data fed a drainage dashboard and the tools that track terrain, drainage and field conditions.'],
   ['pix4d','Pix4D','geo',2,180,'Photogrammetry software used with the drone imagery at Upside Robotics.'],
   ['sar','Satellite radar (SAR) test','geo',3,180,'A proof of concept comparing satellite radar to drone flights. It was never put into production.'],
   ['ndvi','NDVI / NDRE analysis','geo',2,180,'Vegetation-index analysis of drone imagery during crop walks and scouting.'],
@@ -25,9 +25,9 @@ const TOOLS=[
   ['scout','Crop scouting','field',1,108,'Crop walks and field identification of insect pests and crop diseases.'],
   ['moist','Soil-moisture sensors & loggers','field',2,108,'Installed, calibrated and maintained sensors; downloaded logger data and checked it for gaps and errors.'],
   ['wx','Weather stations','field',2,108,'Installed, calibrated and maintained weather stations at Upside Robotics.'],
-  ['solv','Solvita CO\u2082 jar test','field',3,108,'Soil respiration, one of the lab measures in the soil-health trial he designed and led.'],
+  ['solv','Solvita CO\u2082 jar test','field',3,108,'Soil respiration, one of the lab measures in the soil-health trial I designed and led.'],
   ['robot','Robot field deployment','field',3,108,'Robot assembly, field deployments, troubleshooting and row calibration on autonomous fertilizer robots.'],
-  ['py','Python','code',2,252,'Python tools on open LiDAR and planting data: nitrogen-leaching risk, organic-matter mineralization, soil layers.'],
+  ['py','Python','code',2,252,'Python tools on open LiDAR and planting data: nitrogen-leaching risk, organic-matter mineralization, terrain and drainage.'],
   ['sql','SQL','code',2,252,'Paired with Python in tracking tools built on LiDAR and internal planting data.'],
   ['ssh','SSH / Bash','code',3,252,'Remote monitoring of robots and systems.'],
   ['qa','Data validation & QA','code',1,252,'Validated field and sample data, reconciled field records with system outputs, documented methods so results were reproducible.'],
@@ -45,7 +45,7 @@ const TOOLS=[
 const SHORT={law:'Env. law & policy',moist:'Moisture sensors',sar:'SAR test',hear:'Mock hearings',logi:'Truck logistics',whmis:'WHMIS, First Aid',ortho:'Orthomosaics',soil:'Soil sampling',speak:'Public speaking',ppt:'Briefings',robot:'Robots',lidar:'LiDAR',qa:'Data QA',ndvi:'NDVI / NDRE',write:'Tech writing',solv:'Solvita CO\u2082'};
 const TBY={};TOOLS.forEach(t=>TBY[t.id]=t);
 const CONS=[
-  ['dash','Agronomy dashboards','DASHBOARDS','Upside Robotics','Python and SQL tools on open LiDAR and planting data: nitrogen-leaching risk, organic-matter mineralization, soil layers.',['lidar','py','sql','qa']],
+  ['dash','Agronomy dashboards','DASHBOARDS','Upside Robotics','Python and SQL tools on open LiDAR and planting data: nitrogen-leaching risk, organic-matter mineralization, terrain and drainage.',['lidar','py','sql','qa']],
   ['logger','Sensor & logger network','LOGGERS','Upside Robotics','Sensors and weather stations installed and calibrated; logger data checked before analysis.',['moist','wx','py','qa']],
   ['mapping','Drone & field mapping','MAPPING','Upside Robotics','Drone imagery, NDVI/NDRE and orthomosaics turned into maps and recommendations.',['drone','pix4d','ndvi','ortho','qgis','arc','sar']],
   ['trial','Soil-health trial','TRIAL','Upside Robotics \u00b7 designed and led','Does precision fertilizing change soil biology? Solvita CO\u2082 jar test was one lab measure.',['soil','solv','scout','qa']],
@@ -69,13 +69,13 @@ const LENSES=[
   ['gis','GIS & remote sensing','Maps, imagery and elevation data turned into field decisions.',
    ['arc','qgis','pix4d','ortho','lidar','ndvi','drone','sar','py','qa'],['mapping','dash','brief','guelph'],
    ['QGIS and ArcGIS analysis combining orthomosaics, soil characteristics and field data into maps and reports.',
-    'Open LiDAR with planting data in a drainage dashboard and Python and SQL tools that track soil layers.',
+    'Open LiDAR with planting data in a drainage dashboard, plus Python and SQL tools that track terrain and drainage.',
     'NDVI/NDRE analysis of drone imagery, Pix4D processing, and a satellite-radar (SAR) proof of concept that was never put into production.',
     'Maps that helped decide which fields got visited first.',
     'University of Guelph GIS and spatial analysis coursework.']],
   ['data','Data & automation','Python and SQL tools, with the data checked before anyone relies on it.',
    ['py','sql','ssh','qa','excel','moist','wx','lidar'],['dash','logger','robot'],
-   ['Built Python and SQL tools on open LiDAR and planting data: nitrogen-leaching risk, organic-matter mineralization, soil layers.',
+   ['Built Python and SQL tools on open LiDAR and planting data: nitrogen-leaching risk, organic-matter mineralization, terrain and drainage.',
     'Downloaded continuous logger data and checked it for gaps and errors before analysis.',
     'Validated incoming data and resolved discrepancies between field records and system outputs.',
     'Documented sources and methods so results were reproducible.',
