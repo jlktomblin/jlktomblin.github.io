@@ -1,4 +1,4 @@
-/* sky.js: "What are you hiring for?". Pick a job: the sheet answers what it asks for with what Jonathan has done,
+/* sky.js: "What are you hiring for?". Pick a job: the sheet answers what it asks for with matching experience,
    and the tools that fit light up on the star chart. Canvas 2D. Nothing repaints at rest. */
 (function(){
 'use strict';
@@ -25,7 +25,7 @@ const TOOLS=[
   ['scout','Crop scouting','field',1,108,'Crop walks and field identification of insect pests and crop diseases.'],
   ['moist','Soil-moisture sensors & loggers','field',2,108,'Installed, calibrated and maintained sensors; downloaded logger data and checked it for gaps and errors.'],
   ['wx','Weather stations','field',2,108,'Installed, calibrated and maintained weather stations at Upside Robotics.'],
-  ['solv','Solvita CO\u2082 jar test','field',3,108,'Soil respiration, one of the lab measures in the soil health trial he designed and led.'],
+  ['solv','Solvita CO\u2082 jar test','field',3,108,'Soil respiration, one of the lab measures in the soil health trial designed and led at Upside Robotics.'],
   ['robot','Robot field deployment','field',3,108,'Robot assembly, field deployments, troubleshooting and row calibration on autonomous fertilizer robots.'],
   ['py','Python','code',2,252,'Python tools on open LiDAR and planting data: nitrogen-leaching risk, organic-matter mineralization, terrain and drainage.'],
   ['sql','SQL','code',2,252,'Paired with Python in tracking tools built on LiDAR and internal planting data.'],
@@ -59,16 +59,16 @@ const CONS=[
 const CBY={};CONS.forEach(c=>{CBY[c.id]=c;c.tools.forEach(t=>t.cons.push(c.id))});
 /* what each kind of job asks for, and what answers it */
 const LENSES=[
-  ['agro','Three co-op terms between the crop rows and the data.',
+  ['agro','Three co-op terms at Upside Robotics, split between field work and data.',
    ['scout','soil','drone','ndvi','moist','wx','solv','robot','qa'],[
    ['Run a field trial','Designed and led a soil health trial on whether precision fertilizing changes soil biology.'],
    ['Collect samples people can trust','Took thousands of soil and tissue samples, with every ID logged before leaving the field.'],
-   ['Keep equipment running','Installed and calibrated moisture sensors and weather stations. Deployed autonomous robots.'],
+   ['Keep equipment running','Installed and calibrated moisture sensors and weather stations. Assembled and deployed autonomous fertilizer robots.'],
    ['Explain the results','Briefed the CEO, CTO and founding agronomist regularly.']]],
   ['gis','Maps, imagery and elevation data turned into field decisions.',
    ['arc','qgis','pix4d','ortho','lidar','ndvi','drone','py','qa'],[
    ['Make maps people use','Combined drone, soil and field data in QGIS and ArcGIS Pro to help decide which fields came first.'],
-   ['Work with elevation data','Built a drainage dashboard on open LiDAR.'],
+   ['Work with elevation data','Built a dashboard that shows how fields drain, using Ontario\u2019s open LiDAR data.'],
    ['Fly and process imagery','Flew 200+ flights as a Transport Canada certified pilot, and worked with the imagery in Pix4D.'],
    ['Check the data','Validated field and sample data, and documented the methods so others could repeat them.']]],
   ['data','Python and SQL tools, with the data checked before anyone relies on it.',
@@ -80,13 +80,13 @@ const LENSES=[
   ['plan','Policy coursework, map skills, and practice arguing from the evidence.',
    ['hear','law','plan','arc','qgis','ppt','write'],[
    ['Know the legislation','Studied environmental law and policy, the Planning Act and the Provincial Planning Statement.'],
-   ['Argue from evidence','Argued two mock regulatory hearings: Highway 413 and DDT.'],
+   ['Argue from evidence','Argued two mock regulatory hearings in class, on the Highway 413 expansion and on DDT.'],
    ['Put it on a map','Used QGIS and ArcGIS in class and on working farms.'],
    ['Work with a community','Elected president twice. Chaired meetings, booked venues and arranged sponsorships.']]],
   ['comm','Technical work, explained to executives, farmers and the public.',
    ['ppt','speak','write','hear'],[
    ['Brief decision-makers','Presented findings to the CEO, CTO and founding agronomist.'],
-   ['Hold a room','Spoke at farm demo days to crowds of 100+, and hosts community events as master of ceremonies.'],
+   ['Hold a room','Spoke at farm demo days to crowds of 100+, and hosted community events as master of ceremonies.'],
    ['Write it down','Wrote design improvement reports at Earthscape Play and presented them to engineering.'],
    ['Lead a team','Elected president of the student council and of a community youth group.']]]
 ].map(a=>({id:a[0],sum:a[1],tools:a[2],rows:a[3]}));

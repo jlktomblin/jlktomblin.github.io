@@ -40,11 +40,6 @@
 .sy-led figcaption{font-size:14px;text-align:center}
 
 /* Build III */
-.sy-orch{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline;padding-top:16px;padding-bottom:12px}
-.sy-orch .kicker{grid-column:1}
-.sy-orch h3{grid-column:2;margin:0 0 4px;font-size:21px}
-.sy-orch p:not(.kicker){grid-column:2;font-size:16px;margin:0 0 4px}
-.sy-orch .blueprint,.sy-orch .sy-orch-fig{grid-column:2}
 .sy-orch-fig{margin:8px 0 10px;max-width:1300px}
 #systems #sy-c4{height:300px}
 
@@ -55,7 +50,6 @@
   #systems{padding-top:48px;padding-bottom:40px}
   #systems .relic{padding-top:14px;padding-bottom:10px}
   #systems .relic p{font-size:16px}
-  .sy-orch{display:block}
   .sy-ctl{flex-wrap:nowrap}
   .sy-b2{gap:8px!important}
   .sy-led ol li{height:32px}

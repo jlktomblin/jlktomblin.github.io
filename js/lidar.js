@@ -87,9 +87,9 @@ const stepBtns=[...sec.querySelectorAll('.lab-steps [data-step]')];
 const lensBtns=[...sec.querySelectorAll('[data-lens]')],lensNote=$('lens-note'),hintEl=$('lab-hint'),hint0=hintEl?hintEl.textContent:'';
 const capK=$('cap-k'),capT=$('cap-t');
 const STEPS=[
- ['Terrain','Long ridges are drumlins. The trough is an old meltwater valley.','DEMO TERRAIN · 10 m CELLS'],
+ ['Terrain','The long ridges are drumlins, hills shaped by glaciers. The trough is an old meltwater valley.','DEMO TERRAIN · 10 m CELLS'],
  ['Flow','Each cell sends its water to its steepest downhill neighbour.','ARROW = STEEPEST DOWNHILL NEIGHBOUR'],
- ['Accumulate','Past 40 cells upstream, a channel forms.','STREAM = 40+ CELLS UPSTREAM (0.4 ha)'],
+ ['Accumulate','Where water from more than 40 cells meets, a channel forms.','STREAM = 40+ CELLS UPSTREAM (0.4 ha)'],
  ['Pond','Hollows hold water until they spill.','HATCH = PONDED WATER, DEPTH IN m'],
  ['Rain','Rain races off the drumlins and stalls in the hollows.','DROP = RAIN · OUT = LEFT BLOCK · HELD = POOLED 3 s+']
 ];

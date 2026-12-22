@@ -124,10 +124,10 @@ let hMean=0,TWLO=0,TWHI=1;const SAMPLES=[],ZSTAT=[0,0,0],ZLAB=[null,null,null];
 let pos=0,overlay=false,swipe=.5,yaw=-.5,tilt=1.0,sway=0,hover=-1,lastInt=-1e9,tweenId=0,playing=false;
 const STOPS=['Soil','TWI','NDVI','Decision'];
 const INFO=[
-  ['Layer 1 of 3 · Soil','Soil texture and organic matter','Sand, loam, clay. Each holds a different amount of water and nitrogen.'],
-  ['Layer 2 of 3 · TWI','Topographic wetness index','Where runoff gathers. Gold is the wettest ground.'],
-  ['Layer 3 of 3 · NDVI','Crop vigour from a drone flight','Each line is a crop row. Thin, broken gold rows are stressed plants.'],
-  ['Stacked · Decision','Three management zones','Gold outlines are the zones. Gold crosses are where I would sample first.']
+  ['Layer 1 of 3 · Soil','Soil Texture And Organic Matter','Sand, loam, clay. Each holds a different amount of water and nitrogen.'],
+  ['Layer 2 of 3 · TWI','Topographic Wetness Index','A score for how likely each spot is to collect water. Gold is the wettest ground.'],
+  ['Layer 3 of 3 · NDVI','Crop Vigour From A Drone Flight','Each line is a crop row. Thin, broken gold rows are stressed plants.'],
+  ['Stacked · Decision','Three Management Zones','Gold outlines are the zones. Gold crosses are the first places to sample.']
 ];
 const bay=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const bayer=(i,j)=>bay[(j&3)*4+(i&3)];

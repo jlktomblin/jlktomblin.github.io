@@ -1057,6 +1057,52 @@ sec.addEventListener('pointerup',e=>{
   if(!d||!onField(e)||e.timeStamp-d.t>600||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;
   shot={...local(e),t:0,wait:0,lit:false};ptr.until=0;
 },{passive:true});
+/* ---------- the page settles on each written card, so none is scrolled past by accident ----------
+   Wheel and trackpad: one gesture, one stop. Touch, keys and the scroll bar: when the page comes to rest
+   between two stops it carries on to the next one in the same direction. Past either end it scrolls freely. */
+const offs=()=>{const vc=innerHeight/2;return steps.map(q=>{const b=q.getBoundingClientRect();return b.top+b.height/2-vc})};
+let glide=0,lockTo=0,lastWheel=0,lastSize=0,lastY=scrollY,dir=0,resting=0,finger=false;
+const unglide=()=>{cancelAnimationFrame(glide);glide=0};
+function settleOn(i){
+  unglide();const from=scrollY,by=offs()[i];
+  if(!Site.motion){scrollTo({top:from+by,behavior:'instant'});return}
+  const t0=performance.now(),ms=clamp(Math.abs(by)*1.1,350,950);
+  (function go(){
+    const u=Math.min(1,(performance.now()-t0)/ms),e=u<.5?2*u*u:1-(2-2*u)**2/2;
+    scrollTo({top:from+by*e,behavior:'instant'});glide=u<1?requestAnimationFrame(go):0})();
+}
+/* the stop to go to when moving down (1) or up (-1), or -1 to leave the page alone */
+function nextStop(way){
+  const c=offs(),n=c.length-1,reach=innerHeight*.6;
+  if(way>0){if(c[0]>reach||c[n]<4)return-1;return c.findIndex(v=>v>=4)}
+  if(c[0]>-4||c[n]<-reach)return-1;
+  for(let i=n;i>=0;i--)if(c[i]<=-4)return i;
+  return-1;
+}
+addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.shiftKey||e.defaultPrevented||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)||Site.view!=='codex')return;
+  const now=performance.now(),size=Math.abs(e.deltaY),fresh=now-lastWheel>140||size>lastSize*1.4;
+  lastWheel=now;lastSize=size;
+  if(now<lockTo){e.preventDefault();if(!fresh||now<lockTo-500)return}
+  const i=nextStop(Math.sign(e.deltaY));
+  if(i<0){lockTo=0;return}
+  e.preventDefault();
+  if(size<4)return;                       /* the last breath of a trackpad fling */
+  settleOn(i);lockTo=now+1500;
+},{passive:false});
+addEventListener('touchstart',()=>{finger=true;unglide()},{passive:true});
+for(const t of['touchend','touchcancel'])addEventListener(t,()=>{finger=false;rest()},{passive:true});
+addEventListener('pointerdown',unglide,{passive:true});
+function rest(){
+  clearTimeout(resting);
+  resting=setTimeout(()=>{
+    if(glide||finger||goal!==null||!dir||Site.view!=='codex')return;
+    const c=offs();if(c.some(v=>Math.abs(v)<4)||c[0]>0||c[c.length-1]<0)return;
+    const i=nextStop(dir);if(i>=0)settleOn(i);
+  },180);
+}
+addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-lastY)>1)dir=Math.sign(y-lastY);lastY=y;if(!glide)rest()},{passive:true});
+
 /* cards stay readable without this class; it only adds their arrival and leaving */
 sec.classList.add('d-armed');
 /* coming back into the section starts from where the page is, not from where it was left */

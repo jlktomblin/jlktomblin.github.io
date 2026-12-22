@@ -46,10 +46,10 @@
   #descent .d-step+.d-step{margin-top:20svh}
 }
 #systems .relic{padding-left:0;padding-right:0}
-#systems .sy-orch{display:block}
 #systems .sy-orch-fig{margin:14px 0 0}
 @media screen and (max-width:760px){
-  #descent .d-step{min-height:84svh}
+  #descent .d-step{min-height:100svh}
   #descent .d-step:first-child,#descent .d-step:last-child{min-height:100svh}
-  #descent .d-step+.d-step{margin-top:10svh}
+  #descent .d-step+.d-step{margin-top:0}
 }
+@media (pointer:coarse){html{scroll-snap-type:y proximity}#descent .d-step{scroll-snap-align:center;scroll-snap-stop:always}}

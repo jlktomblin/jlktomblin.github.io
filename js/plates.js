@@ -15,6 +15,9 @@ addEventListener('beforeprint',()=>more.forEach(d=>d.open=true));addEventListene
 const figs=[...document.querySelectorAll('figure.plate-photo')];
 if(!figs.length)return;
 
+/* pointing at a photo breaks it into big pixels, then it sharpens again. Block sizes in CSS px. */
+const BLOCKS=[26,18,12,8,5,3,2],STEP=85;
+
 const states=new Map();
 const io=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting){io.unobserve(e.target);load(states.get(e.target))}}),{rootMargin:'100% 0px'});
@@ -52,6 +55,8 @@ function init(fig){
     fig.appendChild(cap)}
   const st={fig,frame,cv,img:null,key:'',art:null,gw:0,gh:0,scale:1,src,loading:false};
   states.set(fig,st);
+  frame.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pixelate(st)});
+  frame.addEventListener('click',()=>pixelate(st));
   io.observe(fig);
   /* row height follows the text beside it (late fonts, resize), so watch the cell itself */
   if(fig.dataset.fit&&window.ResizeObserver)new ResizeObserver(()=>{if(st.art)render(st,false)}).observe(well);
@@ -67,6 +72,22 @@ function load(st){
 }
 
 /* ---------- drawing ---------- */
+function blit(st,f){                        /* f = art pixels per block, 1 = the full picture */
+  const cx=st.cv.getContext('2d');cx.imageSmoothingEnabled=false;
+  const gw=st.gw,gh=st.gh,s=st.scale;
+  if(f<=1){cx.drawImage(st.art,0,0,gw*s,gh*s);return}
+  const sw=Math.ceil(gw/f),sh=Math.ceil(gh/f),t=st.tmp||(st.tmp=document.createElement('canvas'));
+  t.width=sw;t.height=sh;
+  const tx=t.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='medium';
+  tx.drawImage(st.art,0,0,gw,gh,0,0,sw,sh);
+  cx.drawImage(t,0,0,sw,sh,0,0,sw*f*s,sh*f*s)}
+function pixelate(st){
+  if(!st.art||!Site.motion||st.busy)return;
+  const k=dprNow()/st.scale;let i=0;st.busy=true;
+  (function tick(){
+    if(i>=BLOCKS.length||!Site.motion){st.busy=false;blit(st,1);return}
+    blit(st,Math.max(1,Math.round(BLOCKS[i++]*k)));setTimeout(tick,STEP)})()}
+
 function render(st,force){
   const f=st.fig;if(f.hidden||!st.img)return;
   const r=st.cv.getBoundingClientRect();if(r.width<2||r.height<2)return;

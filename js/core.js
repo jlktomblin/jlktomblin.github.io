@@ -151,7 +151,7 @@ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(o
 Site.on('view',onScroll);onScroll();
 
 /* ---------- copy plain-text bio / email ---------- */
-const BIO='Jonathan Tomblin is a third-year Environmental Management co-op student at the University of Guelph (2028). He has worked three agronomy co-op terms at Upside Robotics (2025/2026): about 40 fields, 200+ drone flights, thousands of soil and tissue samples, and a soil health trial he designed and led. He builds Python, SQL and GIS tools that turn field data into decisions and presents them to executives. Next: Excess Soil Coordinator (Co-op) at Amrize (2027). Open to full-time roles from 2028. linkedin.com/in/jonathan-tomblin · jlktomblin.github.io';
+const BIO='Jonathan Tomblin. Third-year Environmental Management co-op student at the University of Guelph, graduating in 2028. Three agronomy co-op terms at Upside Robotics (2025/2026): about 40 fields, 200+ drone flights, thousands of soil and tissue samples, and a soil health trial designed and led. Python, SQL and GIS tools built to turn field data into decisions, with findings presented to executives. Next: Excess Soil Coordinator (Co-op) at Amrize (2027). Open to full-time roles from 2028. linkedin.com/in/jonathan-tomblin \u00b7 jlktomblin.github.io';
 async function copyText(txt,ok){
   try{await navigator.clipboard.writeText(txt);Site.toast(ok)}
   catch(e){const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');Site.toast(ok)}catch(_){Site.toast('Copy failed: '+txt)}t.remove()}
@@ -178,12 +178,12 @@ function deitsch(){
   if(deitschOn)return;deitschOn=true;
   const old=DORIG;
   DMAP.forEach(([s,v])=>{const el=document.querySelector(s);if(el)el.textContent=v});
-  Site.toast('Wilkumm. That\u2019s the only word he knows.');
+  Site.toast('Wilkumm. That\u2019s the only word on offer.');
   setTimeout(()=>{old.forEach(([el,v])=>el.innerHTML=v);deitschOn=false},10000);
 }
 function ski(){const s=document.querySelector('.skier');if(!s)return;showDock(true);s.classList.remove('go');void s.offsetWidth;s.classList.add('go');Site.toast('Through the glades.')}
 const FLAGS=['Bhutan','Kiribati','Mozambique','Nepal','Eswatini','Sri Lanka','Belize','Dominica','Kyrgyzstan','Papua New Guinea','Brunei','Moldova'];
-function flags(){const c=FLAGS[Math.floor(Math.random()*FLAGS.length)];Site.toast(`Jonathan knows most countries by flag or outline. Quiz him on ${c} at the interview.`,11000)}
+function flags(){const c=FLAGS[Math.floor(Math.random()*FLAGS.length)];Site.toast(`Most countries can be named here by flag or outline. Try asking about ${c} at the interview.`,11000)}
 
 /* pen-nib ink trail, off by default (type "ink") */
 const inkCv=document.getElementById('ink');let inkOn=false,inkPts=[],inkLoop=null;
@@ -235,7 +235,7 @@ Site.drag=function(cv,h){
    Each scene's script runs when its section is within 1.5 screens. Scripts run in insertion order (async=false),
    so geo lands first. After the hero has settled the rest are prefetched, so arrival costs no network. */
 const SCENES={tally:['tally'],descent:['geo','descent'],lidar:['lidar'],layers:['layers'],
-  systems:['systems','orch'],instruments:['sky'],ground:['plates'],oaths:['oaths'],contact:[],finale:['geo','finale']};
+  systems:['soil','systems','orch'],instruments:['sky'],ground:['plates'],oaths:['oaths'],contact:[],finale:['geo','finale']};
 const IDS=Object.keys(SCENES),ver=(document.currentScript.src.split('?')[1]||''),url=n=>'js/'+n+'.js'+(ver&&'?'+ver),added={};
 function load(id){let last;(SCENES[id]||[]).forEach(n=>{if(added[n])return;added[n]=1;
   last=document.createElement('script');last.src=url(n);last.async=false;document.body.appendChild(last)});return last}
