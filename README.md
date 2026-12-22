@@ -13,7 +13,7 @@ One dark obsidian theme. `index.html` holds all the content, the printable resum
 ## CSS (loaded in this order)
 
 - `css/site.css` - base theme, layout, header, resume sheet and the print rules (the resume prints to one page)
-- `css/lidar.css`, `css/layers.css`, `css/sensorium.css`, `css/systems.css`, `css/sky.css`, `css/frontier.css`, `css/oaths.css`, `css/hero.css`, `css/tally.css` - one file per section
+- `css/lidar.css`, `css/layers.css`, `css/sensorium.css`, `css/systems.css`, `css/sky.css`, `css/frontier.css`, `css/hero.css`, `css/tally.css` - one file per section
 - `css/plates.css` - pixel-plate photo frames
 - `css/atlas.css` - final editorial restyle and the phone layout overrides
 
@@ -30,7 +30,6 @@ One dark obsidian theme. `index.html` holds all the content, the printable resum
 - `js/orch.js` - multi-model orchestrator diagram
 - `js/tally.js` - by-the-numbers count-up
 - `js/sky.js` - tools planisphere
-- `js/oaths.js` - working principles as line art
 - `js/plates.js` - pixel-plate photo rendering in the browser
 - `js/frontier.js` - "Not yet surveyed" map
 

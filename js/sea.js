@@ -1,5 +1,5 @@
 /* sea.js: the ocean world behind the demos. A sea of slow mountains under a golden roof of sky, with floating
-   islands, after C. S. Lewis's Perelandra. One low-resolution WebGL2 picture, printed like the engravings on the home
+   islands. One low-resolution WebGL2 picture, printed like the engravings on the home
    page: black paper, bone ink, one gold ink, and line screens that follow the form. Scrolling sails the camera from island to island, and from morning into night and out again.
    Without WebGL2 the page keeps its painted CSS sky. With motion off it redraws only when the page moves. */
 (function(){

@@ -1,6 +1,6 @@
 /* ground.css: school, life and the photo plates, set as an edited spread */
 /* landing from the dock puts the night run exactly between the header and the dock */
-#ground{max-width:none;padding:26px 0 clamp(70px,10vh,110px);scroll-margin-top:52px}
+#ground{max-width:none;padding:26px 0 clamp(70px,10vh,110px);scroll-margin-top:-20px}
 
 /* ---------- opener: a black page with the heading, the night run bleeding off the other three edges ---------- */
 .gt-open{display:grid;grid-template-columns:minmax(360px,1fr) minmax(0,720px);height:clamp(560px,calc(100svh - var(--topH) - 57px),660px)}
@@ -14,33 +14,35 @@
 /* ---------- the spread: three columns of words, then one row of four portraits ---------- */
 .gt-spread{--g:clamp(22px,3vw,44px);max-width:1440px;margin:0 auto;padding:clamp(56px,8vh,96px) clamp(14px,4vw,64px) 0;display:grid;
   grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--g);align-items:start;
-  grid-template-areas:"train train train train lead lead lead lead int int int int" "tri tri tri abbey abbey abbey lake lake lake lion lion lion"}
+  grid-template-areas:"work work work work work work work side side side side side" "tri tri tri abbey abbey abbey lake lake lake lion lion lion"}
 .gt-strip{display:contents}
-.gt-train{grid-area:train}
-.gt-lead{grid-area:lead}
-.gt-int{grid-area:int}
+.cv-work{grid-area:work}
+.cv-side{grid-area:side}
 .gt-trinity{grid-area:tri}
 .gt-abbey{grid-area:abbey}
 .gt-lake{grid-area:lake}
 .gt-lion{grid-area:lion}
 .gt-spread .plate-well{aspect-ratio:3/4;outline:0}
 
-/* ---------- words: one headline, one point, everything else quiet ---------- */
-#ground .truth{border:0;border-top:3px solid var(--fg);padding:14px 0 0}
-#ground .truth .kicker{color:var(--gold);margin:0 0 4px}
-#ground .truth h3{font-size:clamp(32px,3.2vw,48px);line-height:1.02;margin:0 0 .4em}
-.gt-point{font-size:clamp(21px,1.8vw,25px);line-height:1.3;margin:0 0 .7em}
-.gt-q{font-size:17px;line-height:1.45;color:var(--mute);margin:0}
-#ground .truth ul{font-size:17px;line-height:1.42;color:var(--mute);margin:0;padding:0;list-style:none}
-#ground .truth li{margin:0 0 .7em}
-#ground .truth li b{color:var(--fg);font-weight:600}
-#ground .gt-lead li b,#ground .gt-int li b{font-size:1.14em}
-.gt-more summary{display:none}
+/* ---------- the resume: work down the left with its dates, everything else down the right ---------- */
+#ground h3{font-size:clamp(28px,2.4vw,36px);line-height:1.05;margin:0;padding:12px 0 12px;border-top:3px solid var(--fg)}
+#ground h4{font:600 clamp(21px,1.7vw,24px)/1.2 var(--serif);margin:0;color:var(--fg)}
+.cv-job{display:grid;grid-template-columns:118px minmax(0,1fr);gap:0 18px;padding:14px 0 16px;border-top:1px solid var(--line2)}
+.cv-when{margin:0;color:var(--gold);font-size:18px;line-height:1.55;font-variant-numeric:lining-nums}
+.cv-at{margin:2px 0 0;color:var(--mute);font-size:18px;line-height:1.35}
+.cv-job ul{list-style:none;margin:8px 0 0;padding:0}
+.cv-job li{font-size:18px;line-height:1.38;margin:0 0 .3em;padding-left:18px;position:relative}
+.cv-job li::before{content:"";position:absolute;left:1px;top:.56em;width:5px;height:5px;background:var(--gold);transform:rotate(45deg)}
+.cv-more{margin:0;padding-top:10px;border-top:1px solid var(--line2);display:flex;gap:6px 22px;flex-wrap:wrap}
+.cv-side{display:grid;gap:22px}
+.cv-side h4{padding-top:0}
+.cv-side p{font-size:18px;line-height:1.4;margin:0 0 .45em;color:var(--mute)}
+.cv-side p b{color:var(--fg);font-weight:600}
 
 /* two columns; photos stop at the largest plate (440 art px) */
 @media screen and (max-width:1080px) and (min-width:761px){
   .gt-open{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
-  .gt-spread{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"train lead" "int int" "tri abbey" "lake lion"}
+  .gt-spread{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"work work" "side side" "tri abbey" "lake lion"}
   .gt-strip>.plate-photo{width:100%;max-width:440px;justify-self:center}
 }
 @media screen and (max-width:760px){
@@ -52,23 +54,14 @@
   .gt-ski .plate-frame{padding:0}
   .gt-ski .plate-well{height:min(72svh,560px)}
   .gt-spread{display:flex;flex-direction:column;align-items:stretch;gap:30px;padding:32px 14px 0}
-  .gt-train{display:block;order:0}
-  .gt-strip{display:flex;order:1;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 8px;scroll-padding:0 14px;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
-  .gt-lead{order:2}
-  .gt-int{order:3}
+  .cv-work{order:0}
+  .gt-strip{display:flex;order:2;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 8px;scroll-padding:0 14px;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+  .cv-side{order:1}
   .gt-strip>.plate-photo{flex:0 0 300px;width:300px;max-width:none;margin:0;scroll-snap-align:start;justify-self:auto}
   .gt-strip>.plate-photo .plate-well{width:300px;height:400px}
   .gt-strip>.plate-photo .plate-frame{padding:0}
   #ground .gt-strip .plate-cap{font-size:15px;display:block}
   #ground .gt-strip .plate-coord{display:none}
-  #ground .truth h3{font-size:30px}
-  #ground .truth ul{font-size:16px}
-  .gt-q{font-size:16px;margin-bottom:6px}
-  .gt-more summary{display:flex;align-items:center;min-height:44px;gap:10px;cursor:pointer;list-style:none;color:var(--gold);font:600 18px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em;border-bottom:1px solid var(--line)}
-  .gt-more summary::-webkit-details-marker{display:none}
-  .gt-more summary::after{content:"+";margin-left:auto;font-size:22px}
-  .gt-more[open] summary::after{content:"\2212"}
-  .gt-more[open] ul{padding-top:12px!important}
+  .cv-job{grid-template-columns:minmax(0,1fr)}
 }
-@media print{#ground .gt-open{display:block;height:auto}.gt-more summary{display:none}}
-@media screen and (min-width:761px){.gt-train .gt-more{margin-top:14px}}
+@media print{#ground .gt-open{display:block;height:auto}}

@@ -285,7 +285,7 @@ html[data-view="ledger"] .brand-mark{border-color:#141312}
   .reveal{opacity:1;transform:none;transition:none}
   .whisper{opacity:1;transform:none;transition:none}
   .skier.go{animation-duration:0s}
-  .dock,#oaths .oath-body,.plate-well canvas{transition:none}
+  .dock,.plate-well canvas{transition:none}
 }
 html.still .reveal,html.still .whisper{opacity:1;transform:none;transition:none}
 

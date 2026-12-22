@@ -7,11 +7,6 @@
 'use strict';
 if(typeof Site==='undefined')return;
 const narrow=matchMedia('(max-width:760px)'),short=matchMedia('(max-height:830px)');
-/* the long lists in #ground fold away on phones only; open everywhere else (and without JS) */
-const more=[...document.querySelectorAll('#ground details.gt-more')];
-const fold=()=>more.forEach(d=>d.open=!narrow.matches);
-fold();narrow.addEventListener('change',fold);
-addEventListener('beforeprint',()=>more.forEach(d=>d.open=true));addEventListener('afterprint',fold);
 const figs=[...document.querySelectorAll('figure.plate-photo')];
 if(!figs.length)return;
 

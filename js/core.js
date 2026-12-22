@@ -237,7 +237,7 @@ Site.drag=function(cv,h){
    Each scene's script runs when its section is within 1.5 screens. Scripts run in insertion order (async=false),
    so geo lands first. After the hero has settled the rest are prefetched, so arrival costs no network. */
 const SCENES={tally:['tally'],descent:['geo','descent'],voyage:['planet'],lidar:['lidar'],layers:['layers'],
-  systems:['soil','systems','orch'],instruments:['sky'],ground:['plates'],oaths:['oaths'],contact:[],finale:['geo','finale']};
+  systems:['soil','systems','orch'],instruments:['sky'],ground:['plates'],contact:[],finale:['geo','finale']};
 const IDS=Object.keys(SCENES).filter(id=>document.getElementById(id)),ver=(document.currentScript.src.split('?')[1]||''),url=n=>'js/'+n+'.js'+(ver&&'?'+ver),added={};
 function load(id){let last;(SCENES[id]||[]).forEach(n=>{if(added[n])return;added[n]=1;
   last=document.createElement('script');last.src=url(n);last.async=false;document.body.appendChild(last)});return last}

@@ -98,11 +98,9 @@ html{scroll-padding-top:calc(var(--topH) + 20px)}
 .tally-c dt{font:italic 500 17px/1.25 var(--serif)!important;font-variant-caps:normal!important;letter-spacing:0!important;color:var(--mute)}
 .tally dd i{font:italic 500 20px var(--serif);letter-spacing:0;text-transform:none;color:var(--gold)}
 
-/* ---------- Section rhythm: Oxford rule, fleuron ---------- */
+/* ---------- Section rhythm: Oxford rule ---------- */
 .band::before{left:clamp(14px,4vw,64px);right:clamp(14px,4vw,64px);top:0;width:auto;height:5px;transform:none;background:none;border:0;border-top:3px double var(--line2)}
 #ground::before{display:none}
-#sensorium::before,#oaths::before{content:"\2766";left:50%;right:auto;width:auto;height:auto;transform:translate(-50%,-50%);padding:0 18px;background:var(--bg);
-  border:0;font:400 26px/1 var(--serif);color:var(--gold);text-align:center}
 .band-head h2{max-width:20em}
 
 /* ---------- Descent cards ---------- */
@@ -159,7 +157,6 @@ html{scroll-padding-top:calc(var(--topH) + 20px)}
 /* ---------- Plates, ring, map ---------- */
 .plate-frame{border:0;padding:0;background:none}
 .plate-cap{border:0;padding:8px 0 0;margin-top:0;font:italic 500 17px/1.3 var(--serif);letter-spacing:0;text-transform:none;color:var(--mute)}
-#oaths .oaths-fig{border:0}
 .brief{padding:0}
 .brief-list{font:500 17px/1.35 var(--serif)}
 .brief-list.mono{font-family:var(--serif)}
