@@ -124,10 +124,10 @@ let hMean=0,TWLO=0,TWHI=1;const SAMPLES=[],ZSTAT=[0,0,0],ZLAB=[null,null,null];
 let pos=0,overlay=false,swipe=.5,yaw=-.5,tilt=1.0,sway=0,hover=-1,lastInt=-1e9,tweenId=0,playing=false;
 const STOPS=['Soil','TWI','NDVI','Decision'];
 const INFO=[
-  ['Layer 1 of 3 · Soil','Soil texture and organic matter','A high-resolution soil scan sorts the field into sand, loam, clay loam and clay. It tells you how much water and nitrogen each part of the field can hold.'],
-  ['Layer 2 of 3 · TWI','Topographic wetness index','Computed from the bare-earth surface. It ranks where runoff gathers and sits: high in swales and hollows, low on knolls. Gold marks the wettest ground.'],
-  ['Layer 3 of 3 · NDVI','Crop vigour from a drone flight','Each line is a crop row seen from above. Heavy ribbons with tassel specks are a vigorous crop; thin, broken gold rows are stressed plants. The stress sits in the wet swale, the irregular potholes and on the sandy knoll, so the crop tells the same story as the soil and the water. Faint bright diagonals are tile drains drying the wet ground, and paired thin rows are sprayer tramlines.'],
-  ['Stacked · Decision','Three management zones','Where soil, wetness and NDVI agree they define zones. Gold outlines are the zones. Gold crosses are the first places I would sample.']
+  ['Layer 1 of 3 · Soil','Soil texture and organic matter','Sand, loam, clay. Each holds a different amount of water and nitrogen.'],
+  ['Layer 2 of 3 · TWI','Topographic wetness index','Where runoff gathers. Gold is the wettest ground.'],
+  ['Layer 3 of 3 · NDVI','Crop vigour from a drone flight','Each line is a crop row. Thin, broken gold rows are stressed plants.'],
+  ['Stacked · Decision','Three management zones','Gold outlines are the zones. Gold crosses are where I would sample first.']
 ];
 const bay=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const bayer=(i,j)=>bay[(j&3)*4+(i&3)];
@@ -183,7 +183,7 @@ const PX=new Float32Array(NN),PY=new Float32Array(NN),PZ=new Float32Array(NN);
 let lastW=1,lastH=1;
 function project(w,h){
   const Y=yaw+sway,cY=Math.cos(Y),sY=Math.sin(Y),sT=Math.sin(tilt),cT=Math.cos(tilt),R=SPAN/2;
-  const S=Math.min(w/(w<520?2.5:2.25),h/(2.83*sT*.75+1.6)),cx=w/2,cy=h*.47+S*.1;
+  const S=Math.min(w/(w<520?3.05:2.25),h/(2.83*sT*.75+1.6)),cx=w/2,cy=h*(w<520?.56:.47)+S*.1;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
     const k=j*N+i,x=i/(N-1)*2-1,z=j/(N-1)*2-1;
     const xr=x*cY-z*sY,zr=x*sY+z*cY,hh=(H[k]-hMean)*EX/R,sc=1+.1*zr;
@@ -289,7 +289,7 @@ function frameTicks(ctx,c,B,w){
   /* label the nearer of the two x edges and the left of the two y edges */
   const midY=e=>(e[0][1]+e[1][1])/2,midX=e=>(e[0][0]+e[1][0])/2;
   const labX=midY(edges[0])>midY(edges[2])?0:2,labY=midX(edges[1])<midX(edges[3])?1:3;
-  ctx.lineWidth=1;ctx.font=(tiny?'8':'9')+'px "IBM Plex Mono",monospace';ctx.textBaseline='middle';
+  ctx.lineWidth=1;ctx.font=(tiny?'11':'12')+'px "IBM Plex Mono",monospace';ctx.textBaseline='middle';
   edges.forEach((e,ei)=>{
     const a=e[0],b=e[1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
     let nx=-dy/L,ny=dx/L;const cx=(a[0]+b[0])/2-mx,cy=(a[1]+b[1])/2-my;if(nx*cx+ny*cy<0){nx=-nx;ny=-ny}
@@ -305,10 +305,10 @@ function frameTicks(ctx,c,B,w){
 
 /* scale bar at block centre, plus the neatline / title block */
 function titleBlock(ctx,c,w,h,pr){
-  const tiny=w<520,mpp=(SPAN/2)/pr.S,px=160/mpp,x0=12,fs=tiny?9:10,lh=tiny?12:14;
+  const tiny=w<520,mpp=(SPAN/2)/pr.S,px=160/mpp,x0=12,fs=tiny?11:12,lh=tiny?14:16;
   const halo=(t,x,y,col)=>{ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle=c.bg;ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)};
   ctx.font=fs+'px "IBM Plex Mono",monospace';ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  const lines=tiny?['SYNTHETIC 41 HA BLOCK','LOCAL GRID, METRES','1 px = '+mpp.toFixed(1)+' m \u00b7 VERT. \u00d7'+EX]
+  const lines=tiny?['1 px = '+mpp.toFixed(1)+' m \u00b7 VERTICAL \u00d7'+EX]
     :['SYNTHETIC 41 HA BLOCK \u00b7 LOCAL GRID, METRES \u00b7 1 px = '+mpp.toFixed(1)+' m \u00b7 VERTICAL \u00d7'+EX];
   const yT=h-10-(lines.length-1)*lh;
   lines.forEach((t,i)=>halo(t,x0,yT+i*lh,c.mute));
@@ -350,7 +350,7 @@ function swatch(ctx,c,kind,lv,x,y0,bw,bh){
   else if(kind==='cross'){ctx.strokeStyle=c.gold;ctx.lineWidth=1.6;const cx=x+bw/2,cy=y0+bh/2;ctx.beginPath();ctx.moveTo(cx-5,cy);ctx.lineTo(cx+5,cy);ctx.moveTo(cx,cy-5);ctx.lineTo(cx,cy+5);ctx.stroke()}
 }
 function legend(ctx,c,w){
-  const tiny=w<520,fs=tiny?9:10,bw=22,bh=11,rh=tiny?15:16,x0=10,y0=10,pad=6;
+  const tiny=w<520,fs=tiny?11:12,bw=22,bh=11,rh=tiny?17:19,x0=10,y0=10,pad=6;
   const A=Math.min(2,Math.floor(pos+1e-6)),fr=pos-Math.floor(pos);
   let list;
   if(overlay)list=[legendSpec(A),legendSpec(A+1)];
@@ -366,19 +366,19 @@ function legend(ctx,c,w){
     ctx.font=fs+'px "IBM Plex Mono",monospace';
     if(!comp)wmax=Math.max(wmax,ctx.measureText(L.u).width);
     L.rows.forEach(r=>{wmax=Math.max(wmax,bw+7+ctx.measureText(r[2]).width)});
-    hh+=14+(comp?0:13)+L.rows.length*rh+(comp?4:6)});
-  if(note){ctx.font=fs+'px "IBM Plex Mono",monospace';wmax=Math.max(wmax,ctx.measureText(note).width);hh+=14}
+    hh+=17+(comp?0:17)+L.rows.length*rh+(comp?4:6)});
+  if(note){ctx.font=fs+'px "IBM Plex Mono",monospace';wmax=Math.max(wmax,ctx.measureText(note).width);hh+=18}
   const bwid=wmax+2*pad;
   ctx.fillStyle=c.bg;ctx.fillRect(x0-pad,y0-pad,bwid,hh);
   ctx.strokeStyle=c.gold;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0-pad,y0-pad+.5);ctx.lineTo(x0-pad+bwid,y0-pad+.5);ctx.stroke();
   let y=y0+pad-2;
   list.forEach(L=>{
-    ctx.textBaseline='alphabetic';ctx.font='600 '+fs+'px "IBM Plex Mono",monospace';ctx.fillStyle=c.gold;ctx.fillText(L.t,x0,y+8);y+=14;
+    ctx.textBaseline='alphabetic';ctx.font='600 '+fs+'px "IBM Plex Mono",monospace';ctx.fillStyle=c.gold;ctx.fillText(L.t,x0,y+9);y+=17;
     ctx.font=fs+'px "IBM Plex Mono",monospace';
-    if(!comp){ctx.fillStyle=c.mute;ctx.fillText(L.u,x0,y+4);y+=13}
+    if(!comp){ctx.fillStyle=c.mute;ctx.fillText(L.u,x0,y+7);y+=17}
     L.rows.forEach(r=>{swatch(ctx,c,r[0],r[1],x0,y,bw,bh);ctx.fillStyle=c.fg;ctx.textBaseline='middle';ctx.fillText(r[2],x0+bw+7,y+bh/2+.5);y+=rh});
     y+=comp?4:6});
-  if(note){ctx.textBaseline='alphabetic';ctx.font=fs+'px "IBM Plex Mono",monospace';ctx.fillStyle=c.gold;ctx.fillText(note,x0,y+6)}
+  if(note){ctx.textBaseline='alphabetic';ctx.font=fs+'px "IBM Plex Mono",monospace';ctx.fillStyle=c.gold;ctx.fillText(note,x0,y+9)}
 }
 
 /* ---------- readout panel ---------- */
@@ -401,7 +401,7 @@ function updateText(){
 function readCell(k){
   if(k==null||k<0){
     el.soil.textContent=el.twi.textContent=el.ndvi.textContent=el.zone.textContent='\u2013';
-    el.probe.textContent='Hover or tap the field to read all three layers at one point.';return}
+    el.probe.textContent='Hover or tap to read all three layers.';return}
   el.soil.textContent=SOIL[SC[k]]+' · OM '+OM[k].toFixed(1)+' %';
   el.twi.textContent=TWI[k].toFixed(1)+(WET[k]>.8?' · wet':WET[k]<.25?' · dry':'');
   el.ndvi.textContent=NDVI[k].toFixed(2)+(NDVI[k]<.56?' · stressed':NDVI[k]>.78?' · vigorous':'');
@@ -412,9 +412,9 @@ function fillDecision(){
   const ha=z=>(ZSTAT[z]*CELLM*CELLM/10000).toFixed(0);
   const cnt=z=>SAMPLES.filter(s=>s.z===z).length;
   el.dec.querySelector('ul').innerHTML=
-    '<li><b>Zone A · wet clay swale · ≈'+ha(0)+' ha</b>Trim the N rate by about 20%, because wet feet cap the yield here. Saturated clay also loses nitrate to denitrification, so apply it later, in season. '+cnt(0)+' sample points.</li>'+
-    '<li><b>Zone B · sandy knoll · ≈'+ha(1)+' ha</b>Split the application. Sand holds little water or nitrate, so part at planting and part in season. '+cnt(1)+' sample points.</li>'+
-    '<li><b>Zone C · base · ≈'+ha(2)+' ha</b>Base rate. Soil, water and crop agree nothing special is needed. '+cnt(2)+' reference points.</li>';
+    '<li><b>Zone A · wet clay swale · ≈'+ha(0)+' ha</b>Trim N by about 20% and apply in season. Wet feet cap the yield here. '+cnt(0)+' sample points.</li>'+
+    '<li><b>Zone B · sandy knoll · ≈'+ha(1)+' ha</b>Split the application. Sand holds little water or nitrate. '+cnt(1)+' sample points.</li>'+
+    '<li><b>Zone C · base · ≈'+ha(2)+' ha</b>Base rate. '+cnt(2)+' reference points.</li>';
 }
 fillDecision();
 
@@ -436,7 +436,7 @@ function walk(){
   if(!Site.motion){setPos(pos>=2.99?0:Math.min(3,Math.round(pos)+1));return}
   playing=true;el.play.setAttribute('aria-pressed','true');el.play.textContent='Stop';
   if(pos>2.9)setPos(0);
-  const p0=pos,t0=performance.now(),per=3200;
+  const p0=pos,t0=performance.now(),per=3500;
   const step=now=>{
     const e=(now-t0)/per,raw=p0+e,seg=Math.floor(raw),f=raw-seg;
     /* hold briefly on each stop, then ease to the next */
@@ -477,14 +477,20 @@ cv.addEventListener('keydown',e=>{
   const m={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.06],ArrowDown:[0,.06]}[e.key];if(!m)return;
   e.preventDefault();lastInt=performance.now();yaw+=m[0];tilt=clamp(tilt+m[1],.55,1.35);schedule()});
 
-/* idle tilt at low fps, only while visible and motion is on */
-Site.loop(cv,t=>{
-  if(!Site.motion||performance.now()-lastInt<3500)return;
-  const s=Math.sin(t*.45)*.13;if(Math.abs(s-sway)>.0015){sway=s;draw()}
+/* idle tilt at low fps, only while the field is mostly on screen and motion is on */
+let watched=false,swayT=0;
+new IntersectionObserver(es=>{const e=es[es.length-1];
+  watched=e.intersectionRatio>=.55;
+  if(!e.isIntersecting&&playing)cancelTween();
+},{threshold:[0,.55]}).observe(cv);
+Site.loop(cv,(t,dt)=>{
+  if(!watched||!Site.motion||performance.now()-lastInt<3500)return;
+  swayT+=dt;
+  const s=Math.sin(swayT*.225)*.065;if(Math.abs(s-sway)>.0015){sway=s;draw()}
 },12);
 Site.on('realm',schedule);
 Site.on('view',schedule);
-Site.on('motion',on=>{if(!on){sway=0;cancelTween()}schedule()});
+Site.on('motion',on=>{if(!on){sway=swayT=0;cancelTween()}schedule()});
 Site.onResize(schedule);
 addEventListener('resize',()=>{clearTimeout(Site._lyrT);Site._lyrT=setTimeout(schedule,200)});
 readCell(-1);updateText();

@@ -93,6 +93,13 @@ function setMotion(on){
 mBtn?.addEventListener('click',()=>setMotion(!Site.motion));
 setMotion(Site.motion);
 
+/* ---------- phones: the section menu closes on a choice, a tap outside or Escape ---------- */
+const jumpEl=document.querySelector('.jump');
+if(jumpEl){
+  document.addEventListener('click',e=>{if(jumpEl.open&&(!jumpEl.contains(e.target)||e.target.closest('a')))jumpEl.open=false});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&jumpEl.open){jumpEl.open=false;jumpEl.querySelector('summary').focus()}});
+}
+
 /* ---------- view: codex / ledger via hash ---------- */
 let codexScroll=0;
 function applyView(){
@@ -117,10 +124,11 @@ document.querySelectorAll('[data-print]').forEach(b=>b.addEventListener('click',
 
 /* ---------- toast ---------- */
 const toastEl=document.getElementById('toast');let toastT;
-Site.toast=function(msg,ms=2600){if(!toastEl)return;toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),ms)};
+/* long enough to read twice, unless told otherwise */
+Site.toast=function(msg,ms=Math.max(4500,msg.length*110)){if(!toastEl)return;toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),ms)};
 
 /* ---------- reveal on scroll ---------- */
-const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target)}}),{rootMargin:'0px 0px -24% 0px'});
 document.querySelectorAll('.reveal').forEach(el=>rio.observe(el));
 
 /* ---------- dock + chapter tracking ---------- */
@@ -143,7 +151,7 @@ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(o
 Site.on('view',onScroll);onScroll();
 
 /* ---------- copy plain-text bio / email ---------- */
-const BIO='Jonathan Tomblin, Environmental Management co-op student, University of Guelph (Bachelor of Bio-Resource Management, expected 2028). Three agronomy co-op terms (2025 to 2026) at Upside Robotics, an agricultural robotics startup: about 40 fields, 200+ drone flights and thousands of soil and tissue samples in rain or shine; research trial blocks; soil and plant-tissue sampling; Transport Canada RPAS Basic certified drone pilot with NDVI/NDRE analysis; sensor and weather-station installation; Python and SQL tools on open LiDAR and planting data (nitrogen-leaching risk, organic-matter mineralization) and data QA/QC; findings presented regularly to the CEO and CTO. Field range Chatham to Paisley, full G licence, WHMIS. Incoming Excess Soil Coordinator (co-op) at Amrize, Winter and Summer 2027. linkedin.com/in/jonathan-tomblin · jlktomblin.github.io';
+const BIO='Jonathan Tomblin is a third-year Environmental Management co-op student at the University of Guelph (2028). He has worked three agronomy co-op terms at Upside Robotics (2025/2026): about 40 fields, 200+ drone flights, thousands of soil and tissue samples, and a soil health trial he designed and led. He builds Python, SQL and GIS tools that turn field data into decisions and presents them to executives. Next: Excess Soil Coordinator (Co-op) at Amrize (2027). Open to full-time roles from 2028. linkedin.com/in/jonathan-tomblin · jlktomblin.github.io';
 async function copyText(txt,ok){
   try{await navigator.clipboard.writeText(txt);Site.toast(ok)}
   catch(e){const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');Site.toast(ok)}catch(_){Site.toast('Copy failed: '+txt)}t.remove()}
@@ -170,12 +178,12 @@ function deitsch(){
   if(deitschOn)return;deitschOn=true;
   const old=DORIG;
   DMAP.forEach(([s,v])=>{const el=document.querySelector(s);if(el)el.textContent=v});
-  Site.toast('Wilkumm. That\u2019s the only word I know.');
+  Site.toast('Wilkumm. That\u2019s the only word he knows.');
   setTimeout(()=>{old.forEach(([el,v])=>el.innerHTML=v);deitschOn=false},10000);
 }
 function ski(){const s=document.querySelector('.skier');if(!s)return;showDock(true);s.classList.remove('go');void s.offsetWidth;s.classList.add('go');Site.toast('Through the glades.')}
 const FLAGS=['Bhutan','Kiribati','Mozambique','Nepal','Eswatini','Sri Lanka','Belize','Dominica','Kyrgyzstan','Papua New Guinea','Brunei','Moldova'];
-function flags(){const c=FLAGS[Math.floor(Math.random()*FLAGS.length)];Site.toast(`Most countries, by flag or outline. Quiz me on ${c} at the interview.`)}
+function flags(){const c=FLAGS[Math.floor(Math.random()*FLAGS.length)];Site.toast(`Jonathan knows most countries by flag or outline. Quiz him on ${c} at the interview.`,11000)}
 
 /* pen-nib ink trail, off by default (type "ink") */
 const inkCv=document.getElementById('ink');let inkOn=false,inkPts=[],inkLoop=null;
@@ -226,8 +234,8 @@ Site.drag=function(cv,h){
 /* ---------- lazy scenes ----------
    Each scene's script runs when its section is within 1.5 screens. Scripts run in insertion order (async=false),
    so geo lands first. After the hero has settled the rest are prefetched, so arrival costs no network. */
-const SCENES={tally:['tally'],descent:['geo','descent'],lidar:['lidar'],layers:['layers'],sensorium:['sensorium'],
-  systems:['systems','orch'],instruments:['sky'],ground:['plates'],oaths:['oaths'],frontier:['geo','frontier'],finale:['geo','finale']};
+const SCENES={tally:['tally'],descent:['geo','descent'],lidar:['lidar'],layers:['layers'],
+  systems:['systems','orch'],instruments:['sky'],ground:['plates'],oaths:['oaths'],contact:[],finale:['geo','finale']};
 const IDS=Object.keys(SCENES),ver=(document.currentScript.src.split('?')[1]||''),url=n=>'js/'+n+'.js'+(ver&&'?'+ver),added={};
 function load(id){let last;(SCENES[id]||[]).forEach(n=>{if(added[n])return;added[n]=1;
   last=document.createElement('script');last.src=url(n);last.async=false;document.body.appendChild(last)});return last}

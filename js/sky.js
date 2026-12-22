@@ -1,11 +1,12 @@
-/* sky.js: tools are stars, jobs are constellations, on a globe printed by js/ink.js.
-   Canvas 2D. Nothing repaints at rest: every frame answers a change. */
+/* sky.js: "What are you hiring for?". Pick a job: the sheet answers what it asks for with what Jonathan has done,
+   and the tools that fit light up on the star chart. Canvas 2D. Nothing repaints at rest. */
 (function(){
 'use strict';
 const cv=document.getElementById('sky');
-const kEl=document.getElementById('sky-k'),hEl=document.getElementById('sky-h'),pEl=document.getElementById('sky-p'),listEl=document.getElementById('sky-list');
-if(!cv||!kEl||!hEl||!pEl||!listEl||!window.Site||!Site.ink)return;
-const lensBtns=[...document.querySelectorAll('.sky-lens [data-lens]')];
+const hEl=document.getElementById('hire-h'),sumEl=document.getElementById('hire-sum'),rowsEl=document.getElementById('hire-rows'),
+  toolsEl=document.getElementById('hire-tools'),whereEl=document.getElementById('hire-where');
+if(!cv||!hEl||!sumEl||!rowsEl||!toolsEl||!whereEl||!window.Site||!Site.ink)return;
+const lensBtns=[...document.querySelectorAll('.hire-jobs [data-lens]')];
 const D=Math.PI/180,TAU=Math.PI*2;
 
 /* ---------- data ---------- */
@@ -18,14 +19,13 @@ const TOOLS=[
   ['ortho','Orthomosaic imagery','geo',2,180,'Drone orthomosaics combined with soil and field data in QGIS analysis.'],
   ['lidar','Open-source LiDAR','geo',2,180,'Open-source LiDAR with internal planting data fed a drainage dashboard and the tools that track terrain, drainage and field conditions.'],
   ['pix4d','Pix4D','geo',2,180,'Photogrammetry software used with the drone imagery at Upside Robotics.'],
-  ['sar','Satellite radar (SAR) test','geo',3,180,'A proof of concept comparing satellite radar to drone flights. It was never put into production.'],
   ['ndvi','NDVI / NDRE analysis','geo',2,180,'Vegetation-index analysis of drone imagery during crop walks and scouting.'],
   ['drone','Drone flight','field',1,180,'Drone scouting and mapping flights: about 40 fields and 200+ flights, in rain or shine. Transport Canada RPAS Basic Operations certificate.'],
   ['soil','Soil & tissue sampling','field',1,108,'Soil and plant-tissue sampling across farm sites, thousands of samples in rain or shine; sample IDs logged before leaving the field.'],
   ['scout','Crop scouting','field',1,108,'Crop walks and field identification of insect pests and crop diseases.'],
   ['moist','Soil-moisture sensors & loggers','field',2,108,'Installed, calibrated and maintained sensors; downloaded logger data and checked it for gaps and errors.'],
   ['wx','Weather stations','field',2,108,'Installed, calibrated and maintained weather stations at Upside Robotics.'],
-  ['solv','Solvita CO\u2082 jar test','field',3,108,'Soil respiration, one of the lab measures in the soil-health trial I designed and led.'],
+  ['solv','Solvita CO\u2082 jar test','field',3,108,'Soil respiration, one of the lab measures in the soil health trial he designed and led.'],
   ['robot','Robot field deployment','field',3,108,'Robot assembly, field deployments, troubleshooting and row calibration on autonomous fertilizer robots.'],
   ['py','Python','code',2,252,'Python tools on open LiDAR and planting data: nitrogen-leaching risk, organic-matter mineralization, terrain and drainage.'],
   ['sql','SQL','code',2,252,'Paired with Python in tracking tools built on LiDAR and internal planting data.'],
@@ -38,63 +38,58 @@ const TOOLS=[
   ['law','Environmental law & policy','comm',2,36,'University of Guelph coursework in environmental law and policy, environmental economics and cost-benefit analysis, and Indigenous-settler environmental governance.'],
   ['plan','Land-use planning','comm',3,36,'Coursework: land-use planning, including the Planning Act and the Provincial Planning Statement.'],
   ['hear','Mock regulatory hearings','comm',2,36,'Coursework: argued two mock hearings from the evidence, the Highway 413 Environmental Assessment and DDT toxicity versus policy.'],
-  ['whmis','WHMIS, First Aid, full G','ops',3,36,'WHMIS, Standard First Aid and a full G licence.'],
+  ['whmis','WHMIS and full G licence','ops',3,36,'WHMIS and a full G licence.'],
   ['logi','Truck & shipping logistics','ops',2,36,'Earthscape Play, summers 2022\u20132024: shipping schedules, receiving and working with truck drivers.']
 ].map(a=>({id:a[0],name:a[1],dom:a[2],mag:a[3],band:a[4],where:a[5],cons:[]}));
 /* short star labels used on narrow screens only */
-const SHORT={law:'Env. law & policy',moist:'Moisture sensors',sar:'SAR test',hear:'Mock hearings',logi:'Truck logistics',whmis:'WHMIS, First Aid',ortho:'Orthomosaics',soil:'Soil sampling',speak:'Public speaking',ppt:'Briefings',robot:'Robots',lidar:'LiDAR',qa:'Data QA',ndvi:'NDVI / NDRE',write:'Tech writing',solv:'Solvita CO\u2082'};
+const SHORT={law:'Env. law & policy',moist:'Moisture sensors',hear:'Mock hearings',logi:'Truck logistics',whmis:'WHMIS, full G',ortho:'Orthomosaics',soil:'Soil sampling',speak:'Public speaking',ppt:'Briefings',robot:'Robots',lidar:'LiDAR',qa:'Data QA',ndvi:'NDVI / NDRE',write:'Tech writing',solv:'Solvita CO\u2082'};
 const TBY={};TOOLS.forEach(t=>TBY[t.id]=t);
 const CONS=[
   ['dash','Agronomy dashboards','DASHBOARDS','Upside Robotics','Python and SQL tools on open LiDAR and planting data: nitrogen-leaching risk, organic-matter mineralization, terrain and drainage.',['lidar','py','sql','qa']],
   ['logger','Sensor & logger network','LOGGERS','Upside Robotics','Sensors and weather stations installed and calibrated; logger data checked before analysis.',['moist','wx','py','qa']],
-  ['mapping','Drone & field mapping','MAPPING','Upside Robotics','Drone imagery, NDVI/NDRE and orthomosaics turned into maps and recommendations.',['drone','pix4d','ndvi','ortho','qgis','arc','sar']],
+  ['mapping','Drone & field mapping','MAPPING','Upside Robotics','Drone imagery, NDVI/NDRE and orthomosaics turned into maps and recommendations.',['drone','pix4d','ndvi','ortho','qgis','arc']],
   ['trial','Soil-health trial','TRIAL','Upside Robotics \u00b7 designed and led','Does precision fertilizing change soil biology? Solvita CO\u2082 jar test was one lab measure.',['soil','solv','scout','qa']],
   ['brief','Executive briefings','BRIEFINGS','CEO \u00b7 CTO \u00b7 founding agronomist','Findings presented regularly; demonstration and field days with large producers.',['qgis','arc','ppt','speak']],
   ['samp','Sampling program','SAMPLING','Farm sites across Southwestern Ontario','Soil and plant-tissue sampling with consistent labelling protocols.',['soil','scout','qa']],
   ['robot','Robot deployment','ROBOTS','Upside Robotics','Autonomous fertilizer robots: assembly, field deployment, remote monitoring.',['robot','ssh']],
   ['earth','Earthscape Play','EARTHSCAPE','Wallenstein \u00b7 summers 2022\u20132024','Shipping and receiving, truck logistics, design-improvement reports.',['logi','write']],
   ['guelph','Guelph coursework','GUELPH','University of Guelph \u00b7 Environmental Management co-op','GIS and spatial analysis, environmental law and policy, land-use planning, mock regulatory hearings.',['law','plan','hear','arc','qgis']],
-  ['creds','Field-ready credentials','CREDENTIALS','Certificates','Transport Canada RPAS pilot, WHMIS, Standard First Aid, full G licence.',['whmis','drone']]
+  ['creds','Field-ready credentials','CREDENTIALS','Certificates','Transport Canada RPAS pilot, WHMIS, full G licence.',['whmis','drone']]
 ].map(a=>({id:a[0],name:a[1],sn:a[2],where:a[3],desc:a[4],tools:a[5].map(i=>TBY[i])}));
 const CBY={};CONS.forEach(c=>{CBY[c.id]=c;c.tools.forEach(t=>t.cons.push(c.id))});
-/* Recruiter lenses: what a hiring manager might be looking for */
+/* what each kind of job asks for, and what answers it */
 const LENSES=[
-  ['agro','Ag-tech & field research','Three co-op terms in the field with an agricultural robotics startup.',
-   ['scout','soil','drone','ndvi','moist','wx','solv','robot','py','qa','ppt'],['samp','trial','logger','mapping','robot','dash','brief'],
-   ['About 40 fields, 200+ drone flights and thousands of samples across Southwestern Ontario, in rain or shine.',
-    'Installed, calibrated and maintained soil-moisture sensors and weather stations.',
-    'Designed and led a soil-health trial on precision fertilizing; Solvita CO\u2082 jar test was one lab measure.',
-    'Robot assembly, field deployments, troubleshooting and row calibration.',
-    'Soil and tissue sampling with sample IDs logged before leaving the field; presented findings to the CEO, CTO and founding agronomist.']],
-  ['gis','GIS & remote sensing','Maps, imagery and elevation data turned into field decisions.',
-   ['arc','qgis','pix4d','ortho','lidar','ndvi','drone','sar','py','qa'],['mapping','dash','brief','guelph'],
-   ['QGIS and ArcGIS analysis combining orthomosaics, soil characteristics and field data into maps and reports.',
-    'Open LiDAR with planting data in a drainage dashboard, plus Python and SQL tools that track terrain and drainage.',
-    'NDVI/NDRE analysis of drone imagery, Pix4D processing, and a satellite-radar (SAR) proof of concept that was never put into production.',
-    'Maps that helped decide which fields got visited first.',
-    'University of Guelph GIS and spatial analysis coursework.']],
-  ['data','Data & automation','Python and SQL tools, with the data checked before anyone relies on it.',
-   ['py','sql','ssh','qa','excel','moist','wx','lidar'],['dash','logger','robot'],
-   ['Built Python and SQL tools on open LiDAR and planting data: nitrogen-leaching risk, organic-matter mineralization, terrain and drainage.',
-    'Downloaded continuous logger data and checked it for gaps and errors before analysis.',
-    'Validated incoming data and resolved discrepancies between field records and system outputs.',
-    'Documented sources and methods so results were reproducible.',
-    'Remote monitoring over SSH/Bash; fluent in Excel.']],
-  ['plan','Planning & policy','A strong policy foundation from coursework, plus practice presenting evidence to decision makers.',
-   ['hear','law','plan','arc','qgis','ppt','write'],['guelph','brief','earth'],
-   ['University of Guelph coursework: environmental law and policy, environmental economics and cost-benefit analysis.',
-    'Land-use planning coursework: the Planning Act and the Provincial Planning Statement.',
-    'Argued two mock regulatory hearings from the evidence: the Highway 413 Environmental Assessment, and DDT toxicity versus policy.',
-    'Environmental governance classes, including Indigenous-settler governance; GIS and spatial analysis.',
-    'Presented evidence to decision makers: the CEO and CTO at Upside Robotics, design-improvement reports to engineering at Earthscape Play.']],
-  ['comm','Communication & leadership','Explaining technical work to executives, farmers and the public.',
-   ['ppt','speak','write','hear'],['brief','earth','guelph'],
-   ['Presented findings regularly to the CEO, CTO and founding agronomist.',
-    'Represented the company at demonstration and field days.',
-    'Wrote design-improvement reports presented to engineering and management.',
-    'Master of Ceremonies for public events.',
-    'Argued mock regulatory hearings (Highway 413 EA, DDT use).']]
-].map(a=>({id:a[0],name:a[1],sum:a[2],tools:a[3],cons:a[4],ev:a[5]}));
+  ['agro','Three co-op terms between the crop rows and the data.',
+   ['scout','soil','drone','ndvi','moist','wx','solv','robot','qa'],[
+   ['Run a field trial','Designed and led a soil health trial on whether precision fertilizing changes soil biology.'],
+   ['Collect samples people can trust','Took thousands of soil and tissue samples, with every ID logged before leaving the field.'],
+   ['Keep equipment running','Installed and calibrated moisture sensors and weather stations. Deployed autonomous robots.'],
+   ['Explain the results','Briefed the CEO, CTO and founding agronomist regularly.']]],
+  ['gis','Maps, imagery and elevation data turned into field decisions.',
+   ['arc','qgis','pix4d','ortho','lidar','ndvi','drone','py','qa'],[
+   ['Make maps people use','Combined drone, soil and field data in QGIS and ArcGIS Pro to help decide which fields came first.'],
+   ['Work with elevation data','Built a drainage dashboard on open LiDAR.'],
+   ['Fly and process imagery','Flew 200+ flights as a Transport Canada certified pilot, and worked with the imagery in Pix4D.'],
+   ['Check the data','Validated field and sample data, and documented the methods so others could repeat them.']]],
+  ['data','Python and SQL tools, with the data checked before anyone relies on it.',
+   ['py','sql','ssh','qa','excel','moist','lidar'],[
+   ['Build useful tools','Wrote Python and SQL tools that flag nitrogen-leaching risk and track drainage.'],
+   ['Make the numbers agree','Reconciled field records with system outputs, and wrote down why they differed.'],
+   ['Handle sensor data','Checked logger downloads for gaps and errors before analysis.'],
+   ['Automate the busywork','Prototyped two Slack bots, and an AI setup that sends each task to the cheapest model that can do it.']]],
+  ['plan','Policy coursework, map skills, and practice arguing from the evidence.',
+   ['hear','law','plan','arc','qgis','ppt','write'],[
+   ['Know the legislation','Studied environmental law and policy, the Planning Act and the Provincial Planning Statement.'],
+   ['Argue from evidence','Argued two mock regulatory hearings: Highway 413 and DDT.'],
+   ['Put it on a map','Used QGIS and ArcGIS in class and on working farms.'],
+   ['Work with a community','Elected president twice. Chaired meetings, booked venues and arranged sponsorships.']]],
+  ['comm','Technical work, explained to executives, farmers and the public.',
+   ['ppt','speak','write','hear'],[
+   ['Brief decision-makers','Presented findings to the CEO, CTO and founding agronomist.'],
+   ['Hold a room','Spoke at farm demo days to crowds of 100+, and hosts community events as master of ceremonies.'],
+   ['Write it down','Wrote design improvement reports at Earthscape Play and presented them to engineering.'],
+   ['Lead a team','Elected president of the student council and of a community youth group.']]]
+].map(a=>({id:a[0],sum:a[1],tools:a[2],rows:a[3]}));
 const LBY={};LENSES.forEach(l=>LBY[l.id]=l);
 
 /* ---------- star positions and lines ---------- */
@@ -131,12 +126,6 @@ function arc([a,b]){
   for(let i=0;i<=8;i++){const u=i/8,s=Math.sin((1-u)*om)/so,t=Math.sin(u*om)/so;pts.push(a.v.map((n,k)=>n*s+b.v[k]*t))}
   return{a,b,pts,cons:[]};
 }
-const EDGES=[];
-CONS.forEach(c=>span(c.tools).forEach(([a,b])=>{
-  let ed=EDGES.find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
-  if(!ed)EDGES.push(ed=arc([a,b]));
-  ed.cons.push(c.id);
-}));
 /* a picked job kind: only matching stars that share a job are joined, and no line crosses another */
 const crosses=(a,b,c,d)=>{
   if(a===c||a===d||b===c||b===d)return false;
@@ -147,28 +136,21 @@ LENSES.forEach(l=>l.lines=span(l.tools.map(id=>TBY[id]),(a,b,out)=>a.cons.some(c
 
 /* background stars and the graticule (unit-sphere points) */
 const BG=[];
-(function(){const r=Site.rng(777);for(let i=0;i<350;i++){const lat=Math.asin(2*r()-1),lon=r()*TAU,q=r(),s=.5+q*q*q,a=.18+.4*r(),ray=r()<.14;r();BG.push({v:vec(lon,lat),s,a,ray})}})();
-const GRID=[],TICKS=[];
+(function(){const r=Site.rng(777);for(let i=0;i<140;i++){const lat=Math.asin(2*r()-1),lon=r()*TAU,q=r(),s=.5+q*q*q,a=.18+.4*r(),ray=r()<.14;r();BG.push({v:vec(lon,lat),s,a,ray})}})();
+const GRID=[];
 (function(){
-  const E=23.4*D,se=Math.sin(E),ce=Math.cos(E);
-  const ring=(fn,n,a,closed)=>{const g=[];for(let i=0;i<=n;i++)g.push(fn(i/n));GRID.push({g,a,closed})};
-  ring(u=>[Math.cos(u*TAU),0,Math.sin(u*TAU)],120,.4);
-  ring(u=>[Math.cos(u*TAU),Math.sin(u*TAU)*se,Math.sin(u*TAU)*ce],120,.4);
-  for(let k=0;k<12;k++)ring(u=>vec(k*30*D,(u-.5)*Math.PI),72,.14);
-  [-60,-30,30,60].forEach(dl=>ring(u=>vec(u*TAU,dl*D),120,.14));
-  for(let d=0;d<360;d+=5){
-    const len=d%30===0?.034:d%15===0?.022:.011,c=Math.cos(d*D),s=Math.sin(d*D);
-    TICKS.push({p:[c,0,s],n:[0,1,0],len},{p:[c,s*se,s*ce],n:[0,ce,-se],len});
-  }
+    const ring=(fn,n,a,closed)=>{const g=[];for(let i=0;i<=n;i++)g.push(fn(i/n));GRID.push({g,a,closed})};
+  ring(u=>[Math.cos(u*TAU),0,Math.sin(u*TAU)],120,.2);
+  for(let k=0;k<6;k++)ring(u=>vec(k*60*D,(u-.5)*Math.PI),72,.1);
 })();
 
 /* ---------- state ---------- */
 let ctx=null,w=0,h=0,cx=0,cy=0,R=100;
 let yaw=.6,pitch=.35,yawT=0,pitchT=0,aim=false;
 let lens=null,sel=null,hov=null,foc=false;
-let hiTools=new Set(),hiCons=new Set();
+let hiTools=new Set();
 let cyw=1,syw=0,cp=1,sp=0,rx=0,ry=0,rz=0,gx=0,gy=0,gv=0;
-const FONT11='500 11px "IBM Plex Mono", ui-monospace, monospace',NAME='600 12px "IBM Plex Mono", ui-monospace, monospace';
+const FONT11='600 13px "IBM Plex Mono", ui-monospace, monospace';
 function rot(v){
   const x=v[0]*cyw+v[2]*syw,z=-v[0]*syw+v[2]*cyw;
   rx=x;ry=v[1]*cp-z*sp;rz=v[1]*sp+z*cp;
@@ -209,7 +191,7 @@ function printBody(){
       fixed[n*4]=nx;fixed[n*4+1]=ny;fixed[n*4+2]=nz;fixed[n*4+3]=v;
     }
   }
-  rot(POLE);const bx=rx,by=ry,bz=rz,dim=foc?.55:1;
+  rot(POLE);const bx=rx,by=ry,bz=rz,dim=.4;
   for(let n=0;n<W*W;n++){
     let v=fixed[n*4+3];
     if(v<0){tone[n]=0;continue}
@@ -239,21 +221,7 @@ function drawDressing(C){
     }
   });
   ctx.setLineDash([]);
-  ctx.lineWidth=.8;ctx.strokeStyle=Site.alpha(C.fg,.7);ctx.beginPath();
-  TICKS.forEach(({p,n,len})=>{
-    rot(p);if(rz<=0)return;
-    proj(p.map((v,k)=>v+n[k]*len));ctx.moveTo(gx,gy);
-    proj(p.map((v,k)=>v-n[k]*len));ctx.lineTo(gx,gy);
-  });
-  ctx.stroke();
-  const r0=R+7;
-  circle(r0,3,C.fg);
-  ctx.lineWidth=1;ctx.strokeStyle=Site.alpha(C.fg,.8);ctx.beginPath();
-  for(let d=0;d<360;d+=3){
-    const c=Math.cos(d*D),s=Math.sin(d*D),L=d%30===0?10:d%15===0?7:4;
-    ctx.moveTo(cx+c*(r0+2),cy+s*(r0+2));ctx.lineTo(cx+c*(r0+2+L),cy+s*(r0+2+L));
-  }
-  ctx.stroke();
+  circle(R+7,2,C.fg);
 }
 function glyph(x,y,mag,col,alpha,big,bg){
   const r0=(mag===1?3:mag===2?2.4:1.9)+(big?1.8:0),L=(mag===1?13:mag===2?9:6)+(big?3:0);
@@ -286,8 +254,8 @@ function place(txt,x,y,off,col,ground){
 function draw(){
   const f=Site.fitCanvas(cv,1.5);ctx=f.ctx;w=f.w;h=f.h;
   if(w<10||h<10)return;
-  const C=Site.colors(),narrow=w<500,kind=lens&&!sel; // kind: a job kind is picked
-  foc=!!(sel||lens);
+  const C=Site.colors(),narrow=w<500;
+  foc=true;
   cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
   cx=w/2;cy=h/2;R=Math.max(60,Math.floor(Math.min(w,h)/2-(narrow?16:24)));
   ctx.clearRect(0,0,w,h);ctx.lineCap='butt';ctx.lineJoin='miter';
@@ -298,7 +266,7 @@ function draw(){
   ctx.fillStyle=C.fg;
   BG.forEach(o=>{
     proj(o.v);const x=Math.round(gx),y=Math.round(gy),d=o.s>1?2:1;
-    ctx.globalAlpha=o.a*gv*(sel?.6:1);ctx.fillRect(x-1,y-1,d,d);
+    ctx.globalAlpha=o.a*gv*.6;ctx.fillRect(x-1,y-1,d,d);
     if(o.ray&&gv>.6){ctx.fillRect(gx-2.5,gy-.3,5,.6);ctx.fillRect(gx-.3,gy-2.5,.6,5)}
   });
   ctx.globalAlpha=1;
@@ -312,28 +280,23 @@ function draw(){
     if(casing){ctx.lineWidth=casing;ctx.strokeStyle=C.bg;ctx.stroke()}
     ctx.lineWidth=width;ctx.strokeStyle=style;ctx.stroke();ctx.lineCap='butt';
   });
-  if(kind)lines(lens.lines,1.6,4,C.gold);
-  else{
-    const hi=ed=>foc&&ed.cons.some(c=>hiCons.has(c));
-    lines(EDGES.filter(e=>!hi(e)),1.2,foc?0:4,Site.alpha(C.fg,foc?.16:.6));
-    lines(EDGES.filter(hi),3.5,9,C.gold);
-  }
+  lines(lens.lines,1.4,4,C.gold);
 
   boxes=[];
   const front=[];
   TOOLS.forEach(o=>{
-    const hi=foc&&hiTools.has(o.id),a=(foc&&!hi?.35:1)*o.vis;
+    const hi=foc&&hiTools.has(o.id),a=(foc&&!hi?.22:1)*o.vis;
     if(o.vis<.6){ // back hemisphere: tiny dot only
       ctx.globalAlpha=a;ctx.fillStyle=C.fg;ctx.fillRect(Math.round(o.x)-1,Math.round(o.y)-1,2,2);ctx.globalAlpha=1;return}
     glyph(o.x,o.y,o.mag,hi?C.gold:C.fg,a,hi,C.bg);
     boxes.push([o.x-6,o.y-6,12,12]);
-    const isSel=sel&&sel.type==='tool'&&sel.id===o.id;
+    const isSel=sel===o.id;
     if(isSel){
       ctx.lineWidth=2;ctx.strokeStyle=C.gold;ctx.beginPath();
       [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j])=>{ctx.moveTo(o.x+i*17,o.y+j*10);ctx.lineTo(o.x+i*17,o.y+j*17);ctx.lineTo(o.x+i*10,o.y+j*17)});
       ctx.stroke();
     }
-    if(hi||hov===o||isSel||(!foc&&o.mag===1))front.push({o,hi,rank:isSel?0:hov===o?1:o.mag+1});
+    if(hi||hov===o||isSel)front.push({o,hi,rank:isSel?0:hov===o?1:o.mag+1});
   });
   ctx.textAlign='left';ctx.textBaseline='middle';
   const toolNames=()=>{
@@ -341,18 +304,7 @@ function draw(){
     front.sort((p,q)=>p.rank-q.rank).forEach(({o,hi})=>
       place(((narrow&&SHORT[o.id])||o.name).toUpperCase(),o.x,o.y,o.mag===1?14:11,hi?C.gold:C.fg,C.bg));
   };
-  // job names sit at the middle of their stars; the chosen job is printed in solid gold
-  const jobNames=()=>{
-    ctx.font=NAME;setSpacing(narrow?'1px':'2.5px');
-    const one=sel&&sel.type==='con'?sel.id:null;
-    CONS.slice().sort((p,q)=>(q.id===one)-(p.id===one)).forEach(c=>{
-      const hi=foc&&hiCons.has(c.id),seen=c.tools.filter(o=>o.vis>.9);
-      if((foc&&!hi)||seen.length<Math.min(2,c.tools.length))return;
-      const mean=k=>seen.reduce((a,o)=>a+o[k],0)/seen.length,solid=c.id===one;
-      place(c.sn,mean('x'),mean('y'),4,solid?C.bg:hi?C.gold:C.mute,solid?C.gold:C.bg);
-    });
-  };
-  if(sel&&sel.type==='con'){jobNames();toolNames()}else{toolNames();if(!kind)jobNames()}
+  toolNames();
 
   if(hov&&hov.vis>.9){
     ctx.font=FONT11;
@@ -375,7 +327,7 @@ function frame(t){
   if(t-drawn<30){queued=requestAnimationFrame(frame);return} // 30 fps at most
   drawn=t;queued=0;dirty=false;
   if(aim){ // turning toward a pick
-    const dy=wrapA(yawT-yaw),k=Site.motion?.3:1;yaw+=dy*k;pitch+=(pitchT-pitch)*k;
+    const dy=wrapA(yawT-yaw),k=Site.motion?.12:1;yaw+=dy*k;pitch+=(pitchT-pitch)*k;
     if(Math.abs(dy)<.003&&Math.abs(pitchT-pitch)<.003)aim=false;
   }
   draw();
@@ -383,72 +335,35 @@ function frame(t){
 }
 new IntersectionObserver(es=>{near=es[es.length-1].isIntersecting;if(near&&dirty)redraw()},{rootMargin:'100% 0px'}).observe(cv);
 
-/* ---------- panel ---------- */
+/* ---------- the sheet ---------- */
 function el(tag,txt){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n}
-function button(label,small,pressed,act){
-  const li=el('li'),b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(pressed));
-  if(small)b.appendChild(el('small',small));
-  b.addEventListener('click',act);li.appendChild(b);listEl.appendChild(li);
-}
-const conBtn=c=>button(c.name,c.where+': '+c.desc,!!sel&&sel.id===c.id&&sel.type==='con',()=>choose({type:'con',id:c.id},true));
-const toolBtn=t=>button(t.name,DOMS[t.dom]+' \u00b7 '+USE[t.mag],false,()=>choose({type:'tool',id:t.id},true));
-const backBtn=()=>button(lens?'\u2190 Back to '+lens.name:'\u2190 Whole sky','',false,()=>choose(null,true));
-function head(txt){const li=el('li',txt);li.className='hd';listEl.appendChild(li)}
-function panel(focusFirst){
-  listEl.textContent='';
-  const set=(k,title,text)=>{kEl.textContent=k;hEl.textContent=title;pEl.textContent=text};
-  if(sel&&sel.type==='tool'){
-    const t=TBY[sel.id],n=t.cons.length;
-    set(DOMS[t.dom]+' \u00b7 '+USE[t.mag],t.name,t.where);
-    head(n?'Used on '+n+' job'+(n===1?'':'s')+' (tap to see it)':'Not tied to a single job');
-    t.cons.forEach(id=>conBtn(CBY[id]));backBtn();
-  }else if(sel){
-    const c=CBY[sel.id];
-    set('Job \u00b7 '+c.where,c.name,c.desc);
-    head(c.tools.length+' tools used here');
-    c.tools.forEach(toolBtn);backBtn();
-  }else if(lens){
-    set('2 \u00b7 The proof: '+lens.name,lens.name,lens.sum);
-    head('Tools that match (tap one)');lens.tools.forEach(id=>toolBtn(TBY[id]));
-    head('What I did with them');lens.ev.forEach(t=>{const li=el('li',t);li.className='ev';listEl.appendChild(li)});
-    head('Jobs where these were used');lens.cons.forEach(id=>conBtn(CBY[id]));
-  }else{
-    set('2 \u00b7 The proof','Instruments','Tools, methods and training, joined into '+CONS.length+' groups by the job they were used on. Bigger stars are tools I used more. Pick a job above, or tap any tool.');
-    head('Jobs, joined by lines');CONS.forEach(conBtn);
-    head('All tools, most used first');TOOLS.slice().sort((p,q)=>p.mag-q.mag).forEach(toolBtn);
-  }
-  if(focusFirst){const b=listEl.querySelector('button');if(b)b.focus({preventScroll:true})}
-}
-const stEl=document.getElementById('sky-status'),hintEl=document.getElementById('sky-hint');
-function hideHint(){if(hintEl)hintEl.classList.add('gone')}
-function refresh(){
-  hiTools=new Set();hiCons=new Set();
-  if(sel&&sel.type==='tool'){TBY[sel.id].cons.forEach(id=>{hiCons.add(id);CBY[id].tools.forEach(t=>hiTools.add(t.id))});hiTools.add(sel.id)}
-  else if(sel){hiCons.add(sel.id);CBY[sel.id].tools.forEach(t=>hiTools.add(t.id))}
-  else if(lens){lens.cons.forEach(id=>hiCons.add(id));lens.tools.forEach(id=>hiTools.add(id))}
-  if(stEl)stEl.textContent=sel?(sel.type==='tool'?TBY[sel.id].name+' selected. Details are in the panel.':CBY[sel.id].name+' selected: its tools are lit.')
-    :lens?lens.tools.length+' stars match '+lens.name+'. Gold stars are the matches.':'Pick a job above to light up the matching tools.';
+function sheet(){
+  const b=lensBtns.find(b=>b.dataset.lens===lens.id);
+  hEl.textContent=b?b.textContent:'';sumEl.textContent=lens.sum;
+  rowsEl.textContent='';
+  lens.rows.forEach(([ask,done])=>{const d=el('div');d.append(el('dt',ask),el('dd',done));rowsEl.appendChild(d)});
+  toolsEl.textContent='';
+  lens.tools.forEach(id=>{const t=TBY[id],q=el('button',t.name);q.type='button';q.dataset.tool=id;q.setAttribute('aria-pressed','false');
+    q.addEventListener('click',()=>choose(sel===id?null:id));toolsEl.appendChild(q)});
 }
 function aimAt(tools){
   const m=centre(tools),lon=Math.atan2(m[2],m[0]);
   yawT=wrapA(lon-Math.PI/2);pitchT=Site.clamp(Math.asin(Site.clamp(m[1],-1,1)),-1.1,1.1);
   yaw=wrapA(yaw);aim=true;
 }
-function choose(s,fromPanel){
-  sel=s;refresh();panel(!!fromPanel);
-  if(s&&s.type==='con')aimAt(CBY[s.id].tools);
+/* one tool: ring its star and say where it was used */
+function choose(id){
+  sel=id;
+  toolsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===id)));
+  const t=id&&TBY[id];whereEl.textContent=t?t.name+'. '+t.where:'';
+  if(t)aimAt([t]);
   redraw();
 }
 function setLens(id){
-  lens=LBY[id]||null;sel=null;refresh();
-  lensBtns.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.lens||'none')===(lens?lens.id:'none'))));
-  if(lens)aimAt(lens.tools.map(i=>TBY[i]));
-  panel(false);redraw();
+  lens=LBY[id];sel=null;hiTools=new Set(lens.tools);whereEl.textContent='';
+  lensBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lens===id)));
+  sheet();aimAt(lens.tools.map(i=>TBY[i]));redraw();
 }
-
-/* phones: the long list folds behind its heading */
-const fold=document.getElementById('sky-more'),small=matchMedia('(max-width:760px)');
-if(fold){const set=()=>fold.open=!small.matches;set();small.addEventListener('change',set)}
 
 /* ---------- interaction ---------- */
 function pick(x,y){
@@ -456,20 +371,20 @@ function pick(x,y){
   TOOLS.forEach(o=>{if(o.vis<.9)return;const d=Math.hypot(o.x-x,o.y-y);if(d<=bd){bd=d;best=o}});
   return best;
 }
-const turn=(dy,dp)=>{aim=false;hideHint();yaw+=dy;pitch=Site.clamp(pitch+dp,-1.2,1.2);redraw()};
+const turn=(dy,dp)=>{aim=false;yaw+=dy;pitch=Site.clamp(pitch+dp,-1.2,1.2);redraw()};
 Site.drag(cv,{
   onDrag(dx,dy){turn(dx*.006,dy*.006)},
-  onTap(x,y){const o=pick(x,y);if(o)choose({type:'tool',id:o.id},false);else if(sel)choose(null,false)},
+  onTap(x,y){const o=pick(x,y);choose(o?o.id:null)},
   onHover(x,y){const o=pick(x,y);if(o!==hov){hov=o;cv.style.cursor=o?'pointer':'';redraw()}},
   onLeave(){if(hov){hov=null;cv.style.cursor='';redraw()}}
 });
 cv.addEventListener('keydown',ev=>{
   const step={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[ev.key];
   if(step){ev.preventDefault();turn(step[0],step[1])}
-  else if(ev.key==='Escape'&&sel)choose(null,false);
+  else if(ev.key==='Escape'&&sel)choose(null);
 });
 lensBtns.forEach(b=>b.addEventListener('click',()=>setLens(b.dataset.lens)));
 Site.onResize(redraw);
 Site.on('view',v=>{if(v==='codex')redraw()});
-setLens('none');
+setLens('agro');
 })();

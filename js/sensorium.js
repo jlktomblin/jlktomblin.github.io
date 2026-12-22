@@ -92,8 +92,8 @@ function curve(t,w,x0,x1,step,f){t.strokeStyle='#fff';t.lineWidth=w;t.beginPath(
    view: the azimuth and tilt that show the silhouette best. */
 const INS=[
 {short:'Drone',name:'RPAS drone with multispectral camera',view:[.5,.46],
- sense:'Light the eye cannot split: red, red-edge and near-infrared reflectance, turned into NDVI and NDRE maps. Healthy rows read dense; a stressed patch thins out, so you know where to walk first.',
- used:'Drone scouting over crop rows at Upside Robotics, flown under my Transport Canada pilot certificate (Basic Operations, RPAS).',
+ sense:'Healthy rows read dense. A stressed patch thins out, so you know where to walk first.',
+ used:'200+ flights at Upside Robotics, Transport Canada certified (Basic).',
  spec:'Platform|Multirotor RPAS|Sensor|Multispectral|Product|NDVI · NDRE|Certified|Transport Canada',
  build(M,s){
   M.parts(`B w 0 0 0 .23 .075 .17;B g 0 .095 .02 .15 .025 .11;P k 0 -.07 .1 .2 .025 .025 8;
@@ -137,8 +137,8 @@ const INS=[
     rules(ctx,c.gold,2,[[x,b.y,x,b.y+b.h-24]]);return goldMark(ctx,c,x,y)}}},
 
 {short:'LiDAR',name:'Airborne LiDAR (open data)',view:[.35,.34],
- sense:'A laser counting its own echoes. First returns catch the canopy, last returns reach bare earth, and the difference is height. Strip the trees and the drainage shows.',
- used:'Processed open-source LiDAR into the drainage and terrain dashboards I built (see the terrain lab above).',
+ sense:'The first echo is canopy, the last is bare earth. Strip the trees and the drainage shows.',
+ used:'The drainage and terrain dashboards I built.',
  spec:'Source|Open airborne LiDAR|Returns|First · last|Derived|Bare-earth DEM|Tools|Python · SQL',
  build(M,s){
   M.parts(`B g 0 .86 0 .5 .05 .34;P w 0 0 .55 .68 .4 .26 18;P g 0 0 .49 .55 .45 .45 18;
@@ -180,8 +180,8 @@ const INS=[
     return goldMark(ctx,c,x,y)}}},
 
 {short:'Moisture',name:'Soil-moisture probe and data logger',view:[-.62,.44],
- sense:'Water content at stacked depths, logged all season. Rain hits the top trace first and reaches depth softened and late. A hole in the record is flagged, never quietly filled.',
- used:'Installed, calibrated and maintained the sensors, then downloaded the logger data and checked it for gaps and errors before analysis.',
+ sense:'Rain hits the top sensor first and reaches depth late. Gaps are flagged, never filled.',
+ used:'Installed, calibrated and checked before analysis.',
  spec:'Depths|Stacked sensors|Logging|Continuous|QC|Gaps · errors|Checked|Before analysis',
  reading:p=>[0,1,2].map(i=>.12+.88*wetness(i,day(p))),
  build(M,s){
@@ -214,8 +214,8 @@ const INS=[
     return[x,gap?g.y0+q.bh*.4:this.y(g,0,d)]}}},
 
 {short:'Weather',name:'Weather station (anemometer, rain gauge)',view:[.2,.26],
- sense:'Temperature collected day by day becomes crop heat units: a staircase that says how far the season has come and which fields are ahead.',
- used:'Installed and maintained weather stations; their data fed the team\'s heat-unit tracking and my nitrogen tools.',
+ sense:'Daily temperature adds up to heat units: how far the season has come.',
+ used:'Installed and maintained the stations. Their data fed my nitrogen tools.',
  spec:'Sensors|Wind · rain · temp|Product|Weather record|Used for|Field decisions|Upkeep|Installed · maintained',
  reading:p=>[CUM[day(p)]/CUM[D-1]],
  build(M,s){
@@ -247,8 +247,8 @@ const INS=[
     goldMark(ctx,c,x,y);txc(ctx,'DAY '+(d+1)+' · '+Math.round(CUM[d])+' CHU',x-40,Math.max(q.py0+18,y-20),c.gold,q.px0,g.x1,c.bg);return[x,y]}}},
 
 {short:'Core',name:'Soil probe and core sampler',view:[.3,.22],
- sense:'A column of ground read top to bottom: dark organic topsoil, banded subsoil, pale parent material. The ID tag matters as much as the soil.',
- used:'Soil sampling across farm sites with consistent labelling; sample IDs logged before leaving the field. The same chain of custody carries into excess-soil work at Amrize in 2027.',
+ sense:'Topsoil, subsoil, parent material. The ID tag matters as much as the soil.',
+ used:'Soil sampling across farm sites, every ID logged on site.',
  spec:'Sample|Soil core|Record|ID logged in field|Label|Consistent protocol|Chain|Field to lab',
  build(M,s){
   M.parts(`T k -.5 1.04 0 -.2 1.04 0 .085 .085 12;T k .2 1.04 0 .5 1.04 0 .085 .085 12;T w -.2 1.04 0 .2 1.04 0 .055 .055 10;
@@ -286,8 +286,8 @@ const INS=[
     box(ctx,c.bg,q.x-3,y-4,q.w+6,8);box(ctx,c.gold,q.x-3,y-2,q.w+6,4);return[q.x,y]}}},
 
 {short:'Solvita',name:'Solvita CO2 jar test',view:[0,.34],
- sense:'A fresh field core sealed in a jar with a gel probe. The probe changes colour with the CO2 the living soil breathes out: 215 readings across 37 fields.',
- used:'One of the lab measures in the soil-health trial I designed and led, testing whether precision fertilizing changes soil biology.',
+ sense:'A fresh core sealed in a jar. The gel changes colour with the CO2 the living soil breathes out.',
+ used:'The soil-health trial I designed and led.',
  spec:'Measures|Soil respiration|Method|Fresh-core jar|Readout|Gel colour step|Trial|Precision fertilizing',
  reading:p=>[Math.min(5,Math.floor(co2(p*24)*5.99))],
  build(M,s){
@@ -321,8 +321,8 @@ const INS=[
     goldMark(ctx,c,x,y);ctx.strokeStyle=c.gold;ctx.lineWidth=3;ctx.strokeRect(g.x0+Math.min(5,Math.floor(v*5.99))*q.sw,q.sy0-1,q.sw-4,26);return[x,y]}}},
 
 {short:'Leaf',name:'Plant tissue sample (ear leaf)',view:[.42,.8],
- sense:'The plant as its own sensor. The whole ear leaf goes to the lab and comes back as a nitrogen reading to set against a reference band.',
- used:'Plant-tissue sampling alongside soil sampling on farm sites.',
+ sense:'The whole ear leaf goes to the lab and comes back as a nitrogen reading.',
+ used:'Plant-tissue sampling on farm sites.',
  spec:'Sample|Whole ear leaf|Analysis|Lab|Readout|Nitrogen %|Record|Sample ID',
  build(M,s){
   /* a corn leaf, whole from collar to tip: long narrow blade, shallow fold, broad pale midrib, the tip drooping.

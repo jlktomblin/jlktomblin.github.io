@@ -1,8 +1,8 @@
 /* plates: my photos as saturated pixel art. tools/make_plates.mjs grades and dithers each into a small PNG
-   (one PNG pixel = one art pixel); this draws it crisply, one art pixel to a whole number of device pixels.
+   (one PNG pixel = one art pixel); this draws it crisply, one art pixel to a whole number of device pixels, with one soft fade in (css/plates.css).
    <figure class="plate-photo" data-src data-src-narrow (phones) data-src-short (low laptop screens)
    data-anchor / data-anchor-x (0..1, which part survives a vertical / horizontal crop)
-   data-fit="name:WxH ..." (wider screens: assets/plates/g-name-WxH.png sizes; art stays 2 CSS px) data-caption data-coord data-alt> */
+   data-fit="name:WxH ..." (wider screens: assets/plates/g-name-WxH.png sizes; art stays about 1 CSS px) data-caption data-coord data-alt> */
 (function(){
 'use strict';
 if(typeof Site==='undefined')return;
@@ -15,14 +15,12 @@ addEventListener('beforeprint',()=>more.forEach(d=>d.open=true));addEventListene
 const figs=[...document.querySelectorAll('figure.plate-photo')];
 if(!figs.length)return;
 
-const LEVELS=[12,8,5,3,2,1],STEP=70;   /* reveal: coarse -> fine, ~420 ms */
-
 const states=new Map();
 const io=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting){io.unobserve(e.target);load(states.get(e.target))}}),{rootMargin:'100% 0px'});
 
 const dprNow=()=>Math.min(window.devicePixelRatio||1,3);
-const fixedScale=()=>Math.ceil(2*dprNow()-.002);   /* device px per art px for data-fit plates */
+const fixedScale=()=>Math.ceil(dprNow()-.002);   /* device px per art px for data-fit plates */
 /* data-fit: the smallest plate that covers the cell at that scale, else the one that comes closest */
 function fit(fig){
   const c=fig.querySelector('canvas'),r=c&&c.getBoundingClientRect();
@@ -52,12 +50,8 @@ function init(fig){
     if(fig.dataset.caption){const a=document.createElement('span');a.className='plate-title';a.textContent=fig.dataset.caption;cap.appendChild(a)}
     if(fig.dataset.coord){const b=document.createElement('span');b.className='plate-coord';b.textContent=fig.dataset.coord;cap.appendChild(b)}
     fig.appendChild(cap)}
-  const st={fig,frame,cv,img:null,key:'',art:null,gw:0,gh:0,scale:1,dw:0,dh:0,timer:0,src,loading:false,shown:false};
+  const st={fig,frame,cv,img:null,key:'',art:null,gw:0,gh:0,scale:1,src,loading:false};
   states.set(fig,st);
-  frame.tabIndex=0;frame.setAttribute('aria-label','Develop plate: '+alt);
-  frame.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')develop(st)});
-  frame.addEventListener('click',()=>develop(st));
-  frame.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();develop(st)}});
   io.observe(fig);
   /* row height follows the text beside it (late fonts, resize), so watch the cell itself */
   if(fig.dataset.fit&&window.ResizeObserver)new ResizeObserver(()=>{if(st.art)render(st,false)}).observe(well);
@@ -73,32 +67,15 @@ function load(st){
 }
 
 /* ---------- drawing ---------- */
-function blit(st,f){                        /* f = coarse factor, 1 = full art */
-  const cx=st.cv.getContext('2d');cx.imageSmoothingEnabled=false;
-  const gw=st.gw,gh=st.gh,s=st.scale;
-  if(f<=1){cx.drawImage(st.art,0,0,gw*s,gh*s);return}
-  const sw=Math.max(1,Math.ceil(gw/f)),sh=Math.max(1,Math.ceil(gh/f));
-  if(!st.tmp)st.tmp=document.createElement('canvas');
-  st.tmp.width=sw;st.tmp.height=sh;
-  const tx=st.tmp.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='medium';
-  tx.drawImage(st.art,0,0,gw,gh,0,0,sw,sh);
-  cx.drawImage(st.tmp,0,0,sw,sh,0,0,sw*f*s,sh*f*s)}
-
-function reveal(st){
-  clearTimeout(st.timer);
-  if(!Site.motion){blit(st,1);return}
-  let i=0;(function tick(){blit(st,LEVELS[i]);if(++i<LEVELS.length)st.timer=setTimeout(tick,STEP)})()}
-
 function render(st,force){
   const f=st.fig;if(f.hidden||!st.img)return;
   const r=st.cv.getBoundingClientRect();if(r.width<2||r.height<2)return;
   if(f.dataset.fit&&srcOf(f)!==st.src){          /* the cell changed enough to need another plate */
-    clearTimeout(st.timer);st.img=null;st.art=null;st.key='';st.loading=false;load(st);return}
+    st.img=null;st.art=null;st.key='';st.loading=false;load(st);return}
   const dpr=dprNow();
   const dw=Math.round(r.width*dpr),dh=Math.round(r.height*dpr);
   const key=dw+'x'+dh;
   if(!force&&key===st.key&&st.art)return;
-  clearTimeout(st.timer);
   const iw=st.img.naturalWidth,ih=st.img.naturalHeight;
   /* smallest whole-number scale that fills the frame (.002 forgives layout rounding), then crop */
   let scale=Math.max(1,Math.ceil(Math.max(dw/iw,dh/ih)-.002));
@@ -109,12 +86,10 @@ function render(st,force){
   const art=document.createElement('canvas');art.width=gw;art.height=gh;
   const ax=art.getContext('2d');ax.imageSmoothingEnabled=false;
   ax.drawImage(st.img,Math.floor((iw-gw)*fx),Math.floor((ih-gh)*ay),gw,gh,0,0,gw,gh);
-  st.art=art;st.gw=gw;st.gh=gh;st.scale=scale;st.dw=dw;st.dh=dh;st.key=key;
+  st.art=art;st.gw=gw;st.gh=gh;st.scale=scale;st.key=key;
   st.cv.width=dw;st.cv.height=dh;
-  f.classList.add('is-ready');
-  if(!st.shown){st.shown=true;reveal(st)}else blit(st,1)}
-
-function develop(st){if(st.art&&Site.motion)reveal(st)}
+  const cx=st.cv.getContext('2d');cx.imageSmoothingEnabled=false;cx.drawImage(art,0,0,gw*scale,gh*scale);
+  f.classList.add('is-ready')}
 
 function redrawAll(){states.forEach(st=>render(st,false))}
 Site.onResize(redrawAll);

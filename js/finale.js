@@ -1,5 +1,7 @@
-/* finale.js: the last plate. Scroll raises the light; the eye looks down, closes, and the gold goes
-   to the sun. Repaints only when a pixel would change; once closed, never again. */
+/* finale.js: the last plate. Scroll raises the light and the great eye opens and looks down at the
+   person; then it stays open. While the plate is on screen the gaze drifts slowly between the person
+   and the reader, with a soft blink now and then. Redraws at most 12 times a second and only when
+   something visibly changed. Still: eye open, looking at the person, drawn once. */
 (function(){
 'use strict';
 const Site=window.Site,sec=document.getElementById('finale'),cv=document.getElementById('finale-cv'),
@@ -12,8 +14,10 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c
 let W,H,Yg=0,Yh=0,vx=0,ax=0,ay=0,Ra=0,fx=0,fy=0,fh=0,narrow=false,built=false,boxW=0,boxH=0,boxG=0;
 let land=null,sky=null,skyKey=-1,wings=null,rays=[];
 
-/* p: scroll, c: eye closing, au: gold hand-over, all 0..1 */
-let p=0,c=0,au=0,rest=0,latched=false,over=false,near=false,raf=0,last=0,drawn='';
+/* p: scroll 0..1; clock: seconds the plate has been watched; gz: 1 looks at the person, 0 at the reader;
+   bk: how far the blink has the lid down */
+let p=0,clock=0,gz=1,bk=0,blinkAt=7,near=false,raf=0,last=0,drawn='';
+const MOVE=5,EASE=1.5,BLINK=.35;
 
 /* ---------- wings ---------- */
 function feather(q,x,y,a,L,w,r){
@@ -69,7 +73,7 @@ function greatEye(o,gx,gy){
     g.fillStyle='#000';g.beginPath();g.arc(ix,iy,ir,0,TAU);g.fill();
     g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();for(let i=0;i<30;i++){const a=i/30*TAU;g.moveTo(ix+Math.cos(a)*ir*.5,iy+Math.sin(a)*ir*.5);g.lineTo(ix+Math.cos(a)*ir*.86,iy+Math.sin(a)*ir*.86)}g.stroke();
     g.fillStyle='#fff';g.beginPath();g.arc(ix-ir*.3,iy-ir*.34,ir*.13,0,TAU);g.fill();g.restore()}
-  /* lids: the upper one carries the closing, with a crease and lashes once it is down */
+  /* lids: the upper one carries the blink, with a crease and lashes while it is down */
   g.strokeStyle='#fff';g.lineCap='round';
   g.lineWidth=lerp(2.6,1.6,o);g.beginPath();g.moveTo(-e,0);g.quadraticCurveTo(0,up,e,0);g.stroke();
   g.lineWidth=1.3;g.beginPath();g.moveTo(-e,0);g.quadraticCurveTo(0,dn,e,0);g.stroke();
@@ -224,27 +228,30 @@ function build(){
   for(const k of[2,1,0])for(const side of[1,-1]){const[w,dy]=six[k];wq.save();wq.translate(ax,ay+Ra*dy);wq.scale(side,1);wq.drawImage(w.s,-w.o,-w.o);wq.restore()}
   rays=[];const n=narrow?84:132;
   for(let i=0;i<n;i++){const a=i/n*TAU+(r()-.5)*.02,maj=i%5===0;rays.push({a,w:maj?2.2+r()*2.2:0,r0:1.65+r()*.5,len:maj?.6+r()*.5:.24+r()*.7})}
-  sky=mk(W,H);skyKey=-1;buildLand();built=true;return true;
+  sky=mk(W,H);skyKey=-1;drawn='';buildLand();built=true;return true;
 }
 function draw(){
   if(!built)return;
-  const still=over||!Site.motion,pp=still?1:p,cc=still?1:c,gg=still?1:au;
+  const still=!Site.motion,pp=still?1:p;
   const l=sm(.12,1,pp),key=Math.round(l*48);
+  /* gaze: from straight ahead down to the person, then between the person and the reader */
+  const look=Math.round(sm(.5,.97,pp)*(still?1:gz)*40)/40;
+  const open=Math.round((.3+.7*sm(.15,.8,pp))*(1-(still?0:bk))*20)/20;
+  const sig=[Math.round(pp*200),look,open].join();
+  if(sig===drawn)return;drawn=sig;
   if(key!==skyKey){skyKey=key;buildSky(key/48)}
   g.globalAlpha=1;g.drawImage(sky,0,0);
 
-  /* gaze: from straight ahead down to the person */
-  const look=sm(.5,.97,pp),dx=fx-ax,dy=(fy-fh*.8)-ay,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl;
-  const open=1-sm(0,1,cc),rimOpen=(1-sm(0,.7,cc))*.95;
+  const dx=fx-ax,dy=(fy-fh*.8)-ay,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,rimOpen=.95;
   g.drawImage(wings,0,0);
-  const ph=.12+p*.35+c*.12,R=[[1.14,.165,1.05,.32+ph*.4,ph*1.6],[.84,.12,-1.0,.9-ph*.3,-ph*2],[.62,.05,.45,-.75+ph*.5,ph*2.4]].map(v=>[v[0]*Ra,v[1]*Ra,...v.slice(2)]);
+  const ph=.12+pp*.35,R=[[1.14,.165,1.05,.32+ph*.4,ph*1.6],[.84,.12,-1.0,.9-ph*.3,-ph*2],[.62,.05,.45,-.75+ph*.5,ph*2.4]].map(v=>[v[0]*Ra,v[1]*Ra,...v.slice(2)]);
   const eyes=(front)=>{rimEyes(R[0][0],R[0][2],R[0][3],R[0][4],11,.17,front,rimOpen,ux*look,uy*look);rimEyes(R[1][0],R[1][2],R[1][3],R[1][4],7,.13,front,rimOpen,ux*look,uy*look)};
   R.forEach(v=>ring(...v,false));eyes(false);
   g.fillStyle='#000';g.beginPath();g.arc(ax,ay,Ra*.66,0,TAU);g.fill();
-  /* halo: gold while the angel is the thing to look at */
-  const nT=72,kept=Math.round(nT*(1-gg));
+  /* halo */
+  const nT=72;
   for(let i=0;i<nT;i++){const a=i/nT*TAU-Math.PI/2,r0=Ra*.54,r1=Ra*(i%3?.62:.66);
-    g.strokeStyle=(i*29)%nT<kept?'#ff0':'#fff';g.lineWidth=i%3?1.1:1.8;
+    g.strokeStyle='#ff0';g.lineWidth=i%3?1.1:1.8;
     g.beginPath();g.moveTo(ax+Math.cos(a)*r0,ay+Math.sin(a)*r0);g.lineTo(ax+Math.cos(a)*r1,ay+Math.sin(a)*r1);g.stroke()}
   greatEye(open,ux*look*.3,uy*look*.3);
   R.slice(0,2).forEach(v=>ring(...v,true));eyes(true);
@@ -252,30 +259,35 @@ function draw(){
   g.drawImage(land,0,0);
   /* before dawn the land sits in the dark; the light comes up through the dither */
   if(l<1){g.globalAlpha=(1-l)*.82;g.fillStyle='#000';g.fillRect(0,Yh,W,Yg-Yh);g.globalAlpha=1}
-  /* the sun's edge takes the gold, growing from its crown */
-  if(gg>0){const sr=sunR(),sy=Yh+sr*.55*(1-l),sp=Math.PI/2*gg;
+  /* the sun's rim is gold from the start */
+  {const sr=sunR(),sy=Yh+sr*.55*(1-l);
     g.save();g.beginPath();g.rect(0,0,W,Yh+1);g.clip();g.lineCap='butt';
-    g.strokeStyle='#000';g.lineWidth=7;g.beginPath();g.arc(vx,sy,sr+1,Math.PI*1.5-sp,Math.PI*1.5+sp);g.stroke();
+    g.strokeStyle='#000';g.lineWidth=7;g.beginPath();g.arc(vx,sy,sr+1,Math.PI,TAU);g.stroke();
     g.strokeStyle='#ff0';g.lineWidth=3;g.stroke();g.restore()}
   P.print();out.drawImage(P.canvas,0,0);
 }
 
-/* ---------- time and scroll: one frame chain, alive only while something is still changing ---------- */
-const progress=()=>{const r=sec.getBoundingClientRect();return clamp((innerHeight-r.top)/Math.min(r.height,innerHeight),0,1)};
-function wake(){if(!raf&&near&&!over&&built&&Site.motion)raf=requestAnimationFrame(tick)}
+/* ---------- time and scroll: one frame chain, alive only while the plate is moving or being watched ---------- */
+const progress=()=>{const r=sec.getBoundingClientRect(),h=Math.min(r.height,innerHeight);return h?clamp((innerHeight-r.top)/h,0,1):0};
+const seen=()=>{const r=sec.getBoundingClientRect(),h=Math.min(r.height,innerHeight);return h?clamp((Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/h,0,1):0};
+/* every MOVE seconds the gaze eases to the other one; every 7 to 9 seconds one blink */
+function live(dt){
+  clock+=dt;
+  const k=Math.floor(clock/MOVE),to=k%2?0:1;
+  gz=k?lerp(1-to,to,sm(0,EASE,clock-k*MOVE)):1;
+  if(clock>=blinkAt+BLINK)blinkAt=clock+7+Math.random()*2;
+  bk=clock>blinkAt?Math.sin(Math.PI*(clock-blinkAt)/BLINK):0;
+}
+function wake(){if(!raf&&near&&built&&Site.motion&&Site.view==='codex')raf=requestAnimationFrame(tick)}
 function tick(t){
   raf=0;
-  if(t-last<80){wake();return}
-  const dt=Math.min(.1,(t-last)/1000),goal=progress(),full=goal>.985;last=t;
-  p+=(goal-p)*Math.min(1,dt*9);if(Math.abs(goal-p)<.004)p=goal;
-  rest=full?rest+dt:0;
-  if(latched)c=1;else if(rest>1.7)c=Math.min(1,c+dt/2.8);else if(!full)c=Math.max(0,c-dt/1.2);
-  if(c>=1)latched=true;
-  au=clamp(au+(c>.75?dt/1.8:-dt),0,1);
-  const key=p+' '+c+' '+au;if(key!==drawn){drawn=key;draw()}
-  if(latched&&au>=1&&full){ // the finished still: draw it once and let everything go
-    p=1;draw();over=true;sky=land=wings=null;removeEventListener('scroll',wake);return}
-  if(p!==goal||(full&&au<1)||(latched?au<1:!full&&(c>0||au>0)))wake();
+  if(!Site.motion||Site.view!=='codex')return;
+  if(t-last<82){wake();return}
+  const dt=Math.min(.1,(t-last)/1000),goal=progress(),watched=seen()>=.55;last=t;
+  p+=(goal-p)*Math.min(1,dt*3);if(Math.abs(goal-p)<.004)p=goal;
+  if(watched)live(dt);else bk=0;
+  draw();
+  if(p!==goal||watched)wake();
 }
 function show(){if(!built&&build())draw();wake()}
 function rebuild(){built=false;if(near)show()}
@@ -283,7 +295,7 @@ new IntersectionObserver(es=>{near=es[es.length-1].isIntersecting;if(near)show()
 addEventListener('scroll',wake,{passive:true});
 Site.onResize(rebuild);
 Site.on('view',v=>{if(v==='codex')rebuild()});
-Site.on('motion',()=>{if(built){if(!sky)build();draw();wake()}});
+Site.on('motion',()=>{if(built){draw();wake()}});
 document.fonts&&document.fonts.ready.then(()=>{if(built&&ground.offsetTop!==boxG)rebuild()});
 back&&back.addEventListener('click',e=>{
   scrollTo({top:0,behavior:Site.motion?'smooth':'instant'});

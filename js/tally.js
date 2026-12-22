@@ -30,7 +30,7 @@ function build(e,i){
     if(k===5)lines.push(s.appendChild(svg('line',{x1:(0+j(1)).toFixed(2),y1:(23+j(1.4)).toFixed(2),x2:(25+j(1)).toFixed(2),y2:(7+j(1.4)).toFixed(2),pathLength:1})));
     gates.appendChild(s);
   }
-  {const noun=e.dataset.noun||'',l=document.createElement('span');l.className='tally-l';l.textContent='each mark = '+unit+(noun?' '+noun:'');wrap.appendChild(l)}
+  {const noun=e.dataset.noun||'',l=document.createElement('span');l.className='tally-l';l.textContent=unit>1?'each mark = '+unit+(noun?' '+noun:''):'\u00a0';wrap.appendChild(l)}
   dd.appendChild(wrap);
   return{lines,unit};
 }
@@ -47,7 +47,7 @@ let started=false;
 function run(){
   if(started)return;started=true;
   if(!Site.motion){final();return}
-  const t0=performance.now(),D=1500;
+  const t0=performance.now(),D=2600;
   els.forEach((e,i)=>{e.dataset.cur=0;e.textContent=fmt(e);paint(i,0)});
   (function step(now){
     const k=Math.min(1,(now-t0)/D),ease=1-Math.pow(1-k,3);
@@ -57,6 +57,6 @@ function run(){
   })(t0);
 }
 /* the real numbers stay in the page until the count starts, so anyone who jumps past still reads them */
-new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)){o.disconnect();run()}},{threshold:.35}).observe(sec);
+new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)){o.disconnect();run()}},{threshold:.6}).observe(sec);
 Site.on('motion',on=>{if(!on)final()});
 })();

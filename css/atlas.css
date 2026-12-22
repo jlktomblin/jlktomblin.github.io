@@ -66,15 +66,14 @@ html{scroll-padding-top:calc(var(--topH) + 20px)}
 .whisper{background:none;padding:0;text-shadow:-3px 0 var(--bg),3px 0 var(--bg),0 -3px var(--bg),0 3px var(--bg),-2px -2px var(--bg),2px 2px var(--bg),-2px 2px var(--bg),2px -2px var(--bg);font-weight:500}
 .dossier{background:var(--bg);border:0;padding:20px 26px 18px;width:min(450px,calc(100% - 28px));
   left:0;bottom:0;text-shadow:none}
-.dossier-name{font:500 32px/1 var(--serif);margin-bottom:6px}
-.dossier-role{font-size:17px;line-height:1.35;font-style:italic;margin:0 0 8px}
+.dossier-name{font:500 46px/1 var(--serif);margin-bottom:6px}
+.dossier-role{font-size:19px;line-height:1.35;font-style:italic;margin:0 0 8px}
 .dossier-facts{font:500 16px/1.3 var(--serif)!important;letter-spacing:0;margin:8px 0 8px;gap:3px}
 .dossier-facts.mono{font-family:var(--serif)}
 .dossier-facts div{grid-template-columns:70px 1fr;gap:10px}
 .dossier-facts dt{color:var(--gold)}
 .dossier-facts dd{color:var(--fg)}
 .dossier .proof{display:none!important}
-.dossier-tools{margin:0 0 6px;font:600 15px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--mute)}
 .dossier-cta{gap:4px 18px}
 .dossier-cta .btn{min-height:36px}
 .dossier-links{font:600 15px var(--serif)!important;font-variant-caps:all-small-caps;letter-spacing:.06em!important;text-transform:none!important;margin:2px 0 0}
@@ -99,14 +98,11 @@ html{scroll-padding-top:calc(var(--topH) + 20px)}
 .tally-c dt{font:italic 500 17px/1.25 var(--serif)!important;font-variant-caps:normal!important;letter-spacing:0!important;color:var(--mute)}
 .tally dd i{font:italic 500 20px var(--serif);letter-spacing:0;text-transform:none;color:var(--gold)}
 
-/* ---------- Section rhythm: Oxford rule, fleuron, drop caps ---------- */
+/* ---------- Section rhythm: Oxford rule, fleuron ---------- */
 .band::before{left:clamp(14px,4vw,64px);right:clamp(14px,4vw,64px);top:0;width:auto;height:5px;transform:none;background:none;border:0;border-top:3px double var(--line2)}
 #sensorium::before,#oaths::before,#ground::before{content:"\2766";left:50%;right:auto;width:auto;height:auto;transform:translate(-50%,-50%);padding:0 18px;background:var(--bg);
   border:0;font:400 26px/1 var(--serif);color:var(--gold);text-align:center}
-#lidar .lede:first-of-type::first-letter,#ground .lede::first-letter,#frontier .lede::first-letter,#oaths .lede::first-letter{
-  float:left;font-size:3.5em;line-height:.8;padding:.05em .09em 0 0;color:var(--gold);font-weight:500}
 .band-head h2{max-width:20em}
-.pull{border-left:0;padding-left:0;border-top:1px solid var(--gold);padding-top:10px}
 
 /* ---------- Descent cards ---------- */
 .d-card{background:var(--bg);padding:22px 24px 20px;border-top:4px double var(--line2)}
@@ -155,41 +151,14 @@ html{scroll-padding-top:calc(var(--topH) + 20px)}
 #layers .lyr-swipe{font:600 15px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em;text-transform:none}
 #layers .lyr-cap{padding:6px 0 0}
 
-/* ---------- Sensorium ---------- */
-.sens-seg{display:flex;flex-wrap:wrap;gap:0 14px;width:100%}
-.sens-seg>button{flex:none}
-.sens-seg>button b{font-style:italic}
-.sens-stage{overflow:visible}
-.sens-cap{border-top:0;padding-top:20px}
-.sens-spec{border:0;border-top:1px solid var(--line2);padding:8px 0 0;font:500 16px var(--serif);letter-spacing:0;text-transform:none}
-.sens-spec div{font-size:16px}
-
 /* ---------- Systems ---------- */
 .blueprint summary{color:var(--gold)}
 .blueprint ol{font-family:var(--serif);font-size:16px}
-
-/* ---------- Sky ---------- */
-.sky-lens{border:0;padding:0 0 8px;gap:0 22px;font-family:var(--serif)}
-.sky-lens button{border:0;background:none;color:var(--mute);font:600 18px var(--serif);letter-spacing:.02em;padding:0 2px;min-height:44px;text-align:left}
-.sky-lens button:hover{color:var(--fg)}
-.sky-lens button[aria-pressed="true"]{background:none;color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
-.sky-bar{padding-bottom:14px}
-.sky-status{font:italic 500 17px var(--serif);letter-spacing:0}
-.sky-legend{font:italic 500 15px var(--serif);letter-spacing:0}
-.sky-stage,.sky-stage #sky{border:0}
-.sky-hint{position:static;transform:none;background:none;border:0;padding:8px 0 0;font:italic 500 16px var(--serif);letter-spacing:0;text-transform:none;text-align:center;white-space:normal;color:var(--gold)}
-.sky-panel{padding:0 0 0 26px}
-.sky-list button{border:0;border-bottom:1px solid var(--line);padding:9px 0;font-family:var(--serif);font-size:17px;letter-spacing:0}
-.sky-list button:hover,.sky-list button[aria-pressed="true"]{border-color:var(--gold)}
-.sky-list .ev{border-left:1px solid var(--gold);font-family:var(--serif);font-size:16px}
 
 /* ---------- Plates, ring, map ---------- */
 .plate-frame{border:0;padding:0;background:none}
 .plate-cap{border:0;padding:8px 0 0;margin-top:0;font:italic 500 17px/1.3 var(--serif);letter-spacing:0;text-transform:none;color:var(--mute)}
 #oaths .oaths-fig{border:0}
-.survey-next{position:static;border:0;background:none;padding:10px 0 0;font:italic 500 18px var(--serif);letter-spacing:0;text-align:right;pointer-events:auto}
-.survey-next .gold{font-style:normal}
-.channels a{border:0;border-bottom:1px solid var(--line2);padding:0 2px}
 .brief{padding:0}
 .brief-list{font:500 17px/1.35 var(--serif)}
 .brief-list.mono{font-family:var(--serif)}
@@ -227,14 +196,8 @@ html[data-view="ledger"] .top{background:var(--bg)}
   .lab-steps button,.sky-lens button,.seg>*,#layers .lyr-stops button,.sens-seg>button,.lab-lens .seg>*,.sy-ctl .btn,.btn,.btn-pdf,.btn-motion{min-height:44px}
   #lidar .lab-lens .seg>*{min-height:44px;flex:0 0 auto;justify-content:flex-start;padding:0 8px 0 0}
   #lidar .lab-lens .seg{width:auto}
-  .sens-seg{display:flex;grid-template-columns:none}
-  .sens-seg>button{padding:0 2px;font-size:16px!important}
-  .sens-seg>button:nth-child(n+5){border-top:0}
-  .sky-lens button{flex:0 0 auto;padding:0 2px;font-size:17px}
-  .sky-stage{border:0}
   .band::before{left:14px;right:14px}
   .lab-side{padding:16px 0 0}
-  .survey-next{text-align:left}
   .dock{display:none}
   /* descent: a cleared band at the foot of each stop (like the hero cartouche); the drawing stays in the top half */
   .d-step,.d-step:first-child,.d-step:last-child{min-height:100svh;padding:0;align-items:flex-end}
@@ -255,42 +218,18 @@ html[data-view="ledger"] .top{background:var(--bg)}
 @media print{.btn-afraid,.fx-lines{display:none}}
 @media screen and (max-width:760px){.dossier{background:none;padding:12px 0 0}}
 
-/* ---------- Systems: Build I Slack bots (ranking + mineralization maps), de-boxed ---------- */
-.sy-fig canvas{box-shadow:none;border:0;background:none}
-.sy-figs{display:grid;gap:18px;min-width:0}
-.sy-figs .sy-fig{min-width:0}
-.sy-wide{margin-bottom:12px}
-#sy-c2{cursor:pointer}
-.sy-out{min-height:4.2em;overflow-wrap:anywhere}
-@media screen and (max-width:760px){.sy-figs{gap:10px}}
-/* Systems, Build I: two-bot post text, sticky scrubber on narrow screens, scroll margins */
 #systems{scroll-margin-top:72px}
-#sy-c2{scroll-margin-top:110px}
-.sy-out{white-space:pre-line;font-size:13px;line-height:1.5;min-height:6.5em;letter-spacing:.02em}
-.sy-date{display:none;font-size:13px;letter-spacing:.06em;color:var(--gold);flex:0 0 auto}
-@media screen and (max-width:1080px){
-  .sy-slack{display:flex;flex-direction:column}
-  .sy-slack .sy-txt{display:contents}
-  .sy-slack .sy-figs{order:2;margin-top:10px}
-  .sy-slack .blueprint{order:3}
-  .sy-slack .sy-ctl{position:sticky;top:calc(var(--topH) + 6px);z-index:6;background:var(--bg);padding:4px 0;margin:6px 0;flex-wrap:nowrap}
-  .sy-slack .sy-ctl .btn{flex:0 0 auto}
-  .sy-slack .sy-ctl input[type=range]{flex:1 1 auto;min-width:80px}
-  .sy-date{display:inline}
-}
 
 /* ---------- Audit pass ---------- */
 /* Short laptop screens (761px+ wide, <=900px tall): the cartouche must never cover the title block (title, whisper, "I am afraid", scare lines) */
 @media screen and (min-width:761px) and (max-height:900px){
   .dossier{padding:14px 22px 12px}
-  .dossier-name{font-size:28px;margin-bottom:4px}
-  .dossier-role{font-size:15px;line-height:1.3;margin:0 0 4px}
-  .dossier-facts{font-size:14.5px!important;margin:4px 0;gap:1px}
+  .dossier-name{font-size:40px;margin-bottom:4px}
+  .dossier-role{font-size:18px;line-height:1.3;margin:0 0 4px}
+  .dossier-facts{font-size:16px!important;margin:4px 0;gap:2px}
   .dossier-facts div{grid-template-columns:62px 1fr;gap:8px}
-  .dossier-tools{display:none}
   .dossier-links{margin:0}
 }
-@media screen and (min-width:761px) and (max-height:800px){.dossier-role{display:none}}
 @media screen and (min-width:761px) and (max-height:680px){.dossier-links{display:none}}
 /* Dock: step down so all ten chapters fit from 761px */
 @media screen and (min-width:761px) and (max-width:1080px){
@@ -299,3 +238,26 @@ html[data-view="ledger"] .top{background:var(--bg)}
   .dock-chapters a{font-size:14px;padding:0 5px}
   .dock a,.dock button{padding:0 5px}
 }
+
+/* ---------- phones: the section menu ---------- */
+.jump{display:none}
+@media screen and (max-width:760px){
+  .jump{display:block;position:relative}
+  .jump summary{list-style:none;display:flex;align-items:center;min-height:44px;padding:0 4px 0 8px;cursor:pointer;color:var(--fg);font:600 17px/1 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em}
+  .jump summary::-webkit-details-marker{display:none}
+  .jump summary::after{content:"+";margin-left:6px;color:var(--gold);font-size:20px}
+  .jump[open] summary::after{content:"\2212"}
+  .jump nav{position:fixed;left:0;right:0;top:var(--topH);background:var(--bg);border-bottom:1px solid var(--line2);padding:6px 18px 14px;max-height:calc(100svh - var(--topH));overflow-y:auto}
+  .jump nav a{display:flex;align-items:center;min-height:50px;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none;font:500 22px/1.1 var(--serif)}
+  html[data-view="ledger"] .jump{display:none}
+}
+html.still{scroll-behavior:auto}
+
+/* ---------- gold means "you can press this" or "look here"; plain labels are grey ---------- */
+.dossier-facts dt,.dossier-line,.brief-list dt,#ground .truth .kicker,.d-card .kicker,.relic .kicker,.tally-k,.tally dd i{color:var(--mute)!important}
+.btn-afraid{border:1px solid var(--gold);padding:0 16px;margin-top:10px;font-size:19px;text-decoration:none}
+.toast{font:500 19px/1.35 var(--serif)!important;padding:14px 20px!important;letter-spacing:0!important;transition:opacity .6s,transform .6s!important}
+a.btn-pdf{display:inline-flex;align-items:center;text-decoration:none}
+.tally-l{font:italic 500 15px/1.3 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
+.finale-back{font:500 18px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
+@media screen and (min-width:761px){.lg-head>div{flex:1 1 0;min-width:0}.lg-contact{flex:none}}

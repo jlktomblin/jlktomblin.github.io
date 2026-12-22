@@ -1,53 +1,37 @@
-/* sky section styles */
-.sky-legend{display:flex;gap:14px;flex-wrap:wrap;margin:0;font-size:11px;color:var(--mute);letter-spacing:.08em}
-.sky-mag{display:inline-flex;align-items:center;gap:6px}
-.sky-mag i{display:inline-block;background:var(--fg);border-radius:50%}
-.sky-mag .mg{width:7px;height:7px;background:var(--gold)}
-.sky-status{margin:0;color:var(--fg);font-size:12px;letter-spacing:.04em;text-transform:none}
-.sky-stage{position:relative;border-right:1px solid var(--line2)}
-.sky-stage #sky{border-right:0}
-.sky-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;padding:6px 12px;background:var(--bg);border:1px solid var(--gold);color:var(--gold);font-size:11px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;pointer-events:none;transition:opacity .6s}
-.sky-hint.gone{opacity:0}
-.sky-list button:focus-visible,#sky:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.sky-mag .m1{width:9px;height:9px}.sky-mag .m2{width:6px;height:6px}.sky-mag .m3{width:4px;height:4px}
-.sky-lens{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line2);font-size:11px;letter-spacing:.06em}
-.sky-lens-k{color:var(--gold);text-transform:uppercase;letter-spacing:.14em;margin-right:8px;font-size:13px}
-.sky-lens button{background:transparent;border:1px solid var(--fg);color:var(--fg);font:inherit;font-size:12px;padding:9px 12px;min-height:40px;cursor:pointer;letter-spacing:.04em}
-.sky-lens button:hover{border-color:var(--gold)}
-.sky-lens button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:var(--panel)}
-.sky-lens button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.sky-list .hd{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:10px}
-.sky-list .ev{border-left:2px solid var(--gold);padding:2px 0 2px 10px;font-size:12px;line-height:1.5;color:var(--fg)}
-@media screen and (min-width:761px){
-  .sky-list{max-height:min(46svh,400px);overflow-y:auto;padding-right:4px}
+/* sky.css: "What are you hiring for?". Jobs down the left, the answer in the middle, the star chart beside it. */
+.hire{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr) minmax(300px,400px);gap:clamp(24px,3.4vw,56px);align-items:start}
+.hire-jobs{display:flex;flex-direction:column}
+.hire-jobs button{min-height:56px;padding:10px 0;background:none;border:0;border-bottom:1px solid var(--line2);color:var(--mute);cursor:pointer;text-align:left;font:500 22px/1.15 var(--serif)}
+.hire-jobs button:hover{color:var(--fg)}
+.hire-jobs button[aria-pressed="true"]{color:var(--gold);border-color:var(--gold)}
+.hire-proof h3{font-size:clamp(30px,2.6vw,38px);line-height:1.04;margin:0 0 .2em;text-wrap:balance}
+.hire-sum{font:italic 500 21px/1.35 var(--serif);color:var(--mute);margin:0 0 12px}
+.hire-cols{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:20px;padding-bottom:6px;color:var(--mute);font:600 16px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em}
+.hire-rows{margin:0}
+.hire-rows div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:20px;padding:10px 0;border-top:1px solid var(--line2)}
+.hire-rows dt{font:600 20px/1.25 var(--serif);color:var(--fg)}
+.hire-rows dd{margin:0;font:500 19px/1.3 var(--serif);color:var(--fg)}
+.hire-act{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-top:12px}
+.hire-sky #sky{display:block;width:min(100%,360px);margin:0 auto;height:auto;aspect-ratio:1/1;border:0;box-shadow:none;cursor:grab}
+.hire-sky #sky:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hire-k{margin:10px 0 2px;color:var(--mute);font:600 16px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em}
+.hire-tools{display:flex;flex-wrap:wrap;gap:0 18px}
+.hire-tools button{min-height:40px;padding:0;background:none;border:0;color:var(--fg);cursor:pointer;font:500 17px var(--serif);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:6px}
+.hire-tools button:hover,.hire-tools button[aria-pressed="true"]{color:var(--gold);text-decoration-color:var(--gold)}
+.hire-where{min-height:4.2em;margin:6px 0 0;font:italic 500 17px/1.4 var(--serif);color:var(--fg)}
+@media screen and (max-width:1180px){
+  .hire{grid-template-columns:minmax(180px,230px) minmax(0,1fr)}
+  .hire-sky{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 32px;align-items:start}
+  .hire-sky #sky{grid-row:1/4}
 }
 @media screen and (max-width:760px){
-  .sky-lens{padding:10px}
-  .sky-lens-k{flex:0 0 100%}
-  .sky-lens button{flex:1 1 calc(50% - 6px);text-align:left;padding:10px 8px;font-size:11px;min-height:44px}
-  .sky-legend{gap:8px 12px;font-size:10px}
-  .sky-list{max-height:none}
-  .sky-stage{border-right:0;border-bottom:1px solid var(--line2)}
-  .sky-hint{font-size:10px;letter-spacing:.08em}
-  .sky-panel{padding:16px 14px}
-  .sky-panel h3{font-size:24px}
-  .sky-panel p{font-size:16px}
+  .hire{display:flex;flex-direction:column;align-items:stretch;gap:22px}
+  .hire-jobs button{min-height:48px;font-size:20px;padding:8px 0}
+  .hire-cols{display:none}
+  .hire-rows div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .hire-rows dt{color:var(--mute);font-size:18px}
+  .hire-rows dd{font-size:19px}
+  .hire-sky{display:block}
+  .hire-sky #sky{max-width:347px;margin:0 auto}
+  .hire-tools button{min-height:44px}
 }
-
-/* ---------- the big globe ---------- */
-#instruments{padding-top:clamp(64px,9vh,100px);padding-bottom:clamp(56px,8vh,90px)}
-#instruments .sky-grid{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
-#instruments #sky{height:min(calc(100svh - 130px),860px);min-height:540px;box-shadow:none}
-.sky-more summary{display:none}
-@media screen and (min-width:761px){#instruments .sky-list{max-height:min(58svh,520px)}}
-@media screen and (max-width:1080px){#instruments .sky-grid{grid-template-columns:minmax(0,1fr)}}
-@media screen and (max-width:760px){
-  #instruments{padding-top:52px;padding-bottom:40px}
-  #instruments #sky{height:390px;min-height:0}
-  .sky-more summary{display:flex;align-items:center;min-height:48px;margin-top:10px;cursor:pointer;list-style:none;color:var(--gold);font:600 18px var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em;border-block:1px solid var(--line2)}
-  .sky-more summary::-webkit-details-marker{display:none}
-  .sky-more summary::after{content:"+";margin-left:auto;font-size:22px}
-  .sky-more[open] summary::after{content:"\2212"}
-}
-@media print{.sky-more summary{display:none}}
-#instruments .sky-list{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}

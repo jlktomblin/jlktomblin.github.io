@@ -1,45 +1,93 @@
 /* orch.js: Build III, a small quiet diagram. TASK -> ROUTER -> four cost-tiered workers -> ANSWER.
-   Gold runs through once each time it comes into view, then it rests. */
+   While it is being looked at, gold draws through once (about 9 s), holds, fades and starts again.
+   Wide canvases run left to right, narrow ones top to bottom. Still: the finished diagram. */
 (function(){
 'use strict';
 const cv=document.getElementById('sy-c4'),Site=window.Site;
 if(!cv||!Site)return;
 const WORKERS=[['PLAN','HIGH'],['FETCH','LOW'],['DRAFT','LOW'],['CHECK','MID']];
-let p=1,timer=0;
+const RUN=9,HOLD=5,FADE=.8,TICK=50;
+let t=0,timer=0,shown='';
+const clamp=Site.clamp;
 
 function draw(){
   const{ctx:c,w,h}=Site.fitCanvas(cv),C=Site.colors();
+  const p=Site.motion?clamp(t/RUN,0,1):1,gold=Site.motion?clamp((RUN+HOLD-t)/FADE,0,1):1;
   c.clearRect(0,0,w,h);
-  const xr=w*.24,xw=w*.38,ww=Math.max(84,w*.2),xo=w-62,my=(h-34)/2+4,xe=xr+(xw-xr)*.55,xm=xo-(xo-xw-ww)*.45;
-  const txt=(s,x,y,col,al)=>{c.font='500 11px "IBM Plex Mono",monospace';c.fillStyle=col;c.textAlign=al||'center';c.fillText(s,x,y+4)};
-  const stroke=(pts,col,dash,off)=>{c.strokeStyle=col;c.lineWidth=col===C.gold?2:1;c.setLineDash(dash||[]);c.lineDashOffset=off||0;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.setLineDash([])};
-  const box=(x,y,bw,col)=>{c.strokeStyle=col;c.lineWidth=1;c.strokeRect(x+.5,y-9.5,bw,19)};
-  WORKERS.forEach((r,i)=>{
-    const y=my+(i-1.5)*28,q=Site.clamp(p*1.25-i*.07,0,1),busy=q>.35&&q<.65,
-      into=[[46,my],[xr,my],[xe,y],[xw,y]],back=[[xw+ww,y],[xm,y],[xo,my]];
-    stroke(into,C.line2);stroke(back,C.line2);
-    if(q>0&&q<.35)stroke(into,C.gold,[40,w],40-q/.35*(w*.45));
-    if(q>.65&&q<1)stroke(back,C.gold,[40,w],40-(q-.65)/.35*(w*.45));
-    box(xw,y,ww,busy?C.gold:C.line2);
-    txt(r[0],xw+6,y,C.fg,'left');txt(r[1],xw+ww-6,y,busy?C.gold:C.mute,'right');
-  });
-  box(2,my,44,C.fg);txt('TASK',24,my,C.fg);
-  c.fillStyle=C.bg;c.fillRect(xr-30,my-9,60,18);txt('ROUTER',xr,my,C.mute);
-  box(xo,my,60,p>=1?C.gold:C.fg);txt('ANSWER',xo+30,my,C.fg);
+  c.font='500 13px "IBM Plex Mono",monospace';c.textBaseline='middle';c.lineJoin='round';
+  const txt=(s,x,y,col,al)=>{c.fillStyle=col;c.textAlign=al||'center';c.fillText(s,x,y+.5)};
+  const path=pts=>{c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()};
+  /* a grey line, with the first f of it drawn over in gold */
+  const wire=(pts,f)=>{
+    c.strokeStyle=C.line2;c.lineWidth=1;path(pts);
+    if(f<=0||gold<=0)return;
+    let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+    c.save();c.globalAlpha=gold;c.strokeStyle=C.gold;c.lineWidth=2;c.setLineDash([len*f,len+4]);path(pts);c.restore();
+  };
+  /* box centred on (x,y); lit goes gold and fades with the rest of the run */
+  const box=(x,y,bw,bh,lit,col)=>{
+    c.fillStyle=C.bg;c.fillRect(x-bw/2,y-bh/2,bw,bh);
+    c.lineWidth=1;c.strokeStyle=col||C.line2;c.strokeRect(x-bw/2+.5,y-bh/2+.5,bw-1,bh-1);
+    if(lit&&gold>0){c.save();c.globalAlpha=gold;c.lineWidth=2;c.strokeStyle=C.gold;c.strokeRect(x-bw/2+1,y-bh/2+1,bw-2,bh-2);c.restore()}
+  };
+  const qs=WORKERS.map((r,i)=>clamp(p*1.25-i*.07,0,1));
+  const lead=clamp(p/.06,0,1),done=p>=.98;
+  const worker=(i,x,y,ww,bh)=>{
+    const q=qs[i],busy=q>.35&&q<.65;
+    box(x+ww/2,y,ww,bh,busy);
+    txt(WORKERS[i][0],x+9,y,C.fg,'left');txt(WORKERS[i][1],x+ww-9,y,busy||q>=.65?C.gold:C.mute,'right');
+  };
+  const foot=62,H=h-foot; /* the cost tally keeps the bottom strip */
+
+  if(w>=560){
+    const bh=34,my=H/2,xr=w*.23,xw=w*.4,ww=clamp(w*.24,130,300),xo=w-39;
+    const xe=(xr+38+xw)/2,xm=(xw+ww+xo-38)/2;
+    wire([[56,my],[xr-38,my]],lead);
+    WORKERS.forEach((r,i)=>{
+      const y=2+bh/2+i*(H-4-bh)/3,q=qs[i];
+      wire([[xr+38,my],[xe,y],[xw,y]],clamp(q/.35,0,1));
+      wire([[xw+ww,y],[xm,y],[xo-38,my]],clamp((q-.65)/.35,0,1));
+      worker(i,xw,y,ww,bh);
+    });
+    box(29,my,56,bh,false,C.fg);txt('TASK',29,my,C.fg);
+    box(xr,my,76,bh,lead>=1);txt('ROUTER',xr,my,C.fg);
+    box(xo,my,76,bh,done,C.fg);txt('ANSWER',xo,my,C.fg);
+  }else{
+    const cx=w/2,gap=(H-8)/7,bh=Math.min(30,gap-7),row=i=>4+gap*(i+.5);
+    const ww=Math.min(w-60,250),xl=cx-ww/2,tl=xl-18,tr=xl+ww+18,yr=row(1),ya=row(6);
+    wire([[cx,row(0)],[cx,yr]],lead);
+    WORKERS.forEach((r,i)=>{
+      const y=row(i+2),q=qs[i];
+      wire([[cx-38,yr],[tl,yr],[tl,y],[xl,y]],clamp(q/.35,0,1));
+      wire([[xl+ww,y],[tr,y],[tr,ya],[cx+38,ya]],clamp((q-.65)/.35,0,1));
+      worker(i,xl,y,ww,bh);
+    });
+    box(cx,row(0),76,bh,false,C.fg);txt('TASK',cx,row(0),C.fg);
+    box(cx,yr,76,bh,lead>=1);txt('ROUTER',cx,yr,C.fg);
+    box(cx,ya,76,bh,done,C.fg);txt('ANSWER',cx,ya,C.fg);
+  }
   /* tally: routed work against one big model */
-  const bw=Math.min(150,w-170);
-  txt('COST',2,h-13,C.mute,'left');
-  c.fillStyle=C.mute;c.fillRect(44,h-20,bw,5);
-  c.fillStyle=C.gold;c.fillRect(44,h-10,bw*.32*p,5);
-  txt('one big model',52+bw,h-18,C.mute,'left');txt('routed',52+bw,h-7,C.gold,'left');
+  const lx=Math.ceil(c.measureText('one big model').width)+12,bw=Math.max(40,Math.min(240,w-lx-2));
+  txt('COST',0,h-49,C.mute,'left');
+  txt('one big model',0,h-29,C.mute,'left');c.fillStyle=C.mute;c.fillRect(lx,h-33,bw,7);
+  txt('routed',0,h-10,C.gold,'left');c.fillStyle=C.gold;c.fillRect(lx,h-14,bw*.32*p,7);
 }
-function rest(){clearInterval(timer);p=1;draw()}
-function run(){
-  rest();
-  if(!Site.motion)return;
-  p=0;timer=setInterval(()=>{p=Math.min(1,p+1/75);draw();if(p>=1)rest()},66);
+function step(){
+  t+=TICK/1000;
+  if(t>=RUN+HOLD)t=0;
+  /* nothing changes during the hold, so do not repaint it */
+  const sig=t<RUN?'run'+t:t<RUN+HOLD-FADE?'hold':'fade'+t;
+  if(sig!==shown){shown=sig;draw()}
 }
-new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?run():rest()),{threshold:.6}).observe(cv);
-Site.onResize(draw);Site.on('motion',rest);
+function stop(){clearInterval(timer);timer=0;t=0;shown=''}
+function start(){if(!timer&&Site.motion){t=0;draw();timer=setInterval(step,TICK)}}
+let watched=false;
+new IntersectionObserver(es=>{const e=es[es.length-1];
+  if(e.intersectionRatio>=.55){watched=true;start()}
+  else if(!e.isIntersecting){watched=false;stop();draw()}
+},{threshold:[0,.55]}).observe(cv);
+Site.onResize(draw);
+Site.on('motion',on=>{stop();if(on&&watched)start();else draw()});
 if(document.fonts)document.fonts.ready.then(draw);
+draw();
 })();

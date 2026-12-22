@@ -12,7 +12,7 @@ const all=q=>[...sec.querySelectorAll(q)],rail=all('.d-rail a'),steps=all('.d-st
 const elScale=$('d-scale'),elBar=$('d-bar'),elBarL=$('d-bar-label');
 const FOV=['450 km','120 m','1.5 m','0.3 m','40 µm'];
 const SPANM=[450000,120,1.5,0.3,40e-6];      /* metres across the larger screen side */
-const FONT='500 11px "IBM Plex Mono",ui-monospace,Menlo,monospace';
+const FONT='500 13px "IBM Plex Mono",ui-monospace,Menlo,monospace';
 
 let C,W=0,H=0,ctx,AW,AH,tt=0,NARROW,plates=[],gens=[],F,dis,clouds=null,cloudGen=null,idle=0;
 let lastKey='',pending=0,near=false,hold=-1,Pd=null,open=0,cur=0;
@@ -809,19 +809,12 @@ function cardsAndHud(rects,rest){
    The drone: a spring-flown aircraft on its own canvas
    ==================================================================== */
 const D={x:0,y:0,vx:0,vy:0,bank:0,pitch:0,alt:1,sc:1,on:false,spin:0};
-const ptr={x:0,y:0,until:0,down:null},prints=[];
-let survey=0,pass=-1,shot=null,flyCtx=null,drew=false;
-const PASS=2.3;
-/* the survey: across the trial strips, down the block and back, one lane per pass */
+const ptr={x:0,y:0,until:0,down:null};
+let survey=0,shot=null,flyCtx=null,drew=false;
+/* the drone holds over the trial strips and drifts in one slow loop, about 28 s round */
 function surveyAt(t){
-  const b=block(),n=Math.floor(t/PASS),q=smooth(0,.86,t/PASS-n),lane=[0,1,2,3,3,2,1,0][n%8],dir=n%2?-1:1;
-  const v=(lane-1.5)*b.bh/4,u=dir*(q-.5)*b.bw*.92,p=b.R(u,v);
-  return{x:p[0]*PX,y:p[1]*PX,n,lane};
-}
-function footprint(lane){
-  const b=block(),v=(lane-1.5)*b.bh/4,w=b.bw*.47,h=b.bh/9;
-  prints.push({p:[[-w,v-h],[w,v-h],[w,v+h],[-w,v+h]].map(q=>b.R(q[0],q[1])),age:0});
-  if(prints.length>5)prints.shift();
+  const b=block(),p=b.R(Math.cos(t*.224)*b.bw*.13,Math.sin(t*.224)*b.bh*.1);
+  return{x:p[0]*PX,y:p[1]*PX};
 }
 /* where the drone wants to be at progress P */
 function plan(P,now,dt){
@@ -834,7 +827,6 @@ function plan(P,now,dt){
     if(shot&&shot.t<.9)return{x:shot.x,y:shot.y,alt:.55,sc:1,vis:true};
     if(now<ptr.until)return{x:ptr.x,y:ptr.y,alt:.6,sc:1,vis:true};
     survey+=dt;const s=surveyAt(survey);
-    if(s.n!==pass){if(pass>=0&&s.n===pass+1)footprint([0,1,2,3,3,2,1,0][pass%8]);pass=s.n}
     return{x:s.x,y:s.y,alt:.85,sc:1,vis:true};
   }
   const hx=stalk+(NARROW?80:230),hy=H*(NARROW?.17:.25);
@@ -900,20 +892,10 @@ function gilt(g,w,key){g.lineWidth=key;g.strokeStyle=C.bg;g.stroke();g.lineWidth
 function flight(dt,now,P,box,rects){
   if(!fly)return;
   const want=P>.2&&P<2.82&&(Site.motion||Math.abs(P-1)<.3);
-  if(!want&&!drew&&!prints.length){D.on=false;return}
+  if(!want&&!drew){D.on=false;return}
   flyCtx=Site.fitCanvas(fly,1.5).ctx;const g=flyCtx;g.clearRect(0,0,W,H);drew=false;
   const stop=Math.abs(P-1)<.22;
   if(!stop){shot=null;ptr.until=0}
-  /* footprints of finished passes: solid gold, then breaking up into ever shorter dashes */
-  for(let i=prints.length-1;i>=0;i--){
-    const f=prints[i];f.age+=dt;
-    if(f.age>7){prints.splice(i,1);continue}
-    const a=Math.min(1-smooth(4.5,7,f.age),1-smooth(.08,.2,Math.abs(P-1)));
-    if(a<=.04||!Site.motion)continue;
-    g.beginPath();f.p.forEach((q,j)=>g[j?'lineTo':'moveTo'](q[0]*PX,q[1]*PX));g.closePath();
-    g.lineCap='butt';g.lineJoin='miter';if(a<.99)g.setLineDash([14*a,14*(1-a)]);
-    gilt(g,2,5);g.setLineDash([]);drew=true;
-  }
   if(!want){D.on=false;return}
   const size=NARROW?50:80,s0=size/108;
   const cardsIn=rects.map(r=>({l:r.left-box.left,r:r.right-box.left,t:r.top-box.top,b:r.bottom-box.top})).filter(c=>c.b>0&&c.t<H);
@@ -928,12 +910,12 @@ function flight(dt,now,P,box,rects){
   if(!D.on||!Site.motion){Object.assign(D,{x:t.x,y:t.y,vx:0,vy:0,bank:0,pitch:0,alt:t.alt,sc:t.sc,on:true})}
   else{
     const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n,vx0=D.vx,vy0=D.vy;
-    for(let i=0;i<n;i++){D.vx+=((t.x-D.x)*48-D.vx*10.5)*h;D.vy+=((t.y-D.y)*48-D.vy*10.5)*h;D.x+=D.vx*h;D.y+=D.vy*h}
+    for(let i=0;i<n;i++){D.vx+=((t.x-D.x)*16-D.vx*8)*h;D.vy+=((t.y-D.y)*16-D.vy*8)*h;D.x+=D.vx*h;D.y+=D.vy*h}
     const ax=dt?(D.vx-vx0)/dt:0,ay=dt?(D.vy-vy0)/dt:0,k=1-Math.exp(-dt/.09);
     D.bank+=(clamp(D.vx*.0007+ax*.00016,-.42,.42)-D.bank)*k;
     D.pitch+=(clamp(D.vy*.0004+ay*.00008,-.16,.2)-D.pitch)*k;
     D.alt+=(t.alt-D.alt)*k;D.sc+=(t.sc-D.sc)*k;
-    D.spin+=dt*31;
+    D.spin+=dt*12;
   }
   const at=clearOf(D.x,D.y,r*.9,cardsIn);
   if(at&&(at[0]!==D.x||at[1]!==D.y)){if(at[0]!==D.x)D.vx=0;if(at[1]!==D.y)D.vy=0;D.x=at[0];D.y=at[1]}
@@ -943,7 +925,6 @@ function flight(dt,now,P,box,rects){
     if(shot.t>1.25)shot=null;
     else if(shot.lit){
       const k=smooth(0,.13,shot.t),hw=NARROW?28:44,hh=hw*.72,x=shot.x,y=shot.y,o=1+.6*(1-k),L=hw*.42;
-      if(!shot.flashed){shot.flashed=true;g.fillStyle=C.fg;g.fillRect(x-hw,y-hh,hw*2,hh*2)}   /* one frame */
       g.lineCap='butt';g.lineJoin='miter';
       g.beginPath();g.rect(x-hw,y-hh,hw*2,hh*2);gilt(g,2,5);
       g.beginPath();
@@ -951,7 +932,7 @@ function flight(dt,now,P,box,rects){
       gilt(g,3.4,7);
     }
   }
-  const bob=Site.motion?Math.sin(now*3.1)*2.6+Math.sin(now*5.3)*1.1:0,off=(10+D.alt*(NARROW?38:62))*D.sc;
+  const bob=Site.motion?Math.sin(now*1.2)*2.4:0,off=(10+D.alt*(NARROW?38:62))*D.sc;
   g.save();g.translate(D.x+off,D.y+off*1.1+10);g.rotate(D.bank*.6);g.scale(s0*D.sc*(1-D.alt*.12),s0*D.sc*(1-D.alt*.12));shadowOf(g);g.restore();
   g.save();g.translate(D.x,D.y+bob);g.rotate(D.bank);g.scale(s0*D.sc,s0*D.sc*(1+D.pitch));aircraft(g,D.spin+.6,!Site.motion,3.5/(s0*D.sc));g.restore();
   drew=true;
@@ -967,8 +948,8 @@ function chase(to,dt){
     const err=to-Pd,d=Math.abs(err);
     if(d>1.5)hurry=true;else if(d<.3)hurry=false;
     if(d<.0012){Pd=to;speed=0;return}
-    /* stops per second: a fall stays on screen about 0.7 s; far behind, only the holds between go faster */
-    const fr=Pd-Math.floor(Pd),falling=fr>lo&&fr<hi,fall=(hi-lo)/.74,cap=falling?fall:hurry?4:.91;
+    /* stops per second: a fall stays on screen about 1.7 s, or 1 s when the page has got well ahead */
+    const fr=Pd-Math.floor(Pd),falling=fr>lo&&fr<hi,fall=(hi-lo)/(hurry?1:1.7),cap=falling?fall:hurry?2.4:.8;
     const want=Math.sign(err)*Math.min(cap,d/.09,Math.sqrt(8*d)),a=(hurry&&!falling?30:6)*h;
     speed+=clamp(want-speed,-a,a);
     if(falling)speed=clamp(speed,-fall,fall);
@@ -1057,7 +1038,7 @@ const redraw=()=>{lastKey='';schedule()};
 Site.loop(sec,render,60);
 addEventListener('scroll',()=>{if(!Site.motion)schedule()},{passive:true});
 document.addEventListener('visibilitychange',redraw);
-Site.on('motion',()=>{prints.length=0;shot=null;D.on=false;drew=true;redraw()});Site.on('view',redraw);
+Site.on('motion',()=>{shot=null;D.on=false;drew=true;redraw()});Site.on('view',redraw);
 Site.onResize(()=>{W=0;redraw()});
 if(document.fonts)document.fonts.ready.then(redraw);
 /* the pointer flies the drone at the field stop. Passive: page scrolling is never held up. */

@@ -87,20 +87,20 @@ const stepBtns=[...sec.querySelectorAll('.lab-steps [data-step]')];
 const lensBtns=[...sec.querySelectorAll('[data-lens]')],lensNote=$('lens-note'),hintEl=$('lab-hint'),hint0=hintEl?hintEl.textContent:'';
 const capK=$('cap-k'),capT=$('cap-t');
 const STEPS=[
- ['Terrain','A modelled block shaped like Perth County till plain, on 10 m cells. The long ridges are drumlins, shaped by moving ice. The trough is an old meltwater valley. My real dashboard uses open LiDAR.','DEMO TERRAIN · 10 m CELLS'],
- ['Flow','D8 routing: each cell hands its water to its steepest downhill neighbour. Follow the arrows, follow the rain.','ARROW = STEEPEST DOWNHILL NEIGHBOUR'],
- ['Accumulate','Count the cells draining through each point. Past 40, a channel forms, even one you cannot see from the road.','STREAM = 40+ CELLS UPSTREAM (0.4 ha)'],
- ['Pond','Closed hollows hold water until they spill: wet ground, compaction risk, and places excess soil should not go.','HATCH = PONDED WATER, DEPTH IN m'],
- ['Rain','Rain falls everywhere. It races off the drumlin flanks and stalls in the hollows.','DROP = RAIN · OUT = LEFT BLOCK · HELD = POOLED 3 s+']
+ ['Terrain','Long ridges are drumlins. The trough is an old meltwater valley.','DEMO TERRAIN · 10 m CELLS'],
+ ['Flow','Each cell sends its water to its steepest downhill neighbour.','ARROW = STEEPEST DOWNHILL NEIGHBOUR'],
+ ['Accumulate','Past 40 cells upstream, a channel forms.','STREAM = 40+ CELLS UPSTREAM (0.4 ha)'],
+ ['Pond','Hollows hold water until they spill.','HATCH = PONDED WATER, DEPTH IN m'],
+ ['Rain','Rain races off the drumlins and stalls in the hollows.','DROP = RAIN · OUT = LEFT BLOCK · HELD = POOLED 3 s+']
 ];
 const NSTEP=STEPS.length;
 const LENS=[
- ['Contours','CONTOURS 1 m · BOLD EVERY 5 m','Contours: lines of equal elevation, 1 m apart, bold every 5 m.'],
- ['Hachures','HACHURES · DENSER = STEEPER, SHADED SIDE','Hachures: engraved strokes run downslope, denser where the ground turns from the light.'],
- ['Point cloud','RETURNS · GOLD = CANOPY (FIRST RETURN)','Simulated raw returns along scan lines. Canopy hits float above the ground; classification strips them to make the bare-earth DEM.'],
- ['Wetness','TWI ln(a/tanβ) · DENSER BLUE = WETTER','Topographic Wetness Index, ln(a / tanβ): upslope area over local slope. Dense blue lines are where water gathers.']
+ ['Contours','CONTOURS 1 m · BOLD EVERY 5 m','Lines of equal elevation, 1 m apart.'],
+ ['Hachures','HACHURES · DENSER = STEEPER, SHADED SIDE','Strokes run downslope, denser where it is steep.'],
+ ['Point cloud','RETURNS · GOLD = CANOPY (FIRST RETURN)','Gold hits are canopy. Strip them and bare earth is left.'],
+ ['Wetness','TWI ln(a/tanβ) · DENSER BLUE = WETTER','Dense blue is where water gathers.']
 ];
-const FONT='500 10px "IBM Plex Mono", monospace';
+const FONT='500 12px "IBM Plex Mono", monospace';
 
 /* ---------- state ---------- */
 let az=.55,tilt=.85,zex=zexIn?+zexIn.value||4:4,cutRow=cutIn?+cutIn.value:30,step=0,rainOn=false,lens=0;
@@ -300,7 +300,7 @@ function pick(x,y){let b=-1,bd=1e9;
 let cw=0,ch=0;
 function text(ctx,s,x,y,col,align,bgc){
   ctx.font=FONT;ctx.textAlign=align||'left';ctx.textBaseline='middle';
-  if(bgc){const tw=ctx.measureText(s).width,x0=align==='right'?x-tw:align==='center'?x-tw/2:x;ctx.fillStyle=bgc;ctx.fillRect(x0-3,y-7,tw+6,14)}
+  if(bgc){const tw=ctx.measureText(s).width,x0=align==='right'?x-tw:align==='center'?x-tw/2:x;ctx.fillStyle=bgc;ctx.fillRect(x0-3,y-8,tw+6,16)}
   ctx.fillStyle=col;ctx.fillText(s,x,y)}
 function render(t,dt){
   const f=Site.fitCanvas(cv,1.5),w=f.w,h=f.h,dpr=f.dpr,ctx=f.ctx;
@@ -324,11 +324,14 @@ function render(t,dt){
   if(hoverV>=0)drawHover(ctx,c);
   /* rain */
   drawRain(ctx,c);
-  /* legend */
-  const lg=STEPS[step][2];ctx.font=FONT;const lw=ctx.measureText(lg).width+14;
-    text(ctx,lg,w-lw-3,20,c.mute,'left');
-  if(lens>0){const ln=LENS[lens][1],l2=ctx.measureText(ln).width+14;
-    text(ctx,ln,w-l2-3,44,c.gold,'left')}
+  /* legend: top right, broken at the dots when the canvas is narrow */
+  ctx.font=FONT;
+  let ly=20;
+  const key2=(s,col)=>{let line='';const put=()=>{text(ctx,line,w-ctx.measureText(line).width-17,ly,col,'left');ly+=18};
+    for(const part of s.split(' \u00b7 ')){const next=line?line+' \u00b7 '+part:part;if(line&&ctx.measureText(next).width>w-24){put();line=part}else line=next}
+    put();ly+=6};
+  key2(STEPS[step][2],c.mute);
+  if(lens>0)key2(LENS[lens][1],c.gold);
   if(outN!==shownOut||heldN!==shownHeld){shownOut=outN;shownHeld=heldN;if(stDrops)stDrops.textContent=outN+' / '+heldN}
   drawProfile(t,T);
 }
@@ -412,8 +415,8 @@ function buildProfile(w,h,dpr,c){
   /* grid + axis labels */
   ctx.lineWidth=1;ctx.strokeStyle=c.line;ctx.fillStyle=c.mute;
   for(let k=0;k<3;k++){const z=zlo+(zhi-zlo)*k/2,y=Y(z);ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(w-mr,y);ctx.stroke();text(ctx,Math.round(z)+' m',ml-6,y,c.mute,'right')}
-  const wide=w>520;for(let m=wide?0:0;m<=SPAN;m+=wide?140:280){const x=ml+m/SPAN*pw;ctx.beginPath();ctx.moveTo(x+.5,yb);ctx.lineTo(x+.5,yb+4);ctx.stroke();
-    if(m>0||wide)text(ctx,m+' m',Math.min(x,w-mr-14),yb+13,c.mute,m===0?'left':'center')}
+  const wide=w>600;for(let m=0;m<=SPAN;m+=wide?140:280){const x=ml+m/SPAN*pw;ctx.beginPath();ctx.moveTo(x+.5,yb);ctx.lineTo(x+.5,yb+4);ctx.stroke();
+    if(m>0)text(ctx,m+' m',Math.min(x,w-mr-18),yb+13,c.mute,'center')}
   /* hatch below ground */
   ctx.strokeStyle=Site.alpha(c.fg,.22);ctx.lineWidth=.6;ctx.beginPath();
   for(let x=ml;x<=w-mr;x+=4){ctx.moveTo(x,Y(zAt(raw,x))+1);ctx.lineTo(x,yb)}ctx.stroke();
@@ -439,10 +442,14 @@ function buildProfile(w,h,dpr,c){
 }
 
 /* ---------- steps + narration ---------- */
-let narr=0;
+/* The story loops while the terrain is on screen, until the reader touches a control; then it never
+   restarts by itself. "Replay story" turns the looping on again. */
+const STEP_MS=6500,END_MS=8000;
+let narr=0,auto=true,watched=false;
 function clearBars(){stepBtns.forEach(b=>{const s=b.querySelector('.bar');if(s)s.remove()})}
-function stopNarr(){clearTimeout(narr);narr=0;clearBars()}
-function showBar(){clearBars();const b=stepBtns[step];if(!b)return;const s=document.createElement('span');s.className='bar';s.style.width='0';s.style.transition='width 4.5s linear';b.appendChild(s);void s.offsetWidth;s.style.width='100%'}
+function pauseNarr(){clearTimeout(narr);narr=0;clearBars()}
+function stopNarr(){auto=false;pauseNarr()}
+function showBar(ms){clearBars();const b=stepBtns[step];if(!b)return;const s=document.createElement('span');s.className='bar';s.style.width='0';s.style.transition='width '+ms+'ms linear';b.appendChild(s);void s.offsetWidth;s.style.width='100%'}
 function setRain(on){rainOn=on;if(rainBtn){rainBtn.textContent='Rain: '+(on?'on':'off');rainBtn.setAttribute('aria-pressed',on)}}
 function setStep(s){
   const prev=step;step=Site.clamp(s|0,0,NSTEP-1);
@@ -451,12 +458,15 @@ function setStep(s){
   if(step===4)setRain(true);else if(prev===4)setRain(false);
   schedule();
 }
-function narrTick(){if(step>=NSTEP-1){stopNarr();return}setStep(step+1);showBar();narr=setTimeout(step>=NSTEP-1?stopNarr:narrTick,4500)}
-function runNarr(){stopNarr();setStep(0);showBar();narr=setTimeout(narrTick,4500)}
+function hold(){const ms=step>=NSTEP-1?END_MS:STEP_MS;showBar(ms);narr=setTimeout(()=>{setStep((step+1)%NSTEP);hold()},ms)}
+function runNarr(){pauseNarr();if(!auto||!Site.motion||Site.view!=='codex')return;setStep(0);hold()}
 stepBtns.forEach(b=>b.addEventListener('click',()=>{stopNarr();setStep(+b.dataset.step)}));
-narrBtn&&narrBtn.addEventListener('click',()=>runNarr());
-{const target=cv.parentElement;let done=false;
- new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!done){done=true;if(Site.motion&&Site.view==='codex')runNarr()}},{threshold:.4}).observe(target)}
+narrBtn&&narrBtn.addEventListener('click',()=>{auto=true;if(Site.motion)runNarr();else Site.toast('The story needs Motion on (top bar).')});
+new IntersectionObserver(es=>{const e=es[es.length-1];
+  /* 60% of the canvas, or 60% of the screen if the canvas is taller than it */
+  if(e.intersectionRatio>=.6||e.intersectionRect.height>=innerHeight*.6){if(!watched){watched=true;runNarr()}}
+  else if(!e.isIntersecting){watched=false;pauseNarr()}
+},{threshold:[0,.2,.4,.6]}).observe(cv);
 
 /* ---------- controls ---------- */
 rainBtn&&rainBtn.addEventListener('click',()=>{stopNarr();setRain(!rainOn);if(rainOn&&!Site.motion)Site.toast('Rain needs Motion on (top bar).');schedule()});
@@ -491,8 +501,8 @@ function profV(x){const w=pcv.clientWidth,pw=w-PL.ml-PL.mr,i=Math.round(Site.cla
 const lp=Site.loop(cv,(t,dt)=>{cw=cv.clientWidth;render(t,dt)},30);
 function schedule(){if(lp.running||pend)return;pend=true;requestAnimationFrame(()=>{pend=false;cw=cv.clientWidth;render(0,0)})}
 Site.on('realm',()=>{meshKey='';pKey='';schedule()});
-Site.on('motion',on=>{if(!on){stopNarr();for(const p of P)p.on=0;setRain(false)}schedule()});
-Site.on('view',v=>{if(v!=='codex')stopNarr();meshKey='';pKey='';schedule()});
+Site.on('motion',on=>{if(!on){pauseNarr();for(const p of P)p.on=0;setRain(false)}else{if(step===4)setRain(true);if(watched)runNarr()}schedule()});
+Site.on('view',v=>{if(v!=='codex'){watched=false;pauseNarr()}meshKey='';pKey='';schedule()});
 Site.onResize(()=>{meshKey='';pKey='';schedule()});
 
 /* initial state: motion on tells the story; motion off shows accumulation */

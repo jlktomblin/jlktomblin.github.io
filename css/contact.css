@@ -1,0 +1,10 @@
+/* contact.css: one screen, one ask */
+#contact .dispatch{margin-top:0;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:end}
+#contact h2{font-size:clamp(46px,6vw,92px);line-height:1;margin:0 0 .3em;text-wrap:balance}
+#contact .dispatch-copy>p{font-size:clamp(20px,1.8vw,25px);color:var(--fg);margin:0 0 22px}
+.brief-actions{display:flex;gap:10px 26px;flex-wrap:wrap;align-items:center}
+.brief-list{margin:0;display:grid;gap:0}
+.brief-list div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;border-top:1px solid var(--line2);padding:12px 0}
+.brief-list dt{color:var(--mute)}
+.brief-list dd{margin:0;color:var(--fg);font-size:19px}
+@media screen and (max-width:760px){#contact .dispatch{grid-template-columns:minmax(0,1fr)}#contact h2{font-size:42px}}

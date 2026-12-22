@@ -204,10 +204,10 @@ function completeIntro(){if(done)return;done=true;asm=1;ptrDraw()}
 function frame(t,dt){
   if(!built)return; // the intro waits for the press
   T+=dt;
-  if(fx){fear=1;blink=0;kick=0;spin=fxS().spin;PH+=dt*.11*spin;draw();return}
+  if(fx){fear=1;blink=0;kick=0;spin=fxS().spin;PH+=dt*.06*spin;draw();return}
   if(!done){asmT+=dt;asm=ease(asmT/1.5);if(asmT>=1.5){done=true;asm=1}}
-  fear+=(fearTo-fear)*.3;
-  spin+=((1+fearTo*6+scrollP*4)-spin)*.12;PH+=dt*.11*spin+kick*.35;kick*=.65;if(kick<.002)kick=0;
+  fear+=(fearTo-fear)*.12;
+  spin+=((1+fearTo*1.5)-spin)*.06;PH+=dt*.045*spin+kick*.12;kick*=.65;if(kick<.002)kick=0;
   if(rimOn){rimP+=dt/.7;if(rimP>=1.6)rimOn=false}
   nextB-=dt;blink=nextB<0?1:Math.max(0,blink-.5);if(nextB<0)nextB=3+Math.random()*5;
   draw();
@@ -246,11 +246,14 @@ function chipAt(el){ // the eye fixes on the chosen element; the pointer is igno
   mx=(r.left+r.width/2-h.left)/h.width;my=(r.top+r.height/2-h.top)/h.height;over=false;havePtr=true;lockUntil=performance.now()+2600;
 }
 /* all state is a pure function of elapsed ms: brake, eyes open, zoom + dilate + coarsen, freeze + replay, one calm decay (k) */
+/* the scare is staged in 6.2 s of stage time but plays over about 18 s, so every line can be read */
+const REAL=[0,900,3600,6000,13800,16400,18200],STAGE=[0,500,1700,3000,4500,5600,6200];
+function stretch(t){for(let i=1;i<REAL.length;i++)if(t<REAL[i])return STAGE[i-1]+(STAGE[i]-STAGE[i-1])*(t-REAL[i-1])/(REAL[i]-REAL[i-1]);return 6200}
 function fxS(){
   if(!fx)return NOFX;
-  const e=fx.still?3800:performance.now()-fx.t0,sm=Site.smooth,k=1-sm(4600,5600,e),z=sm(1700,3000,e);
-  return{e,k,eo:sm(500,800,e)*k,fa:1-sm(500,1700,e)*k,z:1+1.2*z*k,dil:z*k,blk:e<1700?1:e<2350?2:e<4930?4:e<5260?2:1,path:fx.still?1:sm(3000,4300,e),
-    spin:e<500?1-sm(0,500,e):e<1700?0:e<4600?-8*sm(1700,2300,e)*(1-sm(2800,3050,e)):sm(4600,5600,e)};
+  const e=fx.still?3800:stretch(performance.now()-fx.t0),sm=Site.smooth,k=1-sm(4600,5600,e),z=sm(1700,3000,e);
+  return{e,k,eo:sm(500,800,e)*k,fa:1-sm(500,1700,e)*k,z:1+.7*z*k,dil:z*k,blk:1,path:fx.still?1:sm(3000,4300,e),
+    spin:e<500?1-sm(0,500,e):e<1700?0:e<4600?-1.6*sm(1700,2300,e)*(1-sm(2800,3050,e)):sm(4600,5600,e)};
 }
 function fxStart(){
   if(fx)return;completeIntro();
@@ -264,15 +267,15 @@ function fxStart(){
     hd=t=>{dn.textContent=t},wt=t=>{wh.textContent=t;stat(t)},ln=t=>{const sp=document.createElement('span');sp.textContent=t;fxBox.appendChild(sp);stat(t)};
   const unlock=()=>{lockUntil=0;if(lp)setPointer(lp.x,lp.y);else{mx=cx/W;my=cy/H;over=false;havePtr=true}}; // pointer, or the last touch, else the centre
   clearTimeout(ft);rimOn=false;kick=0;fearTo=1;chipAt(afraidBtn);
-  if(still){fear=1;hd('I saw you.');wt('Every eye is open now.');lines.forEach(ln);stat('Every eye is open now. '+lines.join(' '));unlock();at(4000,end);ptrDraw();return}
+  if(still){fear=1;hd('I saw you.');wt('Every eye is open now.');lines.forEach(ln);stat('Every eye is open now. '+lines.join(' '));unlock();at(14000,end);ptrDraw();return}
   lockUntil=performance.now()+500;
   hd('Hold still.');wt('Good. Don\u2019t scroll.');
-  at(500,()=>{wt('Every eye is open now.');unlock()});
-  at(1700,()=>hd('You looked.'));
-  at(3000,()=>{hd('I saw you.');ln(lines[0])});at(3350,()=>ln(lines[1]));at(3700,()=>ln(lines[2]));
-  at(4600,()=>wt('Nothing left this tab. Nothing was saved.'));
-  at(5400,()=>{dn.innerHTML=fx.o.dn;fxBox.textContent='';wt('Anyway. It\u2019s just a resume.')});
-  at(6200,end);
+  at(900,()=>{wt('Every eye is open now.');unlock()});
+  at(3600,()=>hd('You looked.'));
+  at(6000,()=>{hd('I saw you.');ln(lines[0])});at(8000,()=>ln(lines[1]));at(10000,()=>ln(lines[2]));
+  at(12200,()=>wt('Nothing left this tab. Nothing was saved.'));
+  at(15400,()=>{dn.innerHTML=fx.o.dn;fxBox.textContent='';wt('Anyway. It\u2019s just a resume.')});
+  at(18200,end);
 }
 function end(early){
   if(!fx)return;const f=fx;fx=null;f.tm.forEach(clearTimeout);
