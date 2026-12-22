@@ -60,6 +60,7 @@
   .gt-strip>.plate-photo{flex:0 0 300px;width:300px;max-width:none;margin:0;scroll-snap-align:start;justify-self:auto}
   .gt-strip>.plate-photo .plate-well{width:300px;height:400px}
   .gt-strip>.plate-photo .plate-frame{padding:0}
+  .gt-strip .plate-well canvas{touch-action:auto} /* css/plates.css allows only up and down, which held this row still */
   #ground .gt-strip .plate-cap{font-size:15px;display:block}
   #ground .gt-strip .plate-coord{display:none}
   .cv-job{grid-template-columns:minmax(0,1fr)}
