@@ -102,10 +102,11 @@ const LENS=[
  ['Point cloud','RETURNS · GOLD = CANOPY (FIRST RETURN)','Gold hits are canopy. Strip them and bare earth is left.'],
  ['Wetness','TWI ln(a/tanβ) · DENSER BLUE = WETTER','Dense blue is where water gathers.']
 ];
-const FONT='500 12px "IBM Plex Mono", monospace';
+const PHONE=matchMedia('(max-width:760px)');
+let FONT='500 12px "IBM Plex Mono", monospace';
 
 /* ---------- state ---------- */
-let az=.55,tilt=.85,zex=zexIn?+zexIn.value||4:4,cutRow=cutIn?+cutIn.value:30,step=0,rainOn=false,lens=0;
+let az=.55,tilt=PHONE.matches?.7:.85,zex=zexIn?+zexIn.value||4:4,cutRow=cutIn?+cutIn.value:30,step=0,rainOn=false,lens=0;
 let hoverV=-1,catchN=0,catchV=-1;const catchL=new Int32Array(NN),stackA=new Int32Array(NN);
 let outN=0,heldN=0,shownOut=-1,shownHeld=-1,pend=false,meshKey='';
 cutRow=Site.clamp(cutRow|0,0,N-1);
@@ -123,6 +124,9 @@ const V={S:1,cx:0,cy:0,ca:1,sa:0,ct:1,st:0,zmid:(zMin+zMax)/2,zex:4};
 const Q=(N-1)*(N-1),qDepth=new Float32Array(Q),qIdx=new Uint16Array(Q),qRank=new Int32Array(Q);
 const bestQ=new Int32Array(NN),qHead=new Int32Array(Q),itV=new Int32Array(NN*3),itT=new Uint8Array(NN*3),itN=new Int32Array(NN*3);
 let mesh=null,mctx=null;
+/* while a finger turns the ground, the finest lines wait; they return a moment after it stops */
+let turning=false,turnT=0;
+function turn(){turning=true;clearTimeout(turnT);turnT=setTimeout(()=>{turning=false;schedule()},140)}
 function proj(gi,gj,z){ // grid coords in cells (float) + elevation -> sets PXo,PYo
   const xg=gi/(N-1)-.5,yg=gj/(N-1)-.5,xr=xg*V.ca-yg*V.sa,yr=xg*V.sa+yg*V.ca,zz=(z-V.zmid)/SPAN*V.zex;
   PXo=V.cx+xr*V.S;PYo=V.cy+yr*V.S*V.ct-zz*V.S*V.st;
@@ -131,10 +135,11 @@ let PXo=0,PYo=0;
 function setView(w,h){
   V.ca=Math.cos(az);V.sa=Math.sin(az);V.ct=Math.cos(tilt);V.st=Math.sin(tilt);V.zex=zex;
   const wide=w>760,rsv=wide?52:10,zr=(zMax-zMin)/SPAN*zex;
-  V.S=Math.min((w-(wide?100:12))/1.45,(h-rsv-10)/(1.42*V.ct+zr*V.st+.06));
+  V.S=Math.min((w-(wide?100:12))/1.45,(h-rsv-10)/((PHONE.matches?1.2:1.42)*V.ct+zr*V.st+.06));
   V.cx=w/2+(wide?44:0);V.cy=(h-rsv)/2+4;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const v=j*N+i;proj(i,j,raw[v]);PX[v]=PXo;PY[v]=PYo;
     const xg=i/(N-1)-.5,yg=j/(N-1)-.5;YR[v]=xg*V.sa+yg*V.ca}
+  if(turning)return; /* the last full drawing's answer will do for a moment */
   /* visibility: march toward the viewer, compare against the terrain */
   const cot=V.ct/Math.max(.05,V.st),sx=V.sa*.7,sy=V.ca*.7,dz=.7*(SPAN/(N-1))*cot/zex;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const v=j*N+i,z0=raw[v]+.3;let vis=1;
@@ -185,11 +190,53 @@ function wetQuad(ctx,i,j,cy){
   ctx.stroke();
 }
 function streamW(a){return .6+Math.log2(a)*.45}
+/* a phone: fewer and longer arrows, over the finished ground, since a cell is only a few pixels wide */
+function arrows(ctx,cy,cell,flags){
+    ctx.strokeStyle=Site.alpha(cy,flags===1?.95:.5);ctx.lineWidth=1.4;ctx.beginPath();
+    for(let j=2;j<N;j+=4)for(let i=2;i<N;i+=4){const a=j*N+i,r=recv[a];if(r<0||!VIS[a])continue;
+      let dx=PX[r]-PX[a],dy=PY[r]-PY[a];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+      const L=cell*2.7,hx=PX[a]+dx*L*.5,hy=PY[a]+dy*L*.5,hs=4.5;
+      ctx.moveTo(PX[a]-dx*L*.5,PY[a]-dy*L*.5);ctx.lineTo(hx,hy);
+      ctx.moveTo(hx-dx*hs-dy*hs*.6,hy-dy*hs+dx*hs*.6);ctx.lineTo(hx,hy);ctx.lineTo(hx-dx*hs+dy*hs*.6,hy-dy*hs-dx*hs*.6)}
+    ctx.stroke();
+}
+/* the moving picture: strips from back to front, each filled and lined in one go. Light enough to follow a finger */
+function buildFast(ctx,w,c){
+  const flags=Math.min(step,3),rows=Math.abs(V.ca)>=Math.abs(V.sa),asc=(rows?V.ca:V.sa)>0,node=(a,b)=>rows?a*N+b:b*N+a;
+  ctx.lineJoin='round';ctx.lineCap='butt';cpN=0;
+  for(let s=0;s<N-1;s++){const a=asc?s:N-2-s,dn=(s+.5)/(N-1);
+    ctx.beginPath();
+    for(let b=0;b<N;b++){const v=node(a,b);b?ctx.lineTo(PX[v],PY[v]):ctx.moveTo(PX[v],PY[v])}
+    for(let b=N-1;b>=0;b--){const v=node(a+1,b);ctx.lineTo(PX[v],PY[v])}
+    ctx.closePath();ctx.fillStyle=c.bg;ctx.fill();
+    if(lens!==2){
+      for(let b=0;b<N;b++){const v=node(a,b),u=node(a+1,b);ctx.moveTo(PX[v],PY[v]);ctx.lineTo(PX[u],PY[u])}
+      ctx.strokeStyle=Site.alpha(c.fg,lens===0?.14+.34*dn:.06+.14*dn);ctx.lineWidth=.55;ctx.stroke()}
+    if(lens===0){ctx.beginPath();
+      for(let b=0;b<N-1;b++){const v=rows?a*N+b:b*N+a;cza=raw[v];czb=raw[v+1];czc=raw[v+N+1];czd=raw[v+N];
+        const L=Math.ceil(Math.min(cza,czb,czc,czd)/5)*5;if(L>Math.max(cza,czb,czc,czd))continue;
+        const q=[v,v+1,v+N+1,v+N];let n=0;
+        for(let m=0;m<4;m++){const e=q[m],f=q[(m+1)%4];if((raw[e]<L)===(raw[f]<L))continue;
+          const t=(L-raw[e])/(raw[f]-raw[e]),x=PX[e]+(PX[f]-PX[e])*t,y=PY[e]+(PY[f]-PY[e])*t;n++&1?ctx.lineTo(x,y):ctx.moveTo(x,y)}}
+      ctx.strokeStyle=Site.alpha(c.fg,.9);ctx.lineWidth=1.15;ctx.stroke()}
+    else for(let b=0;b<N-1;b++){const i=rows?b:a,j=rows?a:b,v=j*N+i;
+      if(lens===3){wetQuad(ctx,i,j,c.cy);continue}
+      if(lens===2){cloudQuad(ctx,i,j,c.fg);continue}
+      const gx=((raw[v+1]+raw[v+N+1])-(raw[v]+raw[v+N]))*.5/CELL,gy=((raw[v+N]+raw[v+N+1])-(raw[v]+raw[v+1]))*.5/CELL,kx=V.zex*1.5;
+      hatchQuad(ctx,i,j,(gx*kx*.6+gy*kx*.5+.62)/(Math.hypot(gx*kx,gy*kx,1)*Math.hypot(.6,.5,.62)),gx,gy,c.fg)}
+  }
+  if(flags>=2){ctx.strokeStyle=Site.alpha(c.cy,.5);ctx.lineWidth=2.4;ctx.beginPath();
+    for(let v=0;v<NN;v++){const r=recv[v];if(r>=0&&acc[v]>=CHAN_T&&VIS[v]){ctx.moveTo(PX[v],PY[v]);ctx.lineTo(PX[r],PY[r])}}ctx.stroke()}
+  if(flags>=3){ctx.strokeStyle=Site.alpha(c.cy,.8);ctx.lineWidth=.8;ctx.beginPath();const m=V.S/(N-1)*.45;
+    for(let v=0;v<NN;v++)if(pond[v]>0&&VIS[v]){ctx.moveTo(PX[v]-m,PY[v]);ctx.lineTo(PX[v]+m,PY[v])}ctx.stroke()}
+  if(flags>=1&&w<480)arrows(ctx,c.cy,V.S/(N-1),flags);
+}
 function buildMesh(w,h,dpr,c){
   if(!mesh){mesh=document.createElement('canvas');mctx=mesh.getContext('2d')}
   const W=Math.round(w*dpr),H=Math.round(h*dpr);if(mesh.width!==W||mesh.height!==H){mesh.width=W;mesh.height=H}
   const ctx=mctx;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   setView(w,h);
+  if(turning){buildFast(ctx,w,c);return}
   /* painter order */
   for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const v=j*N+i;qDepth[j*(N-1)+i]=(YR[v]+YR[v+1]+YR[v+N]+YR[v+N+1])*.25;qIdx[j*(N-1)+i]=j*(N-1)+i}
   qIdx.sort((a,b)=>qDepth[a]-qDepth[b]);
@@ -202,7 +249,7 @@ function buildMesh(w,h,dpr,c){
   cpN=0;const flags=Math.min(step,3);
   const add=(q,v,t)=>{itV[ni]=v;itT[ni]=t;itN[ni]=qHead[q];qHead[q]=ni++};
   for(let v=0;v<NN;v++){const i=v%N,j=(v/N)|0,r=recv[v];
-    if(flags>=1&&r>=0&&(i&1)===0&&(j&1)===0)add(bestQ[v],v,2);
+    if(flags>=1&&w>=480&&r>=0&&(i&1)===0&&(j&1)===0)add(bestQ[v],v,2);
     if(flags>=2&&r>=0&&acc[v]>=CHAN_T){const q=qRank[bestQ[v]]>qRank[bestQ[r]]?bestQ[v]:bestQ[r];add(q,v,1)}
     if(flags>=3&&pond[v]>0)add(bestQ[v],v,0)}
   const bg=c.bg,fg=c.fg,cy=c.cy,kx=V.zex*1.5;
@@ -243,6 +290,7 @@ function buildMesh(w,h,dpr,c){
         ctx.strokeStyle=Site.alpha(cy,.95);ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(px-dx*L*.5,py-dy*L*.5);ctx.lineTo(hx,hy);
         ctx.moveTo(hx-dx*hs-dy*hs*.6,hy-dy*hs+dx*hs*.6);ctx.lineTo(hx,hy);ctx.lineTo(hx-dx*hs+dy*hs*.6,hy-dy*hs-dx*hs*.6);ctx.stroke()}}
   }
+  if(flags>=1&&w<480)arrows(ctx,cy,cell,flags);
   if(lens===2&&cpN){ /* canopy first returns float above the ground, drawn last */
     ctx.strokeStyle=Site.alpha(c.gold,.3);ctx.lineWidth=.5;ctx.beginPath();
     for(let k=0;k<cpN;k++){ctx.moveTo(cpX[k],cpG[k]);ctx.lineTo(cpX[k],cpY[k])}ctx.stroke();
@@ -305,10 +353,11 @@ function text(ctx,s,x,y,col,align,bgc){
   if(bgc){const tw=ctx.measureText(s).width,x0=align==='right'?x-tw:align==='center'?x-tw/2:x;ctx.fillStyle=bgc;ctx.fillRect(x0-3,y-8,tw+6,16)}
   ctx.fillStyle=col;ctx.fillText(s,x,y)}
 function render(t,dt){
-  const f=Site.fitCanvas(cv,1.5),w=f.w,h=f.h,dpr=f.dpr,ctx=f.ctx;
+  FONT='500 '+(PHONE.matches?14:12)+'px "IBM Plex Mono", monospace';
+  const f=Site.fitCanvas(cv,PHONE.matches?2:1.5),w=f.w,h=f.h,dpr=f.dpr,ctx=f.ctx;
   if(w<60||h<60)return;
   const c=Site.colors(SECT),T=Site.motion?t:0;
-  const key=[az.toFixed(3),tilt.toFixed(3),zex,w,h,dpr,Site.realm,Math.min(step,3),lens].join('|');
+  const key=[az.toFixed(3),tilt.toFixed(3),zex,w,h,dpr,Site.realm,Math.min(step,3),lens,turning].join('|');
   if(key!==meshKey){meshKey=key;buildMesh(w,h,dpr,c)}
   if(Site.motion&&dt>0)rainStep(dt);
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(mesh,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -323,7 +372,7 @@ function render(t,dt){
   /* the cross-section line shows only while its slider is in use */
   if(performance.now()<cutUntil)drawCut(ctx,c);
   /* hover highlight */
-  if(hoverV>=0)drawHover(ctx,c);
+  if(hoverV>=0)drawHover(ctx,c);else if(step===1&&w<480)drawPath(ctx,c,LONGEST); /* no pointer to follow on a phone, so one path is shown */
   /* rain */
   drawRain(ctx,c);
   /* legend: top right, broken at the dots when the canvas is narrow */
@@ -349,10 +398,15 @@ function drawCut(ctx,c){
   for(let i=0;i<N;i++){const v=r0+i;if(!VIS[v]){if(pen)ctx.lineTo(PX[v],PY[v]);else ctx.moveTo(PX[v],PY[v]);pen=true}else pen=false}
   ctx.stroke();ctx.setLineDash([]);
 }
+/* the point whose water travels furthest before it leaves the block */
+const LONGEST=(()=>{let b=0,most=-1;for(let v=0;v<NN;v++){let n=0,q=v;while(q>=0&&n<NN){n++;q=recv[q]}if(n>most){most=n;b=v}}return b})();
 function drawHover(ctx,c){
   const v=hoverV;
   ctx.fillStyle=Site.alpha(c.gold,.9);
   for(let k=0;k<catchN;k++){const u=catchL[k];if(u===v||!VIS[u])continue;ctx.fillRect(PX[u]-1.4,PY[u]-1.4,2.8,2.8)}
+  drawPath(ctx,c,v);
+}
+function drawPath(ctx,c,v){
   /* downstream path */
   const pts=[];let cc=v,g=0;while(cc>=0&&g++<NN){pts.push(cc);cc=recv[cc]}
   if(pts.length>1){
@@ -379,9 +433,9 @@ function drawRain(ctx,c){
 }
 
 /* ---------- profile ---------- */
-let pCache=null,pKey='',PL={ml:46,mr:12,w:300,h:150};
+let pCache=null,pKey='',PL={ml:PHONE.matches?58:46,mr:12,w:300,h:150};
 function drawProfile(t,T){
-  const f=Site.fitCanvas(pcv,1.5),w=f.w,h=f.h,dpr=f.dpr,ctx=f.ctx;if(w<60||h<40)return;
+  const f=Site.fitCanvas(pcv,PHONE.matches?2:1.5),w=f.w,h=f.h,dpr=f.dpr,ctx=f.ctx;if(w<60||h<40)return;
   const c=Site.colors(SECT),key=[cutRow,w,h,dpr,Site.realm].join('|');
   if(key!==pKey){pKey=key;buildProfile(w,h,dpr,c)}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,pcv.width,pcv.height);ctx.drawImage(pCache,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -443,10 +497,11 @@ function pauseNarr(){clearTimeout(narr);narr=0;clearBars()}
 function stopNarr(){auto=false;pauseNarr()}
 function showBar(ms){clearBars();const b=stepBtns[step];if(!b)return;const s=document.createElement('span');s.className='bar';s.style.width='0';s.style.transition='width '+ms+'ms linear';b.appendChild(s);void s.offsetWidth;s.style.width='100%'}
 function setRain(on){rainOn=on;if(rainBtn){rainBtn.textContent='Rain: '+(on?'on':'off');rainBtn.setAttribute('aria-pressed',on)}}
+function caption(full,short){if(capT)capT.replaceChildren(...[['cap-full',full],['cap-short',short]].map(([cls,t])=>{const e=document.createElement('span');e.className=cls;e.textContent=t;return e}))}
 function setStep(s){
   const prev=step;step=Site.clamp(s|0,0,NSTEP-1);
   stepBtns.forEach(b=>b.setAttribute('aria-selected',+b.dataset.step===step));
-  if(capK)capK.textContent='Step '+(step+1)+' · '+STEPS[step][0];if(capT)capT.replaceChildren(...[['cap-full',STEPS[step][1]],['cap-short',SHORT[step]]].map(([cls,t])=>{const e=document.createElement('span');e.className=cls;e.textContent=t;return e}));
+  if(capK)capK.textContent='Step '+(step+1)+' · '+STEPS[step][0];caption(STEPS[step][1],SHORT[step]);
   if(step===4)setRain(true);else if(prev===4)setRain(false);
   schedule();
 }
@@ -468,10 +523,10 @@ if(zexOut)zexOut.textContent=zex+'×';if(cutOut)cutOut.textContent='row '+cutRow
 lensBtns.forEach(b=>b.addEventListener('click',()=>{stopNarr();lens=Site.clamp(+b.dataset.lens|0,0,LENS.length-1);
   lensBtns.forEach(o=>o.setAttribute('aria-pressed',+o.dataset.lens===lens));if(lensNote)lensNote.textContent=LENS[lens][2];schedule()}));
 Site.drag(cv,{
-  onDrag(dx,dy,e){stopNarr();
-    az+=dx*.008;if(e&&e.pointerType==='mouse')tilt=Site.clamp(tilt-dy*.005,.35,1.2);schedule()},
+  onDrag(dx,dy,e){stopNarr();if(e&&e.pointerType!=='mouse')turn();
+    az+=dx*.008;tilt=Site.clamp(tilt-dy*.005,.35,1.2);schedule()},
   onTap(x,y){stopNarr();const v=pick(x,y);
-    if(v>=0){setHover(v);if(Site.motion)burst(v);else Site.toast('Cloudbursts need Motion on (top bar).');schedule()}},
+    if(v>=0){setHover(v);if(PHONE.matches)caption(STEPS[step][1],(acc[v]*.01).toFixed(2)+' ha drains here. Blue shows where it goes.');if(Site.motion)burst(v);else Site.toast('Cloudbursts need Motion on (top bar).');schedule()}},
   onHover(x,y){setHover(pick(x,y))},
   onLeave(){setHover(-1)}
 });
@@ -485,7 +540,7 @@ Site.drag(pcv,{
   onHover(x){const pw=PL.w;setHover(profV(x))},
   onTap(x){stopNarr();setHover(profV(x))},
   onLeave(){setHover(-1)},
-  onDrag(){}
+  onDrag(dx,dy,e){stopNarr();setHover(profV(e.clientX-pcv.getBoundingClientRect().left))}
 });
 function profV(x){const w=pcv.clientWidth,pw=w-PL.ml-PL.mr,i=Math.round(Site.clamp((x-PL.ml)/pw,0,1)*(N-1));return cutRow*N+i}
 
@@ -501,6 +556,10 @@ if(window.ResizeObserver){const fit=new ResizeObserver(()=>schedule());fit.obser
 /* narrow screens: profile or numbers. Both keep their size, so nothing needs redrawing */
 const flips=[...sec.querySelectorAll('[data-flip]')],labEl=sec.querySelector('.lab');
 flips.forEach(b=>b.addEventListener('click',()=>{labEl.dataset.pane=b.dataset.flip;flips.forEach(o=>o.setAttribute('aria-pressed',o===b))}));
+
+/* a phone has a third pane, View, which holds the controls of the picture */
+const pane=k=>flips.forEach(b=>b.dataset.flip===k&&b.click()),fitPane=()=>pane(PHONE.matches?'v':'a');
+PHONE.addEventListener('change',fitPane);fitPane();
 
 /* initial state: motion on tells the story; motion off shows accumulation */
 setRain(false);

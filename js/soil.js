@@ -98,14 +98,14 @@ function board(){
     p1=$('syn-p1'),p2=$('syn-p2'),titleB=$('syn-bt'),read=$('syn-read'),link=$('syn-link'),gddText=$('syn-gdd'),
     inputs=Array.from(root.querySelectorAll('.syn-in button'),b=>({b,mode:b.dataset.in,cv:b.querySelector('canvas'),base:document.createElement('canvas')}));
   const TITLE={'':'Nitrogen released',om:'If only organic matter mattered',twi:'If only wetness mattered',gdd:'Heat is the same everywhere: it sets how much, not where'};
-  const MONO='px "IBM Plex Mono",monospace';
+  const MONO='px "IBM Plex Mono",monospace',F=innerWidth<=760?15:13; /* larger figures on a phone */
   let pos=Site.motion?0:REST,target=pos,playing=false,auto=false,autoDone=!Site.motion;
   let mode='',pin=-1,kept=-1,hoverS=-1,yaw=innerWidth<=760?-.28:-.42,tilt=.6,yawT=yaw,tiltT=tilt;
   let seen=false,raf=0,last=0,morph=false,dA=true,dB=true,dI=true,shownDay=-1,drawn=-1;
   const day=()=>Math.round(pos);
 
   /* ---------- 1. GDD against history ---------- */
-  const A={w:0,h:0,dpr:1,base:document.createElement('canvas'),x0:44,x1:0,y0:14,y1:0,top:1600,strip:80,zero:0,amp:0};
+  const A={w:0,h:0,dpr:1,base:document.createElement('canvas'),x0:innerWidth<=760?50:44,x1:0,y0:innerWidth<=760?22:14,y1:0,top:1600,strip:80,zero:0,amp:0};
   const ax=d=>A.x0+(A.x1-A.x0)*d/(ND-1),ay=g=>A.y1-(A.y1-A.y0)*g/A.top;
   const trace=(c,S,to)=>{c.moveTo(ax(0),ay(S[0]));for(let d=1;d<=to;d++)c.lineTo(ax(d),ay(S[d]))};
   function halo(c,t,x,y,col,align){
@@ -120,21 +120,21 @@ function board(){
     A.amp=(A.strip-42)/2;A.zero=A.y1+40+A.amp; /* strip: title row, value row, then the bars */
     let m=NOW[ND-1];for(const p of PAST)m=Math.max(m,p[ND-1]);A.top=Math.ceil((m+200)/200)*200; /* headroom for the difference label */
     b.width=cvA.width;b.height=cvA.height;const c=b.getContext('2d');c.setTransform(f.dpr,0,0,f.dpr,0,0);
-    c.font='13'+MONO;c.textBaseline='middle';c.lineWidth=1;
+    c.font=F+MONO;c.textBaseline='middle';c.lineWidth=1;
     for(let g=0;g<=A.top;g+=400){
       c.strokeStyle=g?C.line:C.line2;c.beginPath();c.moveTo(A.x0,ay(g));c.lineTo(A.x1,ay(g));c.stroke();
       c.fillStyle=C.mute;c.textAlign='right';c.fillText(String(g),A.x0-5,ay(g));
     }
-    c.textAlign='left';c.fillText('GDD, base 10 \u00b0C',A.x0+4,A.y0-5);
+    c.textAlign='left';c.fillText('GDD, base 10 \u00b0C',A.x0+4,A.y0-F/2-1);
     /* legend in the empty upper left */
     [[C.gold,3,'this season'],[C.fg,1.6,'average of 10 seasons']].forEach(([col,lw,t],i)=>{
-      const y=A.y0+12+i*17;c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(A.x0+6,y);c.lineTo(A.x0+20,y);c.stroke();
+      const y=A.y0+12+i*(F+4);c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(A.x0+6,y);c.lineTo(A.x0+20,y);c.stroke();
       c.fillStyle=col;c.fillText(t,A.x0+25,y)});
-    c.fillStyle=C.mute;c.fillText('days ahead / behind normal',A.x0,A.y1+8);
+    c.fillStyle=C.mute;c.fillText('days ahead / behind normal',A.x0,A.y1+F/2+2);
     c.lineWidth=1;c.strokeStyle=C.line2;c.beginPath();c.moveTo(A.x0,A.zero);c.lineTo(A.x1,A.zero);c.stroke();
     c.textAlign='right';c.fillStyle=C.mute;c.fillText('0',A.x0-5,A.zero);
     c.textAlign='left';
-    ['May','Jun','Jul','Aug','Sep'].forEach((t,i)=>{const d=[0,31,61,92,123][i];c.fillStyle=C.mute;c.fillText(t,ax(d)+2,A.h-7);
+    ['May','Jun','Jul','Aug','Sep'].forEach((t,i)=>{const d=[0,31,61,92,123][i];c.fillStyle=C.mute;c.fillText(t,ax(d)+2,A.h-F/2-1);
       c.strokeStyle=C.line2;c.beginPath();c.moveTo(ax(d),A.h-15);c.lineTo(ax(d),A.h-1);c.stroke()});
     c.strokeStyle=Site.alpha(C.fg,.2);c.lineWidth=.7;
     for(const p of PAST){c.beginPath();trace(c,p,ND-1);c.stroke()}
@@ -157,7 +157,7 @@ function board(){
   function drawA(){
     const c=cvA.getContext('2d'),C=Site.colors(SECT),d=day(),now=interp(NOW,pos),mx=ax(pos),my=ay(now);
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cvA.width,cvA.height);c.drawImage(A.base,0,0);
-    c.setTransform(A.dpr,0,0,A.dpr,0,0);c.font='13'+MONO;c.textBaseline='middle';
+    c.setTransform(A.dpr,0,0,A.dpr,0,0);c.font=F+MONO;c.textBaseline='middle';
     if(hoverS>=0){
       const p=PAST[hoverS];c.strokeStyle=C.fg;c.lineWidth=1.2;c.beginPath();trace(c,p,ND-1);c.stroke();
       halo(c,'Season '+(hoverS+1),A.x0+6,A.y0+40,C.fg,'left');
@@ -173,7 +173,7 @@ function board(){
       c.beginPath();c.moveTo(mx,my);c.lineTo(mx,vy);c.moveTo(mx-5,vy);c.lineTo(mx+5,vy);c.stroke();
       /* the GDD difference sits up and to the left of the marker, clear of both curves */
       const t=(DIFF[d]>0?'+':'')+DIFF[d]+' GDD';
-      c.font='600 14'+MONO;
+      c.font='600 '+(F+1)+MONO;
       const tw=c.measureText(t).width,y=Math.max(8,Math.min(my,vy)-26);let x=clamp(mx-16-tw,A.x0+4,A.x1-tw);
       if(y<A.y0+40)x=Math.max(x,A.x0+31+c.measureText('average of 10 seasons').width); /* keep off the legend */
       c.strokeStyle=C.line2;c.lineWidth=1;c.beginPath();c.moveTo(Math.min(x+tw+3,mx),y+5);c.lineTo(mx,my);c.stroke();
@@ -196,7 +196,7 @@ function board(){
     const t=STATE[d]==='early'?'too early':!n?'on pace':Math.abs(n)+(open?'+':'')+(Math.abs(n)===1&&!open?' day ':' days ')+(n>0?'ahead':'behind');
     c.font='600 22px "Cormorant Garamond",Georgia,serif';
     halo(c,t,mx,A.y1+26,col,'center');
-    c.font='13'+MONO;
+    c.font=F+MONO;
   }
   /* thin gold line: the heat at the marker feeds the heat input of the nitrogen estimate */
   const L={ox:0,oy:0,ex:0,gx:0,gy:0,on:false};
@@ -218,7 +218,7 @@ function board(){
   const B={w:0,h:0,dpr:1,S:1,cx:0,cy:0,cyT:0,cY:1,sY:0,cT:1,sT:0,rows:true,asc:true};
   const HK=1.05/115,FLOOR=-.14; /* world height per kg N/ha, and the base plane */
   const prj=(x,z,h)=>{const xr=x*B.cY-z*B.sY,zr=x*B.sY+z*B.cY,s=1+.07*zr;return[B.cx+xr*B.S*s,B.cy+(zr*B.sT-h*B.cT)*B.S*s]};
-  function sizeB(){const f=Site.fitCanvas(cvB,1.5);B.w=f.w;B.h=f.h;B.dpr=f.dpr}
+  function sizeB(){const f=Site.fitCanvas(cvB,innerWidth<=760?2:1.5);B.w=f.w;B.h=f.h;B.dpr=f.dpr}
   function project(){
     B.cY=Math.cos(yaw);B.sY=Math.sin(yaw);B.cT=Math.cos(tilt);B.sT=Math.sin(tilt);
     /* extent in world units: now (to centre the block) and at Sep 30 (so the size holds as it grows) */
@@ -323,16 +323,16 @@ function board(){
     if(top&&mode!=='gdd'){
       const x=PX[bestK],y=PY[bestK];lead(bestK,40,C.gold);
       c.fillStyle=C.gold;c.beginPath();c.moveTo(x,y-40);c.lineTo(x+13,y-35.5);c.lineTo(x,y-31);c.closePath();c.fill();
-      c.font='600 13'+MONO;const t='best '+sum(bestK,day(),mode).n;word(t,box(t,x,y-49),C.gold);
+      c.font='600 '+F+MONO;const t='best '+sum(bestK,day(),mode).n;word(t,box(t,x,y-49),C.gold);
     }
-    c.font='13'+MONO;
+    c.font=F+MONO;
     for(const[s,t]of[['knoll','sandy knoll'],['hollow','wet hollow']]){
       const k=Math.round(SPOT[s][1]*(N-1))*N+Math.round(SPOT[s][0]*(N-1));
       let up=38,r=box(t,PX[k],PY[k]-up);
       while(clash(r)&&up<100&&PY[k]-up>24){up+=16;r=box(t,PX[k],PY[k]-up)}
       lead(k,up-8,C.line2);word(t,r,C.fg);
     }
-    c.font='600 13'+MONO;
+    c.font='600 '+F+MONO;
     labs.forEach((list,i)=>{
       const t=String(i*20),n=list.length;
       for(let q=0;q<n;q++){ /* start a third of the way along the line and walk on */
@@ -401,7 +401,7 @@ function board(){
     if(+slider.value!==d)slider.value=d;
     slider.setAttribute('aria-valuetext',dayDate(d));
     if(p>=0){const s=sum(p,d,mode);put(read.firstElementChild,s.a);put(read.lastElementChild,s.b)}
-    else{put(read.firstElementChild,'Height is kg N/ha released.');put(read.lastElementChild,'Point at the field to see the sum.')}
+    else{put(read.firstElementChild,'Height is kg N/ha released.');put(read.lastElementChild,''+(matchMedia('(hover:none)').matches?'Tap':'Point at')+' the field to see the sum.')}
   }
 
   /* ---------- screen readers: the two posts, once, after the day has settled ---------- */

@@ -231,7 +231,7 @@ Site.drag=function(cv,h){
   const lost=e=>{if(mine(e))end(e)};
   cv.addEventListener('pointercancel',lost);
   cv.addEventListener('lostpointercapture',lost); // after a normal pointerup this finds nothing to do
-  cv.addEventListener('pointerleave',e=>{if(!down&&h.onLeave)h.onLeave(e)});
+  cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!down&&h.onLeave)h.onLeave(e)}); // a lifted finger also "leaves": what it tapped stays
 };
 /* ---------- lazy scenes ----------
    Each scene's script runs when its section is within 1.5 screens. Scripts run in insertion order (async=false),

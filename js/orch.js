@@ -15,7 +15,7 @@ function draw(){
   const{ctx:c,w,h}=Site.fitCanvas(cv),C=Site.colors(SECT);
   const p=Site.motion?clamp(t/RUN,0,1):1,gold=Site.motion?clamp((RUN+HOLD-t)/FADE,0,1):1;
   c.clearRect(0,0,w,h);
-  c.font='500 14px "IBM Plex Mono",monospace';c.textBaseline='middle';c.lineJoin='round';
+  c.font='500 '+(innerWidth<=760?16:14)+'px "IBM Plex Mono",monospace';c.textBaseline='middle';c.lineJoin='round';
   const txt=(s,x,y,col,al)=>{c.fillStyle=col;c.textAlign=al||'center';c.fillText(s,x,y+.5)};
   const path=pts=>{c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()};
   /* a grey line, with the first f of it drawn over in gold */

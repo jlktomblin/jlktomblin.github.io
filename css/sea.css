@@ -428,3 +428,155 @@ body.voyage::before{content:"";position:fixed;inset:0;height:100vh;height:100lvh
 .shore :is(output,.lab-ctrl b,.lab-ctrl span,.lab-caption,.lab-sec b){font-variant-caps:normal;font-variant-numeric:lining-nums}
 @media (max-width:760px){.arrival .arrival-in p{max-width:9.8em}}
 #checks-demo .ck-code,#checks-demo .ck-agent{font-size:clamp(14px,1.18vw,19px)!important}
+
+/* phones: one job at a time, so the picture and the type can both be large.
+   The sheet's title is dropped (the card above has just said it), and each control sits with what it changes. */
+.only-phone{display:none!important}
+.lyr-bar .hint-touch{display:none!important}
+@media screen and (max-width:760px){
+  .only-phone{display:inline-flex!important}
+  .shore-head{display:none}
+  .shore .flip>*,#checks-demo>.flip>*{min-height:44px;font-size:19px!important;padding:0 10px}
+  .shore input[type=range],#lidar .lab-ctrl input[type=range],#layers .lyr-track input[type=range],#layers .lyr-swipe input[type=range]{height:44px;touch-action:pan-y}
+  .shore input[type=range]::-webkit-slider-thumb{width:22px!important;height:22px!important;margin-top:-11px!important}
+  .shore input[type=range]::-moz-range-thumb{width:19px!important;height:19px!important}
+  .leg-plate h2{font-size:31px}
+  .leg-plate p:not(.kicker){font-size:18px}
+  #nitrogen .leg-plate p:not(.kicker){font-size:17.5px}
+
+  /* I. the picture, then View (how it is drawn), Profile (the cut and its slider) or Numbers */
+  #lidar .lab{grid-template-rows:auto minmax(0,1fr) auto auto 148px;grid-template-areas:"ctl ctl" "pic pic" "cap cap" "flip flip" "pane pane";gap:4px 10px}
+  #lidar .lab-steps button{font-size:clamp(14px,4.35vw,18px);min-height:44px}
+  #lidar .lab-steps button b{margin-right:1px}
+  #lidar .lab-bar{font-size:16px;line-height:20px}
+  #lidar #terrain{inset:22px 0 0;height:calc(100% - 22px)}
+  #lidar .cap-full{display:none}
+  #lidar .cap-short{display:inline}
+  #lidar .lab-caption p{font-size:clamp(15px,4.5vw,18px);line-height:1.3;min-height:0;white-space:nowrap}
+  #lidar .flip{justify-content:space-around;border-top:1px solid var(--line)}
+  #lidar .lab-lens{grid-area:pane;align-self:start}
+  #lidar .lab-lens .seg>*{min-height:44px;font-size:clamp(15px,4.4vw,18px)!important}
+  #lidar .lab-ctrl label[for=zex],#lidar .lab-ctrl label[for=cut],#lidar .lab-ctrl input[type=range]{grid-area:pane;margin:0;align-self:start}
+  #lidar .lab-ctrl #zex,#lidar .lab-ctrl #cut{grid-column:1/-1}
+  #lidar .lab-ctrl label[for=zex]{margin-top:46px}
+  #lidar .lab-ctrl label{font-size:16px;line-height:20px;letter-spacing:.04em}
+  #lidar .lab-ctrl input#zex[type=range]{margin-top:58px}
+  #lidar .lab-ctrl input#cut[type=range]{margin-top:10px;height:40px}
+  #lidar .lab-btns{grid-area:pane;align-self:end;justify-content:space-between}
+  #lidar .lab-btns .btn{min-height:44px;font-size:18px}
+  #lidar .lab-profile{padding-top:46px}
+  #lidar .lab-prof-k{display:none}
+  #lidar #profile{touch-action:pan-y}
+  #lidar .lab-stats{row-gap:2px}
+  #lidar .lab-stats dt{font-size:15px!important}
+  #lidar .lab-stats dd{font-size:16px}
+  #lidar .lab-explain{font-size:15px}
+  #lidar .lab-lens-note{display:none}
+  #lidar .lab[data-pane="v"] :is(.lab-stats,.lab-explain,.lab-profile,[for=cut],#cut),
+  #lidar .lab[data-pane="a"] :is(.lab-lens,.lab-lens *,[for=zex],#zex,.lab-btns,.lab-btns *),
+  #lidar .lab[data-pane="b"] :is(.lab-lens,.lab-lens *,.lab-ctrl label,.lab-ctrl input,.lab-btns,.lab-btns *){visibility:hidden}
+
+  /* II. */
+  /* the words below keep one height on every layer, so the field never jumps */
+  #layers .lyr{row-gap:2px;grid-template-rows:minmax(0,1fr) auto auto auto 172px;grid-template-areas:"pic" "note" "ctl" "row" "side"}
+  #layers .lyr:has(#lyr-swipe:not([hidden])){grid-template-rows:minmax(0,1fr) auto auto auto 128px}
+  #layers .lyr:has(#lyr-swipe:not([hidden])) .lyr-what{display:none}
+  #layers .lyr-side{display:flex;flex-direction:column;gap:2px;grid-area:side;padding:0;border:0}
+  #layers .lyr-side:has(#lyr-dec:not([hidden])) h3{display:none}
+  #layers .lyr .lyr-bar{place-self:center stretch;max-width:none;display:flex;justify-content:space-between;gap:8px;font-size:clamp(13px,3.7vw,15px);line-height:20px;white-space:nowrap}
+  #layers .lyr .lyr-bar .hint-fine{display:none}
+  #layers .lyr .lyr-bar .hint-touch{display:inline!important}
+  #layers .lyr-stops button{font-size:19px;min-height:44px}
+  #layers .lyr-row{margin-right:92px;flex-wrap:wrap;gap:0 10px}
+  #layers .lyr-row .btn{min-height:44px;font-size:clamp(16px,4.6vw,18px)}
+  #layers .lyr-row .btn::after{display:none}
+  #layers .lyr-swipe{margin-right:-92px;font-size:15px}
+  #layers .lyr-rot{grid-area:row;place-self:start end}
+  #layers .lyr-rot .seg>*{min-height:44px;min-width:44px;font-size:20px!important}
+  #layers .lyr-rot :is([data-rot=u],[data-rot=d]){display:none}
+  #layers .lyr .lyr-k{display:none}
+  #layers .lyr-side h3{font-size:22px}
+  #layers .lyr-what{font-size:17px;line-height:1.25}
+  #layers .lyr-vals{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  #layers .lyr-vals>div{display:block;min-height:0;padding:3px 0;font-size:15px;line-height:1.2}
+  #layers .lyr-vals dd{white-space:nowrap;font-size:clamp(11.5px,3.75vw,16px)}
+  #layers .lyr-dec{padding-top:0;border:0}
+  #layers .lyr-dec .lyr-hedge{font-size:14px!important;line-height:1.2}
+  #layers .lyr-dec li{font-size:clamp(13.5px,4.05vw,16px);line-height:1.2;margin-bottom:2px}
+  #layers .lyr:has(#lyr-swipe:not([hidden])) .lyr-dec li{font-size:clamp(13px,3.6vw,14.5px);line-height:1.13;margin:0}
+
+  /* III. heat or nitrogen first, then only what belongs to it */
+  .syn-foot{order:-1}
+  .syn-foot{gap:4px}
+  .syn-foot .blueprint summary{min-height:44px;font-size:clamp(13px,3.8vw,16px)!important;white-space:nowrap}
+  .bp-panel{bottom:auto;top:60px;max-height:calc(100% - 76px)}
+  #systems #syn{grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"p" "ctl" "pic" "in" "read"}
+  #systems .syn-side .syn-p1,#systems .syn-side .syn-p2{grid-area:p}
+  #systems .syn-side .syn-post{font-size:20px;line-height:1.15;min-height:0}
+  #systems .sy-b1[data-pane="a"] .syn-p2,#systems .sy-b1[data-pane="b"] .syn-p1{visibility:hidden}
+  #systems .sy-b1[data-pane="a"] :is(.syn-read,.syn-in){display:none}
+  .syn .syn-pics figcaption{font-size:18px}
+  #systems .syn-side .syn-read{font-size:17px;line-height:1.25;min-height:2.5em;padding-top:4px}
+  #systems .bp-panel .syn-note{font:italic 500 16px/1.3 var(--serif)}
+  .syn .syn-in{height:104px}
+  .syn .syn-in span{font-size:clamp(12.5px,3.7vw,15px);white-space:nowrap}
+
+  /* IV. */
+  #checks-demo>.flip{grid-column:1/-1;justify-content:space-around;border-bottom:1px solid var(--line)}
+  #checks-demo .relic h3{font-size:clamp(17px,5.3vw,22px)}
+  #checks-demo .relic p:not(.kicker){font-size:17px}
+  #checks-demo .sy-ctl .btn{min-height:44px;font-size:clamp(14px,4.4vw,17px)}
+  #checks-demo .sy-ctl .btn::after{display:none}
+  #checks-demo .sy-led b.fixed{flex-direction:column;gap:0}
+  .ck-flow button{min-height:44px;font-size:19px}
+  #checks-demo .ck-side .ck-line{font-size:18.5px;line-height:1.25}
+  .ck-pair p,#checks-demo .ck-pair p{font-size:16px!important}
+  .ck-code,#checks-demo .ck-agent{font-size:clamp(13.5px,3.9vw,16px);line-height:1.5}
+  .ck-recs>*{min-height:44px;font-size:17px!important}
+  .ck-choices button{min-height:50px;font-size:clamp(14.5px,4.3vw,17px);padding:2px 4px}
+  #checks-demo .sy-led ol li{font-size:clamp(11px,3.4vw,14.5px)}
+  #checks-demo #ck-go{min-height:48px;font-size:20px}
+  #checks-demo .sy-notes{font-size:15px}
+  /* with no photo in view there is room: the two records become two large slips, and the next step follows them */
+  .sy-check:not([data-st="4"]) .ck-side{gap:12px}
+  .sy-check:not([data-st="4"]) .ck-panel{flex:none}
+  .sy-check:not([data-st="4"]) .sy-notes{margin-top:auto!important}
+}
+@media screen and (max-width:760px) and (min-height:700px){
+  .sy-check:not([data-st="4"]) .ck-pair p{font-size:18px!important;line-height:46px!important;padding:0 10px;border:1px solid var(--line2);grid-template-columns:4.4em 1.3fr 1fr 1fr}
+  .sy-check:not([data-st="4"]) .ck-pair p+p{margin-top:8px!important}
+  .sy-check:not([data-st="4"]) .ck-panel{min-height:124px}
+}
+/* a short phone, which is any iPhone while Safari shows its bars: the chart becomes one line of links, and
+   words that repeat what the screen already says give their height to the picture */
+@media screen and (max-width:760px) and (max-height:699px){
+  .chart{height:calc(48px + env(safe-area-inset-bottom))}
+  .chart>svg,.chart-mark,.chart a::before{display:none}
+  .chart a{padding-top:0}
+  .shore{height:calc(100svh - var(--topH) - 48px - env(safe-area-inset-bottom));padding:6px 12px}
+  #layers .lyr{grid-template-rows:minmax(0,1fr) auto auto auto 130px}
+  #layers .lyr:has(#lyr-swipe:not([hidden])){grid-template-rows:minmax(0,1fr) auto auto auto 122px}
+  #layers .lyr .lyr-what{display:none}
+  #layers .lyr-dec li,#layers .lyr:has(#lyr-swipe:not([hidden])) .lyr-dec li{font-size:clamp(12.5px,3.75vw,14.6px);line-height:1.13;margin:0}
+  .syn .syn-in{height:88px}
+  #systems .syn-side .syn-post{font-size:18px}
+  #systems .syn-side .syn-read{min-height:1.25em}
+  #systems .syn-side .syn-read span:last-child:not(:empty){font-size:15px}
+  #checks-demo .ck-head{display:none}
+}
+/* the shortest phones: a sheet may run a little past the screen rather than shrink its picture away */
+@media screen and (max-width:760px) and (max-height:639px){
+  .shore{height:540px}
+}
+@media screen and (max-width:350px){
+  .top-controls .seg{flex-wrap:nowrap}
+  .top-controls .seg>*{padding:0 4px;font-size:15px!important}
+  .chart a{font-size:12px;letter-spacing:0}
+  .shore .flip>*{padding:0 5px;font-size:17px!important}
+  .ck-flow button{font-size:16px;padding:0;white-space:nowrap}
+  #layers .lyr .lyr-bar .hint-touch{display:none!important}
+  #layers .lyr-row{margin-right:84px;flex-wrap:nowrap}
+  #layers .lyr-row:has(#lyr-swipe:not([hidden])){flex-wrap:wrap}
+  #layers .lyr-row .btn{font-size:14px}
+  .syn-foot .blueprint summary{font-size:12px!important}
+}

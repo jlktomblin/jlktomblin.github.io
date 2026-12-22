@@ -135,7 +135,7 @@ function ledger(){
     ctx.fillStyle=C.fg;ctx.fillRect(-tw/2,-th/2,tw,th);
     ctx.strokeStyle=C.bg;ctx.lineWidth=1;ctx.strokeRect(-tw/2+4,-th/2+4,tw-8,th-8);
     ctx.beginPath();ctx.arc(-tw/2+13,0,4,0,7);ctx.stroke();
-    const fs=Math.max(14,Math.min(34,th/4.1,tw/8.5));
+    const fs=Math.max(12,Math.min(34,th/4.1,tw/8.5,(tw-34)/7.4));
     ctx.fillStyle=C.bg;ctx.textAlign='left';ctx.textBaseline='middle';
     ctx.font='italic 500 '+fs*.84+'px "IBM Plex Mono",ui-monospace,monospace'; /* its figures all stand on one line */
     const x=-tw/2+26,gap=Math.min(th/3.4,fs*1.35),text=['ID    '+r.val[0],'Depth '+r.val[1]+' cm','Date  '+r.val[2]];

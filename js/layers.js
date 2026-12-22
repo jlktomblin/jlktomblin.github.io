@@ -186,8 +186,8 @@ function project(w,h){
   const Y=yaw+sway,cY=Math.cos(Y),sY=Math.sin(Y),sT=Math.sin(tilt),cT=Math.cos(tilt),R=SPAN/2;
   let S=Math.min(w/(w<520?3.05:2.25),h/(2.83*sT*.75+1.6)),cx=w/2,cy=h*(w<520?.56:.47)+S*.1;
   if(w<480){ /* a phone: the field takes the room the compact legend leaves */
-    const L=legendBox(),tall=2.83*sT*.75+1.6,beside=Math.min((w-L.w)/2.9,h/tall),below=Math.min(w/3.05,(h-L.h)/tall);
-    if(beside>=below){S=beside;cx=L.w+(w-L.w)/2;cy=h*.5+S*.1}else{S=below;cy=L.h+(h-L.h)*.5+S*.1}
+    const top=62,tall=2.83*sT*.75+.9; /* room for the usual legend, whichever layer is on, so the field never changes size */
+    S=Math.min(w/3.05,1.15*(h-top)/tall);cy=top+(h-top)*.5-S*.12
   }
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
     const k=j*N+i,x=i/(N-1)*2-1,z=j/(N-1)*2-1;
@@ -207,7 +207,7 @@ function layerFor(sx,i,j){
 /* ---------- draw ---------- */
 const P=new Float32Array(8);
 function draw(){
-  const{ctx,w,h}=Site.fitCanvas(cv,1.5);if(w<40||h<40)return;
+  const{ctx,w,h}=Site.fitCanvas(cv,innerWidth<=760?2:1.5);if(w<40||h<40)return;
   lastW=w;lastH=h;
   const c=Site.colors(SECT);
   ctx.clearRect(0,0,w,h);ctx.fillStyle=c.bg;ctx.fillRect(0,0,w,h);
@@ -279,7 +279,8 @@ function draw(){
     ctx.strokeStyle=c.bg;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();
     ctx.strokeStyle=c.gold;ctx.lineWidth=1.6;ctx.stroke();
     ctx.font='600 11px "IBM Plex Mono",monospace';ctx.textBaseline='top';ctx.fillStyle=c.gold;
-    ctx.textAlign='right';ctx.fillText(STOPS[A].toUpperCase()+'  ',x-4,h-22);ctx.textAlign='left';ctx.fillText('  '+STOPS[A+1].toUpperCase(),x+4,h-22)}
+    if(w<480)ctx.font='600 13px "IBM Plex Mono",monospace';
+    [[STOPS[A],'right',-10],[STOPS[A+1],'left',10]].forEach(([t,al,d])=>{t=t.toUpperCase();ctx.textAlign=al;const tw=ctx.measureText(t).width;ctx.fillStyle=c.bg;ctx.fillRect(d<0?x+d-tw-3:x+d-3,h-25,tw+6,18);ctx.fillStyle=c.gold;ctx.fillText(t,x+d,h-22)})}
   /* hover marker */
   if(hover>=0){const x=PX[hover],y=PY[hover];ctx.strokeStyle=c.bg;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+7,y);ctx.lineTo(x,y+7);ctx.lineTo(x-7,y);ctx.closePath();ctx.stroke();
     ctx.strokeStyle=c.gold;ctx.lineWidth=1.6;ctx.stroke()}
@@ -294,7 +295,7 @@ function frameTicks(ctx,c,B,w){
   /* label the nearer of the two x edges and the left of the two y edges */
   const midY=e=>(e[0][1]+e[1][1])/2,midX=e=>(e[0][0]+e[1][0])/2;
   const labX=midY(edges[0])>midY(edges[2])?0:2,labY=midX(edges[1])<midX(edges[3])?1:3;
-  ctx.lineWidth=1;ctx.font=(tiny?'11':'12')+'px "IBM Plex Mono",monospace';ctx.textBaseline='middle';
+  ctx.lineWidth=1;ctx.font=(tiny?'13':'12')+'px "IBM Plex Mono",monospace';ctx.textBaseline='middle';
   edges.forEach((e,ei)=>{
     const a=e[0],b=e[1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
     let nx=-dy/L,ny=dx/L;const cx=(a[0]+b[0])/2-mx,cy=(a[1]+b[1])/2-my;if(nx*cx+ny*cy<0){nx=-nx;ny=-ny}
@@ -310,7 +311,7 @@ function frameTicks(ctx,c,B,w){
 
 /* scale bar at block centre, plus the neatline / title block */
 function titleBlock(ctx,c,w,h,pr){
-  const tiny=w<520,mpp=(SPAN/2)/pr.S,px=160/mpp,x0=12,fs=tiny?11:12,lh=tiny?14:16;
+  const tiny=w<520,mpp=(SPAN/2)/pr.S,px=160/mpp,x0=12,fs=tiny?13:12,lh=tiny?16:16;
   const halo=(t,x,y,col)=>{ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle=c.bg;ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)};
   ctx.font=fs+'px "IBM Plex Mono",monospace';ctx.textAlign='left';ctx.textBaseline='alphabetic';
   const lines=tiny?['1 px = '+mpp.toFixed(1)+' m \u00b7 VERTICAL \u00d7'+EX]
@@ -358,14 +359,15 @@ function swatch(ctx,c,kind,lv,x,y0,bw,bh){
 /* the compact legend: one line per entry, no headings */
 const legendRows=()=>{const A=Math.min(2,Math.floor(pos+1e-6));return(overlay?[legendSpec(A),legendSpec(A+1)]:[legendSpec(Math.round(pos))]).flatMap(L=>L.rows)};
 function legendBox(){
-  const g=cv.getContext('2d');g.font='11px "IBM Plex Mono",monospace';
-  const rows=legendRows();
-  return{w:Math.ceil(Math.max(...rows.map(r=>g.measureText(r[2]).width)))+26,h:rows.length*14+8,rows};
+  /* two columns above the field, so the field keeps the full width */
+  const g=cv.getContext('2d'),rows=legendRows(),per=Math.ceil(rows.length/2),W=cv.clientWidth;let fs=14,a,b;
+  do{fs--;g.font=fs+'px "IBM Plex Mono",monospace';[a,b]=[rows.slice(0,per),rows.slice(per)].map(q=>Math.ceil(Math.max(0,...q.map(r=>g.measureText(r[2]).width)))+28)}while(a+b+6>W&&fs>10);
+  return{w:a+b,x2:Math.max(a+4,Math.round(W/2)<=W-b?Math.round(W/2):W-b),per,fs,h:per*18+6,rows};
 }
 function legend(ctx,c,w){
   if(w<480){
-    const B=legendBox();ctx.font='11px "IBM Plex Mono",monospace';ctx.textAlign='left';ctx.textBaseline='middle';
-    B.rows.forEach((r,i)=>{const y=5+i*14;swatch(ctx,c,r[0],r[1],3,y,14,8);ctx.fillStyle=c.fg;ctx.fillText(r[2],22,y+4.5)});
+    const B=legendBox();ctx.font=B.fs+'px "IBM Plex Mono",monospace';ctx.textAlign='left';ctx.textBaseline='middle';
+    B.rows.forEach((r,i)=>{const y=5+i%B.per*18,x=i<B.per?3:B.x2;swatch(ctx,c,r[0],r[1],x,y,16,10);ctx.fillStyle=c.fg;ctx.fillText(r[2],x+22,y+5.5)});
     return;
   }
   const tiny=w<520,fs=tiny?11:12,bw=22,bh=11,rh=tiny?17:19,x0=10,y0=10,pad=6;
