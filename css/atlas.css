@@ -100,7 +100,8 @@ html{scroll-padding-top:calc(var(--topH) + 20px)}
 
 /* ---------- Section rhythm: Oxford rule, fleuron ---------- */
 .band::before{left:clamp(14px,4vw,64px);right:clamp(14px,4vw,64px);top:0;width:auto;height:5px;transform:none;background:none;border:0;border-top:3px double var(--line2)}
-#sensorium::before,#oaths::before,#ground::before{content:"\2766";left:50%;right:auto;width:auto;height:auto;transform:translate(-50%,-50%);padding:0 18px;background:var(--bg);
+#ground::before{display:none}
+#sensorium::before,#oaths::before{content:"\2766";left:50%;right:auto;width:auto;height:auto;transform:translate(-50%,-50%);padding:0 18px;background:var(--bg);
   border:0;font:400 26px/1 var(--serif);color:var(--gold);text-align:center}
 .band-head h2{max-width:20em}
 

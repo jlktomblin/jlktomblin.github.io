@@ -4,6 +4,7 @@
 (function(){
 'use strict';
 const cv=document.getElementById('sy-c4'),Site=window.Site;
+const SECT=document.getElementById('checks'); // this demo's colours come from its own section
 if(!cv||!Site)return;
 const WORKERS=[['PLAN','HIGH'],['FETCH','LOW'],['DRAFT','LOW'],['CHECK','MID']];
 const RUN=9,HOLD=5,FADE=.8,TICK=50;
@@ -11,10 +12,10 @@ let t=0,timer=0,shown='';
 const clamp=Site.clamp;
 
 function draw(){
-  const{ctx:c,w,h}=Site.fitCanvas(cv),C=Site.colors();
+  const{ctx:c,w,h}=Site.fitCanvas(cv),C=Site.colors(SECT);
   const p=Site.motion?clamp(t/RUN,0,1):1,gold=Site.motion?clamp((RUN+HOLD-t)/FADE,0,1):1;
   c.clearRect(0,0,w,h);
-  c.font='500 13px "IBM Plex Mono",monospace';c.textBaseline='middle';c.lineJoin='round';
+  c.font='500 14px "IBM Plex Mono",monospace';c.textBaseline='middle';c.lineJoin='round';
   const txt=(s,x,y,col,al)=>{c.fillStyle=col;c.textAlign=al||'center';c.fillText(s,x,y+.5)};
   const path=pts=>{c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()};
   /* a grey line, with the first f of it drawn over in gold */
@@ -87,6 +88,7 @@ new IntersectionObserver(es=>{const e=es[es.length-1];
   else if(!e.isIntersecting){watched=false;stop();draw()}
 },{threshold:[0,.55]}).observe(cv);
 Site.onResize(draw);
+if(window.ResizeObserver)new ResizeObserver(draw).observe(cv); /* the sheet sizes the diagram */
 Site.on('motion',on=>{stop();if(on&&watched)start();else draw()});
 if(document.fonts)document.fonts.ready.then(draw);
 draw();

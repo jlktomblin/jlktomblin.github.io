@@ -6,6 +6,7 @@
 'use strict';
 const sec=document.getElementById('layers');
 const cv=document.getElementById('lyr-cv');
+const SECT=document.getElementById('layers'); // this demo's colours come from its own section
 if(!sec||!cv||typeof Site==='undefined')return;
 const $=id=>document.getElementById(id);
 const N=64,NN=N*N,SPAN=640,EX=12,CELLM=SPAN/(N-1);
@@ -183,7 +184,11 @@ const PX=new Float32Array(NN),PY=new Float32Array(NN),PZ=new Float32Array(NN);
 let lastW=1,lastH=1;
 function project(w,h){
   const Y=yaw+sway,cY=Math.cos(Y),sY=Math.sin(Y),sT=Math.sin(tilt),cT=Math.cos(tilt),R=SPAN/2;
-  const S=Math.min(w/(w<520?3.05:2.25),h/(2.83*sT*.75+1.6)),cx=w/2,cy=h*(w<520?.56:.47)+S*.1;
+  let S=Math.min(w/(w<520?3.05:2.25),h/(2.83*sT*.75+1.6)),cx=w/2,cy=h*(w<520?.56:.47)+S*.1;
+  if(w<480){ /* a phone: the field takes the room the compact legend leaves */
+    const L=legendBox(),tall=2.83*sT*.75+1.6,beside=Math.min((w-L.w)/2.9,h/tall),below=Math.min(w/3.05,(h-L.h)/tall);
+    if(beside>=below){S=beside;cx=L.w+(w-L.w)/2;cy=h*.5+S*.1}else{S=below;cy=L.h+(h-L.h)*.5+S*.1}
+  }
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
     const k=j*N+i,x=i/(N-1)*2-1,z=j/(N-1)*2-1;
     const xr=x*cY-z*sY,zr=x*sY+z*cY,hh=(H[k]-hMean)*EX/R,sc=1+.1*zr;
@@ -204,7 +209,7 @@ const P=new Float32Array(8);
 function draw(){
   const{ctx,w,h}=Site.fitCanvas(cv,1.5);if(w<40||h<40)return;
   lastW=w;lastH=h;
-  const c=Site.colors();
+  const c=Site.colors(SECT);
   ctx.clearRect(0,0,w,h);ctx.fillStyle=c.bg;ctx.fillRect(0,0,w,h);
   const pr=project(w,h);
   const dr=Math.max(1.3,w/700*1.5),fgA=[.12,.2,.3,.4].map(a=>Site.alpha(c.fg,a));
@@ -296,7 +301,7 @@ function frameTicks(ctx,c,B,w){
     ctx.strokeStyle=c.fg;ctx.beginPath();
     for(let q=0;q<=8;q++){const t=q/8,x=a[0]+dx*t,y=a[1]+dy*t,len=q%2?3:6;ctx.moveTo(x,y);ctx.lineTo(x+nx*len,y+ny*len)}
     ctx.stroke();
-    if(ei!==labX&&ei!==labY)return;
+    if(w<480||ei!==labX&&ei!==labY)return;
     ctx.fillStyle=c.mute;ctx.textAlign=Math.abs(nx)>.5?(nx>0?'left':'right'):'center';
     for(let q=0;q<=8;q+=2){const t=q/8,m=q*80,off=Math.abs(nx)>.5?10:9;
       ctx.fillText(String(m)+(q===8?' m':''),a[0]+dx*t+nx*off,a[1]+dy*t+ny*off)}
@@ -311,14 +316,15 @@ function titleBlock(ctx,c,w,h,pr){
   const lines=tiny?['1 px = '+mpp.toFixed(1)+' m \u00b7 VERTICAL \u00d7'+EX]
     :['SYNTHETIC 41 HA BLOCK \u00b7 LOCAL GRID, METRES \u00b7 1 px = '+mpp.toFixed(1)+' m \u00b7 VERTICAL \u00d7'+EX];
   const yT=h-10-(lines.length-1)*lh;
-  lines.forEach((t,i)=>halo(t,x0,yT+i*lh,c.mute));
+  const small=w<480; /* a phone drops this line, and the middle figure of a short bar */
+  if(!small)lines.forEach((t,i)=>halo(t,x0,yT+i*lh,c.mute));
   /* 0 - 80 - 160 m bar, alternate segments inked; scale holds at the centre of the block */
-  const by=yT-lh-8;
+  const by=small?h-8:yT-lh-8;
   ctx.fillStyle=c.fg;ctx.strokeStyle=c.fg;ctx.lineWidth=1;
   ctx.fillRect(x0,by,px/2,3);ctx.strokeRect(x0+.5,by+.5,px,3);
   ctx.beginPath();for(let q=0;q<=2;q++){ctx.moveTo(x0+px/2*q+.5,by);ctx.lineTo(x0+px/2*q+.5,by-5)}ctx.stroke();
   ctx.textBaseline='alphabetic';ctx.textAlign='center';
-  halo('0',x0,by-8,c.mute);halo('80',x0+px/2,by-8,c.mute);halo('160 m',x0+px,by-8,c.mute);
+  halo('0',x0,by-8,c.mute);if(px>=70)halo('80',x0+px/2,by-8,c.mute);halo('160 m',x0+px,by-8,c.mute);
 }
 
 /* ---------- legend: one block per active layer, with units and class breaks; follows the slider ---------- */
@@ -349,7 +355,19 @@ function swatch(ctx,c,kind,lv,x,y0,bw,bh){
     else if(lv===1)[[.2,.3],[.5,.7],[.8,.3]].forEach(d=>ctx.fillRect(x+bw*d[0],y0+bh*d[1],1.6,1.6))}
   else if(kind==='cross'){ctx.strokeStyle=c.gold;ctx.lineWidth=1.6;const cx=x+bw/2,cy=y0+bh/2;ctx.beginPath();ctx.moveTo(cx-5,cy);ctx.lineTo(cx+5,cy);ctx.moveTo(cx,cy-5);ctx.lineTo(cx,cy+5);ctx.stroke()}
 }
+/* the compact legend: one line per entry, no headings */
+const legendRows=()=>{const A=Math.min(2,Math.floor(pos+1e-6));return(overlay?[legendSpec(A),legendSpec(A+1)]:[legendSpec(Math.round(pos))]).flatMap(L=>L.rows)};
+function legendBox(){
+  const g=cv.getContext('2d');g.font='11px "IBM Plex Mono",monospace';
+  const rows=legendRows();
+  return{w:Math.ceil(Math.max(...rows.map(r=>g.measureText(r[2]).width)))+26,h:rows.length*14+8,rows};
+}
 function legend(ctx,c,w){
+  if(w<480){
+    const B=legendBox();ctx.font='11px "IBM Plex Mono",monospace';ctx.textAlign='left';ctx.textBaseline='middle';
+    B.rows.forEach((r,i)=>{const y=5+i*14;swatch(ctx,c,r[0],r[1],3,y,14,8);ctx.fillStyle=c.fg;ctx.fillText(r[2],22,y+4.5)});
+    return;
+  }
   const tiny=w<520,fs=tiny?11:12,bw=22,bh=11,rh=tiny?17:19,x0=10,y0=10,pad=6;
   const A=Math.min(2,Math.floor(pos+1e-6)),fr=pos-Math.floor(pos);
   let list;
@@ -492,6 +510,7 @@ Site.on('realm',schedule);
 Site.on('view',schedule);
 Site.on('motion',on=>{if(!on){sway=swayT=0;cancelTween()}schedule()});
 Site.onResize(schedule);
+if(window.ResizeObserver)new ResizeObserver(schedule).observe(cv); /* the sheet sizes the field */
 addEventListener('resize',()=>{clearTimeout(Site._lyrT);Site._lyrT=setTimeout(schedule,200)});
 readCell(-1);updateText();
 if(!Site.motion)sway=0;

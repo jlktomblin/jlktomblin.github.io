@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Demos | Jonathan Tomblin</title>
+<meta name="description" content="Four working demos on floating islands: where water runs, where to sample, how much nitrogen the soil has released, and how records get checked.">
+<link rel="canonical" href="https://jlktomblin.github.io/demos.html">
+<meta name="theme-color" content="#0B0B0C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Demos | Jonathan Tomblin">
+<meta property="og:site_name" content="Jonathan Tomblin">
+<meta property="og:description" content="Four working demos on floating islands: where water runs, where to sample, how much nitrogen the soil has released, and how records get checked.">
+<meta property="og:image" content="https://jlktomblin.github.io/assets/og-demos.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An engraving of tall pines on a floating island in front of a huge gold sun, beside the words: Put Out To Sea.">
+<meta property="og:url" content="https://jlktomblin.github.io/demos.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jlktomblin.github.io/assets/og-demos.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230B0B0C'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23EDE6D6' stroke-width='3'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='8' fill='%23EDE6D6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%230B0B0C'/%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23C9A24B' stroke-width='2' stroke-dasharray='2 4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Jacquard+24&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/site.css?v=79">
+<link rel="stylesheet" href="css/lidar.css?v=79">
+<link rel="stylesheet" href="css/layers.css?v=79">
+<link rel="stylesheet" href="css/systems.css?v=79">
+<link rel="stylesheet" href="css/atlas.css?v=79">
+<link rel="stylesheet" href="css/soil.css?v=79">
+<link rel="stylesheet" href="css/words.css?v=79">
+<link rel="stylesheet" href="css/sea.css?v=79">
+<script>document.documentElement.dataset.realm='obsidian'</script>
+</head>
+<body class="voyage">
+<canvas id="sea" aria-hidden="true"></canvas>
+<a class="skip" href="./#ledger">Skip to resume</a>
+<a class="skip" href="#lidar">Skip to the first demo</a>
+
+<header class="top" id="top">
+  <a class="brand" href="./" aria-label="Jonathan Tomblin, back to the portfolio">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">J. TOMBLIN</span>
+  </a>
+  <div class="top-controls">
+    <div class="seg view-seg" role="group" aria-label="Pages">
+      <a href="./">Portfolio</a>
+      <a href="demos.html" aria-current="page">Demos</a>
+      <a href="./#ledger">Resume</a>
+    </div>
+    <button type="button" class="btn-motion" aria-pressed="true" title="Pause or resume all animation">Motion</button>
+  </div>
+</header>
+
+<main id="codex">
+<section id="arrival" class="leg-card arrival" data-leg="0" aria-labelledby="arrival-title">
+  <div class="arrival-in">
+    <h1 id="arrival-title">Put Out<br><span class="gold">To Sea</span></h1>
+    <p>Four working demos, each on its own floating island. Scroll to sail between them.</p>
+    <a class="btn" href="#lidar">Set sail <span aria-hidden="true">↓</span></a>
+  </div>
+  <p class="arrival-note">The sea and its floating islands come from C. S. Lewis&rsquo;s novel <i>Perelandra</i>.</p>
+</section>
+
+<section id="lidar" class="leg" aria-labelledby="lidar-title">
+  <header class="leg-card at-left" data-leg="1">
+    <div class="leg-plate reveal">
+      <p class="kicker">First Island · LiDAR And GIS</p>
+      <h2 id="lidar-title">Where The Water Goes Before It Rains</h2>
+      <p>LiDAR measures the shape of the land by laser. From that shape, this demo works out where rain will run and where it will sit. A drainage dashboard built at Upside Robotics uses the same method.</p>
+      <a class="btn" href="#lidar-demo">Go ashore <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+  <div class="shore" id="lidar-demo" data-leg="1" data-demo>
+  <p class="shore-head" aria-hidden="true"><b>1</b> First Island · LiDAR And GIS</p>
+  <div class="lab panel reveal fr" data-pane="a">
+    <div class="lab-steps" role="tablist" aria-label="What the model is showing">
+      <button type="button" role="tab" data-step="0" aria-selected="true"><b>1</b> Terrain</button>
+      <button type="button" role="tab" data-step="1" aria-selected="false"><b>2</b> Flow</button>
+      <button type="button" role="tab" data-step="2" aria-selected="false"><b>3</b> Accumulate</button>
+      <button type="button" role="tab" data-step="3" aria-selected="false"><b>4</b> Pond</button>
+      <button type="button" role="tab" data-step="4" aria-selected="false"><b>5</b> Rain</button>
+    </div>
+    <div class="lab-view fr-pic">
+      <canvas id="terrain" tabindex="0" role="img" aria-label="Rotatable 3D terrain model. Use left and right arrow keys to rotate, up and down to tilt."></canvas>
+      <p class="lab-bar mono"><span class="lab-hint" id="lab-hint"><span class="hint-fine">Drag to rotate · hover to trace water · click to make it rain</span><span class="hint-touch">Drag to rotate · tap to make it rain</span></span></p>
+      <p class="lab-cell mono" id="cell-readout" aria-live="off">Hover the terrain: <b class="gold">gold</b> = everything that drains through that point, <b class="cy">blue</b> = where it goes next.</p>
+    </div>
+    <div class="lab-sub fr-sub">
+      <div class="lab-lens mono">
+        <span class="lab-lens-k">Lens</span>
+        <div class="seg" role="group" aria-label="Sensing lens">
+        <button type="button" data-lens="0" aria-pressed="true">Contours</button>
+        <button type="button" data-lens="1" aria-pressed="false">Hachures</button>
+        <button type="button" data-lens="2" aria-pressed="false">Point cloud</button>
+        <button type="button" data-lens="3" aria-pressed="false">Wetness</button>
+      </div>
+      </div>
+      <div class="lab-explain">
+        <span class="lab-lens-note" id="lens-note">Same ground, four ways.</span>
+        <p class="lab-note mono">Modelled terrain. The real dashboard runs on Ontario open LiDAR.</p>
+      </div>
+    </div>
+    <aside class="lab-side fr-side">
+      <div class="lab-caption" aria-live="polite">
+          <p class="mono lab-cap-k" id="cap-k">Step 1 · Terrain</p>
+          <p id="cap-t">The long ridges are drumlins, hills shaped by glaciers. The trough is an old meltwater valley.</p>
+        </div>
+      <div class="lab-ctrl">
+          <label class="mono" for="zex">Vertical exaggeration <output id="zex-out">4×</output></label>
+          <input type="range" id="zex" min="1" max="10" step="0.5" value="4">
+          <label class="mono" for="cut">Cross-section <output id="cut-out">row 30</output></label>
+          <input type="range" id="cut" min="0" max="55" step="1" value="30">
+          <div class="lab-btns">
+            <button type="button" class="btn" id="rain-btn" aria-pressed="false">Rain: off</button>
+            <button type="button" class="btn" id="narrate-btn">Replay story</button>
+          </div>
+        </div>
+      <div class="seg flip" role="group" aria-label="Show the profile or the numbers"><button type="button" data-flip="a" aria-pressed="true">Profile</button><button type="button" data-flip="b" aria-pressed="false">Numbers</button></div>
+      <dl class="lab-stats mono">
+          <div><dt>Relief</dt><dd id="st-relief">–</dd></div>
+          <div><dt>Steepest slope</dt><dd id="st-slope">–</dd></div>
+          <div><dt>Channel cells</dt><dd id="st-chan">–</dd></div>
+          <div><dt>Ponding area</dt><dd id="st-pond">–</dd></div>
+          <div><dt>Main outlet drains</dt><dd id="st-out">–</dd></div>
+          <div><dt>Raindrops out / held</dt><dd id="st-drops">0 / 0</dd></div>
+        </dl>
+      <div class="lab-profile">
+      <p class="mono lab-prof-k">Cross-section · <span id="prof-range"></span></p>
+      <canvas id="profile" role="img" aria-label="Elevation profile along the cross-section."></canvas>
+    </div>
+    </aside>
+  </div>
+  </div>
+</section>
+
+<section id="layers" class="leg" aria-labelledby="layers-title">
+  <header class="leg-card at-right" data-leg="2">
+    <div class="leg-plate reveal">
+      <p class="kicker">Second Island · Field Mapping</p>
+      <h2 id="layers-title">Where Would You Sample?</h2>
+      <p>Three maps of one field: the soil type, where water collects (TWI), and crop health seen by drone (NDVI). Stack them, and the best places to sample stand out.</p>
+      <a class="btn" href="#layers-demo">Go ashore <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+  <div class="shore" id="layers-demo" data-leg="2" data-demo>
+  <p class="shore-head" aria-hidden="true"><b>2</b> Second Island · Field Mapping</p>
+  <div class="lyr panel reveal fr">
+    <div class="lyr-ctl fr-ctl">
+      <div class="lyr-track">
+        <input type="range" id="lyr-range" min="0" max="3" step="0.01" value="0" aria-label="Layer: soil, TWI, NDVI, decision" aria-valuetext="Soil">
+        <div class="lyr-stops"><button type="button" aria-current="true">Soil</button><button type="button" aria-current="false">TWI</button><button type="button" aria-current="false">NDVI</button><button type="button" aria-current="false">Decision</button></div>
+      </div>
+    </div>
+    <div class="lyr-view fr-pic">
+      <canvas id="lyr-cv" tabindex="0" role="img" aria-label="Rotatable 3D model of a synthetic field showing soil, topographic wetness, NDVI and the combined management zones. Use the arrow keys to rotate and tilt."></canvas>
+    </div>
+    <div class="lyr-sub fr-sub">
+      <div class="lyr-row">
+        <button type="button" class="btn" id="lyr-play" aria-pressed="false">Walk through</button>
+        <button type="button" class="btn" id="lyr-ov" aria-pressed="false">Compare two layers</button>
+        <label class="lyr-swipe mono" id="lyr-swipe" hidden>Swipe <input type="range" id="lyr-swipe-r" min="0" max="100" step="1" value="50" aria-label="Swipe line position"></label>
+      </div>
+      <div class="lyr-rot" role="group" aria-label="Rotate the field"><div class="seg"><button type="button" data-rot="l" aria-label="Rotate left">&larr;</button><button type="button" data-rot="r" aria-label="Rotate right">&rarr;</button><button type="button" data-rot="u" aria-label="Tilt up">&uarr;</button><button type="button" data-rot="d" aria-label="Tilt down">&darr;</button></div></div>
+      <div class="lyr-bar mono"><span>Synthetic 41 ha field, not client data</span><span>Drag to rotate · hover or tap for values</span></div>
+    </div>
+    <aside class="lyr-side fr-side">
+        <p class="lyr-k mono" id="lyr-name" aria-live="polite">Layer 1 of 3 · Soil</p>
+        <h3 id="lyr-title">Soil Texture And Organic Matter</h3>
+        <p class="lyr-what" id="lyr-what"></p>
+        <dl class="lyr-vals mono" aria-label="Values under the pointer">
+          <div><dt>Soil</dt><dd id="v-soil">&ndash;</dd></div>
+          <div><dt>TWI</dt><dd id="v-twi">&ndash;</dd></div>
+          <div><dt>NDVI</dt><dd id="v-ndvi">&ndash;</dd></div>
+          <div><dt>Zone</dt><dd id="v-zone">&ndash;</dd></div>
+        </dl>
+        <p class="lyr-probe mono" id="lyr-probe"></p>
+        <div class="lyr-dec" id="lyr-dec" hidden>
+          <ul></ul>
+          <p class="lyr-hedge mono">Illustration only. Real rates need local data and an agronomist's call.</p>
+        </div>
+      </aside>
+  </div>
+  </div>
+</section>
+
+<div id="systems">
+<section id="nitrogen" class="leg" aria-labelledby="nitrogen-title">
+  <header class="leg-card at-left" data-leg="3">
+    <div class="leg-plate reveal">
+      <p class="kicker">Third Island · Soil And Python</p>
+      <h2 id="nitrogen-title">How Much Nitrogen Has The Soil Released?</h2>
+      <p>As soil warms up, its organic matter breaks down and feeds nitrogen to the crop. That is mineralization. Two prototype Slack bots kept track of it. One compared the season&rsquo;s heat with past years. The other estimated the nitrogen released in every part of the field.</p>
+      <a class="btn" href="#nitrogen-demo">Go ashore <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+  <div class="shore" id="nitrogen-demo" data-leg="3" data-demo>
+  <p class="shore-head" aria-hidden="true"><b>3</b> Third Island · Soil And Python</p>
+    <article class="relic panel sy-b1 reveal" data-pane="a">
+      <div id="syn" class="syn fr">
+        <div class="sy-ctl syn-ctl fr-ctl">
+          <button type="button" class="btn" id="syn-play"><span>Play</span></button>
+          <input type="range" id="syn-day" min="0" max="152" value="75" step="1" aria-label="Day of the season">
+          <span class="mono" id="syn-date" aria-hidden="true"></span>
+        </div>
+        <div class="syn-pics fr-pic">
+        <figure class="syn-fa">
+          <figcaption><b>1</b> Heat so far, against past seasons</figcaption>
+          <div class="syn-stage"><canvas id="syn-a" role="img" aria-label="Accumulated growing degree days from May 1: this season in gold against ten past seasons and their average. Drag or tap to choose the day; the day slider does the same."></canvas></div>
+        </figure>
+        <div class="syn-in" role="group" aria-label="The three inputs to the estimate. Choose one to see it alone.">
+          <button type="button" data-in="gdd" aria-pressed="false"><i><canvas aria-hidden="true"></canvas></i><span>Heat so far</span><span class="mono" id="syn-gdd"></span></button>
+          <button type="button" data-in="om" aria-pressed="false"><i><canvas aria-hidden="true"></canvas></i><span>Organic matter</span><span class="mono">1.8 to 5.5 %</span></button>
+          <button type="button" data-in="twi" aria-pressed="false"><i><canvas aria-hidden="true"></canvas></i><span>Wetness (TWI)</span><span class="mono">4 to 13</span></button>
+        </div>
+        <figure class="syn-fb">
+          <figcaption><b>2</b> <span id="syn-bt">Nitrogen released</span></figcaption>
+          <div class="syn-stage">
+            <canvas id="syn-b" tabindex="0" role="img" aria-label="The field in three dimensions: height is kilograms of nitrogen per hectare released so far. Drag or use the arrow keys to rotate and tilt."></canvas>
+          </div>
+        </figure>
+        </div>
+        <aside class="syn-side fr-side">
+          <div class="syn-post syn-p1" id="syn-p1"></div>
+          <div class="syn-post syn-p2" id="syn-p2"></div>
+          <div class="syn-read mono" id="syn-read"><span></span><span></span></div>
+        </aside>
+        <svg class="syn-link" aria-hidden="true"><path id="syn-link"/></svg>
+      </div>
+      <div class="syn-foot">
+        <details class="blueprint"><summary class="mono">How the estimate works</summary>
+          <div class="bp-panel">
+            <ol class="mono">
+          <li><b>Heat</b> growing degree days (GDD), base 10 °C, added up from May 1</li>
+          <li><b>Compare</b> with ten past seasons: how many days ahead or behind</li>
+          <li><b>Estimate</b> N released = 0.016 × OM % × wetness factor × GDD, cell by cell</li>
+          <li><b>Post</b> both answers to Slack</li>
+        </ol>
+            <p class="syn-note mono">A simplified teaching version of the method.</p>
+            <button type="button" class="btn bp-close">Close</button>
+          </div>
+        </details>
+        <div class="seg flip" role="group" aria-label="Show the heat or the nitrogen"><button type="button" data-flip="a" aria-pressed="true">Heat</button><button type="button" data-flip="b" aria-pressed="false">Nitrogen</button></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="checks" class="leg" aria-labelledby="checks-title">
+  <header class="leg-card at-right" data-leg="4">
+    <div class="leg-plate reveal">
+      <p class="kicker">Fourth Island · Data And AI</p>
+      <h2 id="checks-title">Checking The Records, Sharing The Work</h2>
+      <p>Two smaller builds. In one, SQL, Python and an AI agent find where field notes and the system disagree, and a person checks the photo before anything is changed. The other splits a job between several AI models to keep the cost down.</p>
+      <a class="btn" href="#checks-demo">Go ashore <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+  <div class="shore" id="checks-demo" data-leg="4" data-demo>
+  <p class="shore-head" aria-hidden="true"><b>4</b> Fourth Island · Data And AI</p>
+    <div class="seg flip" role="group" aria-label="Show the records or the AI tools"><button type="button" data-flip="a" aria-pressed="true">Records</button><button type="button" data-flip="b" aria-pressed="false">AI Tools</button></div>
+    <article class="relic panel sy-b2 sy-check reveal" data-st="1">
+      <div class="ck-head">
+        <p class="kicker mono">Data Checks · SQL, Python, AI Agent</p>
+        <h3 id="sy-snap">When The Sheet And The System Disagree.</h3>
+        <p>Each mismatch is traced to a cause, checked against a photo, then fixed or flagged.</p>
+      </div>
+      <div class="sy-ctl"><button type="button" class="btn" id="sy-replay">Replay</button><button type="button" class="btn" id="sy-skip">Show result</button><button type="button" class="btn" id="ck-all" aria-pressed="false">See All Records</button></div>
+      <ol class="ck-flow" aria-label="The four stations of the check">
+        <li><button type="button" data-st="1" aria-pressed="true"><b>1</b> SQL</button></li>
+        <li><button type="button" data-st="2" aria-pressed="false"><b>2</b> Python</button></li>
+        <li><button type="button" data-st="3" aria-pressed="false"><b>3</b> Agent</button></li>
+        <li><button type="button" data-st="4" aria-pressed="false"><b>4</b> Person</button></li>
+      </ol>
+      <div class="ck-body">
+        <figure class="sy-fig sy-led" id="sy-c3" role="group" aria-label="Two ledgers, field sheet and system output, with three mismatched sample records.">
+          <div class="sy-lh mono"><span>Field sheet</span><span>System output</span></div>
+          <ol></ol>
+          <div class="sy-stamp"><b>Reproducible</b><span class="mono"></span></div>
+          <figcaption class="mono">Synthetic records, drawn photos · depth in cm</figcaption>
+        </figure>
+        <div class="ck-side">
+          <p class="ck-line" id="ck-line" aria-live="off">SQL joins the field sheet rows and the system rows on sample id.</p>
+          <div class="ck-pair mono" id="ck-pair"></div>
+          <div class="ck-panel">
+<pre class="ck-code mono" data-for="1">SELECT sample_id, s.depth, y.depth, s.day, y.day
+FROM field_sheet AS s
+FULL OUTER JOIN system_rows AS y
+  USING (sample_id)</pre>
+<pre class="ck-code mono" data-for="2">diff = [c for c in ("depth", "day") if sheet[c] != system[c]]
+swapped = sorted(sheet_only_id) == sorted(system_only_id)</pre>
+            <p class="ck-agent mono" id="ck-agent" data-for="3">Agent: the depth differs. Likely an entry slip. Check the photo.</p>
+            <div class="ck-person" data-for="4">
+              <div class="seg ck-recs" role="group" aria-label="Records to check"><button type="button" data-case="0" aria-pressed="true">ES-0410</button><button type="button" data-case="1" aria-pressed="false">ES-0412</button><button type="button" data-case="2" aria-pressed="false">ES-0414</button></div>
+              <div class="ck-photo"><canvas id="ck-photo" role="img" aria-label="Drawn photo of a soil core and its handwritten tag."></canvas></div>
+              <div class="ck-choices" role="group" aria-label="Which record is right"><button type="button" data-choice="sheet">Field Sheet Is Right</button><button type="button" data-choice="system">System Is Right</button><button type="button" data-choice="flag">Flag It</button></div>
+            </div>
+          </div>
+          <button type="button" class="btn" id="ck-go">Check The Photos</button>
+          <ul class="sy-notes mono" id="ck-notes"></ul>
+        </div>
+      </div>
+    </article>
+    <article class="relic panel sy-orch sy-b2 reveal">
+        <div>
+        <p class="kicker mono">AI Tools · Python</p>
+        <h3>One AI Model Plans. Cheaper Ones Do The Work.</h3>
+        <p>A personal project. Each task is split up and sent to the cheapest AI model that can handle it. A stronger model checks the difficult parts.</p>
+        </div>
+        <figure class="sy-fig sy-orch-fig"><canvas id="sy-c4" role="img" aria-label="A small line diagram: one task enters a router, splits to plan, fetch, draft and check workers tagged by cost tier, and merges into one answer while a cost tally stays below a single large model."></canvas></figure>
+      </article>
+  </div>
+</section>
+</div>
+
+<section id="shore" class="leg-card landfall" data-leg="5" aria-labelledby="shore-title">
+  <div class="leg-plate reveal">
+    <p class="kicker">Fixed Land</p>
+    <h2 id="shore-title">Land At Last</h2>
+    <p>That was the last island. The work history and contact details are back on the main page.</p>
+    <div class="leg-go"><a class="btn" href="./#contact">Get in touch</a><a class="btn" href="./#ledger">Read the resume</a><a class="btn" href="#arrival">Sail again <span aria-hidden="true">↑</span></a></div>
+  </div>
+</section>
+</main>
+
+<nav class="chart" aria-label="Islands">
+  <svg viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C40 8 80 8 120 20S200 32 240 20S320 8 360 20S440 32 480 20S560 8 600 20"/></svg>
+  <span class="chart-mark" aria-hidden="true"><svg viewBox="-14 -8 28 16"><path d="M0-7L7 0L0 7L-7 0Z"/></svg></span>
+  <a href="#arrival">Set Out</a><a href="#lidar">Water</a><a href="#layers">Sampling</a><a href="#nitrogen">Nitrogen</a><a href="#checks">Records</a><a href="#shore">Land</a>
+</nav>
+
+<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+<canvas id="ink" aria-hidden="true"></canvas>
+
+<script src="js/words.js?v=79"></script>
+<script src="js/core.js?v=79"></script>
+<script src="js/ink.js?v=79"></script>
+<script src="js/isles.js?v=79"></script>
+<script src="js/sea.js?v=79"></script>
+</body>
+</html>

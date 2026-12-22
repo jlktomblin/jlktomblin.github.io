@@ -108,7 +108,7 @@ li::marker{color:var(--gold)}
 .d-card h2{font-size:clamp(32px,4vw,52px);margin-bottom:.4em}
 
 /* ---------- Bands ---------- */
-.band{position:relative;padding:clamp(90px,14vh,150px) clamp(14px,4vw,64px);max-width:1440px;margin:0 auto}
+.band{position:relative;padding:clamp(64px,10vh,110px) clamp(14px,4vw,64px);max-width:1440px;margin:0 auto}
 .band-head{margin-bottom:36px}
 .band-head h2{margin-bottom:.35em}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease}

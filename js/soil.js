@@ -4,6 +4,7 @@
 (function(){
 'use strict';
 const Site=window.Site,sec=document.getElementById('systems');
+const SECT=document.getElementById('nitrogen'); // this demo's colours come from its own section
 if(!Site||!sec)return;
 const $=id=>document.getElementById(id),clamp=Site.clamp;
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
@@ -108,14 +109,14 @@ function board(){
   const ax=d=>A.x0+(A.x1-A.x0)*d/(ND-1),ay=g=>A.y1-(A.y1-A.y0)*g/A.top;
   const trace=(c,S,to)=>{c.moveTo(ax(0),ay(S[0]));for(let d=1;d<=to;d++)c.lineTo(ax(d),ay(S[d]))};
   function halo(c,t,x,y,col,align){
-    const C=Site.colors(),tw=c.measureText(t).width;
+    const C=Site.colors(SECT),tw=c.measureText(t).width;
     x=align==='right'?clamp(x,tw+2,A.w-2):align==='center'?clamp(x,tw/2+2,A.w-tw/2-2):clamp(x,2,A.w-tw-2);
     c.textAlign=align;c.lineJoin='round';c.lineWidth=4;c.strokeStyle=C.bg;c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y);
   }
   function baseA(){
-    const f=Site.fitCanvas(cvA,2),C=Site.colors(),b=A.base;
+    const f=Site.fitCanvas(cvA,2),C=Site.colors(SECT),b=A.base;
     A.w=f.w;A.h=f.h;A.dpr=f.dpr;A.x1=f.w-10;
-    A.strip=f.h<=330?80:Math.round(f.h*.3);A.y1=f.h-18-A.strip;
+    A.strip=f.h<240?68:f.h<=330?80:Math.round(f.h*.3);A.y1=f.h-18-A.strip;
     A.amp=(A.strip-42)/2;A.zero=A.y1+40+A.amp; /* strip: title row, value row, then the bars */
     let m=NOW[ND-1];for(const p of PAST)m=Math.max(m,p[ND-1]);A.top=Math.ceil((m+200)/200)*200; /* headroom for the difference label */
     b.width=cvA.width;b.height=cvA.height;const c=b.getContext('2d');c.setTransform(f.dpr,0,0,f.dpr,0,0);
@@ -141,7 +142,7 @@ function board(){
   }
   /* fine hatching in the space between this season and the average: ahead leans one way, behind the other */
   function hatch(c,ahead,d,now){
-    const C=Site.colors(),edge=(a,b)=>ahead?Math.max(a,b):Math.min(a,b),n=d|0;
+    const C=Site.colors(SECT),edge=(a,b)=>ahead?Math.max(a,b):Math.min(a,b),n=d|0;
     c.save();c.beginPath();
     c.moveTo(ax(0),ay(edge(NOW[0],AVG[0])));
     for(let q=1;q<=n;q++)c.lineTo(ax(q),ay(edge(NOW[q],AVG[q])));
@@ -154,7 +155,7 @@ function board(){
     c.stroke();c.restore();
   }
   function drawA(){
-    const c=cvA.getContext('2d'),C=Site.colors(),d=day(),now=interp(NOW,pos),mx=ax(pos),my=ay(now);
+    const c=cvA.getContext('2d'),C=Site.colors(SECT),d=day(),now=interp(NOW,pos),mx=ax(pos),my=ay(now);
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cvA.width,cvA.height);c.drawImage(A.base,0,0);
     c.setTransform(A.dpr,0,0,A.dpr,0,0);c.font='13'+MONO;c.textBaseline='middle';
     if(hoverS>=0){
@@ -183,7 +184,7 @@ function board(){
   }
   /* one bar per day up to the chosen day: up and gold when ahead, down and bone when behind */
   function drawStrip(c,d,mx){
-    const C=Site.colors(),step=(A.x1-A.x0)/(ND-1),bw=Math.max(1,step-.7),unit=A.amp/DMAX;
+    const C=Site.colors(SECT),step=(A.x1-A.x0)/(ND-1),bw=Math.max(1,step-.7),unit=A.amp/DMAX;
     for(let q=0;q<=d;q++){
       const n=HELD[q];if(!n)continue;
       const x=ax(q)-bw/2,h=Math.abs(n)*unit,y=n>0?A.zero-h:A.zero,col=n>0?C.gold:C.fg;
@@ -270,7 +271,7 @@ function board(){
   }
   function drawB(){
     project();
-    const c=cvB.getContext('2d'),C=Site.colors();
+    const c=cvB.getContext('2d'),C=Site.colors(SECT);
     c.setTransform(B.dpr,0,0,B.dpr,0,0);c.clearRect(0,0,B.w,B.h);c.lineJoin='round';c.lineCap='butt';
     const corner=[[-1,-1],[1,-1],[1,1],[-1,1]],base=corner.map(q=>prj(q[0],q[1],FLOOR));
     c.strokeStyle=C.line2;c.lineWidth=1;c.beginPath();base.forEach((p,q)=>q?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();
@@ -349,7 +350,7 @@ function board(){
 
   /* ---------- the three inputs, seen from above ---------- */
   function sizeInputs(){
-    const C=Site.colors();
+    const C=Site.colors(SECT);
     for(const q of inputs){
       const f=Site.fitCanvas(q.cv,2),side=Math.min(f.w,f.h)-2;
       q.side=side;q.x=Math.round((f.w-side)/2);q.y=1;q.dpr=f.dpr;
@@ -373,7 +374,7 @@ function board(){
     }
   }
   function drawInputs(){
-    const C=Site.colors(),p=pin>=0?pin:kept,fill=clamp(interp(NOW,pos)/1500,0,1);
+    const C=Site.colors(SECT),p=pin>=0?pin:kept,fill=clamp(interp(NOW,pos)/1500,0,1);
     for(const q of inputs){
       const c=q.cv.getContext('2d');
       c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,q.cv.width,q.cv.height);c.drawImage(q.base,0,0);c.setTransform(q.dpr,0,0,q.dpr,0,0);
@@ -537,9 +538,23 @@ function board(){
   },{threshold:.6}).observe(cvA);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;kick()}});
   Site.onResize(rebuild);
+  /* the sheet sizes every canvas, so follow their boxes */
+  if(window.ResizeObserver){
+    let due=0;const fit=new ResizeObserver(()=>{if(!due)due=requestAnimationFrame(()=>{due=0;rebuild()})});
+    [cvA,cvB,...inputs.map(q=>q.cv)].forEach(el=>fit.observe(el));
+  }
   Site.on('motion',on=>{playBtn.disabled=!on;if(!on)still()});
   Site.on('view',v=>{if(v==='codex')rebuild()});
   if(document.fonts)document.fonts.ready.then(rebuild);
+}
+
+/* narrow screens: heat or nitrogen. And the method panel closes from inside or with Escape */
+const relic=document.querySelector('#nitrogen .sy-b1'),flips=relic?[...relic.querySelectorAll('[data-flip]')]:[],method=relic&&relic.querySelector('.blueprint');
+flips.forEach(b=>b.addEventListener('click',()=>{relic.dataset.pane=b.dataset.flip;flips.forEach(o=>o.setAttribute('aria-pressed',o===b))}));
+if(method){
+  const shut=()=>{method.open=false;method.querySelector('summary').focus()};
+  method.querySelector('.bp-close').addEventListener('click',shut);
+  method.addEventListener('keydown',e=>{if(e.key==='Escape'&&method.open)shut()});
 }
 
 const near=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;near.disconnect();board()},{rootMargin:'100% 0px'});

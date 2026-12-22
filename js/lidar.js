@@ -1,10 +1,11 @@
 /* lidar.js: 2.5D LiDAR DEM + D8 flow lab, four sensing lenses (Canvas 2D only).
    Terrain, priority-flood, D8, accumulation, ponding, a cached engraved mesh with
-   per-quad occlusion-correct layers, a light animated overlay, rain, laser transect. */
+   per-quad occlusion-correct layers, a light animated overlay, rain, cross-section. */
 (function(){
 'use strict';
 const sec=document.getElementById('lidar');
 const cv=document.getElementById('terrain'),pcv=document.getElementById('profile');
+const SECT=document.getElementById('lidar'); // this demo's colours come from its own section
 if(!sec||!cv||!pcv||typeof Site==='undefined')return;
 const $=id=>document.getElementById(id);
 const N=56,NN=N*N,CELL=10,SPAN=560,CHAN_T=40;
@@ -94,6 +95,7 @@ const STEPS=[
  ['Rain','Rain races off the drumlins and stalls in the hollows.','DROP = RAIN · OUT = LEFT BLOCK · HELD = POOLED 3 s+']
 ];
 const NSTEP=STEPS.length;
+const SHORT=['Glacier hills and an old meltwater valley.','Water takes the steepest way down.','Water from 40+ cells forms a channel.','Hollows hold water until they spill.','Rain runs off hills and stalls in hollows.'];
 const LENS=[
  ['Contours','CONTOURS 1 m · BOLD EVERY 5 m','Lines of equal elevation, 1 m apart.'],
  ['Hachures','HACHURES · DENSER = STEEPER, SHADED SIDE','Strokes run downslope, denser where it is steep.'],
@@ -305,7 +307,7 @@ function text(ctx,s,x,y,col,align,bgc){
 function render(t,dt){
   const f=Site.fitCanvas(cv,1.5),w=f.w,h=f.h,dpr=f.dpr,ctx=f.ctx;
   if(w<60||h<60)return;
-  const c=Site.colors(),T=Site.motion?t:0;
+  const c=Site.colors(SECT),T=Site.motion?t:0;
   const key=[az.toFixed(3),tilt.toFixed(3),zex,w,h,dpr,Site.realm,Math.min(step,3),lens].join('|');
   if(key!==meshKey){meshKey=key;buildMesh(w,h,dpr,c)}
   if(Site.motion&&dt>0)rainStep(dt);
@@ -318,8 +320,8 @@ function render(t,dt){
     ctx.setLineDash([])}
   /* pond depth labels */
   if(step>=3)for(const p of pondLabels){if(!VIS[p.c])continue;text(ctx,p.d.toFixed(1)+' m',PX[p.c],PY[p.c]-12,c.cy,'center',c.bg)}
-  /* laser transect */
-  drawLaser(ctx,c,T);
+  /* the cross-section line shows only while its slider is in use */
+  if(performance.now()<cutUntil)drawCut(ctx,c);
   /* hover highlight */
   if(hoverV>=0)drawHover(ctx,c);
   /* rain */
@@ -330,12 +332,15 @@ function render(t,dt){
   const key2=(s,col)=>{let line='';const put=()=>{text(ctx,line,w-ctx.measureText(line).width-17,ly,col,'left');ly+=18};
     for(const part of s.split(' \u00b7 ')){const next=line?line+' \u00b7 '+part:part;if(line&&ctx.measureText(next).width>w-24){put();line=part}else line=next}
     put();ly+=6};
-  key2(STEPS[step][2],c.mute);
-  if(lens>0)key2(LENS[lens][1],c.gold);
+  if(w>=480){ /* a phone has no room for a corner label over the ground */
+    key2(STEPS[step][2],c.mute);
+    if(lens>0)key2(LENS[lens][1],c.gold);
+  }
   if(outN!==shownOut||heldN!==shownHeld){shownOut=outN;shownHeld=heldN;if(stDrops)stDrops.textContent=outN+' / '+heldN}
   drawProfile(t,T);
 }
-function drawLaser(ctx,c,T){
+let cutUntil=0,cutT=0;
+function drawCut(ctx,c){
   const j=cutRow,r0=j*N;
   ctx.lineWidth=1.6;ctx.strokeStyle=c.red;ctx.beginPath();let pen=false;
   for(let i=0;i<N;i++){const v=r0+i;if(VIS[v]){if(pen)ctx.lineTo(PX[v],PY[v]);else ctx.moveTo(PX[v],PY[v]);pen=true}else pen=false}
@@ -343,21 +348,7 @@ function drawLaser(ctx,c,T){
   ctx.lineWidth=.8;ctx.strokeStyle=Site.alpha(c.red,.35);ctx.setLineDash([2,3]);ctx.beginPath();pen=false;
   for(let i=0;i<N;i++){const v=r0+i;if(!VIS[v]){if(pen)ctx.lineTo(PX[v],PY[v]);else ctx.moveTo(PX[v],PY[v]);pen=true}else pen=false}
   ctx.stroke();ctx.setLineDash([]);
-  /* emitter above the right-hand end */
-  const e=PX[r0]>PX[r0+N-1]?r0:r0+N-1,ex=PX[e],ey=PY[e]-84;
-  ctx.strokeStyle=Site.alpha(c.red,.55);ctx.lineWidth=.8;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(ex,ey+6);ctx.lineTo(ex,PY[e]);ctx.stroke();ctx.setLineDash([]);
-  const sw=((T*.2)%1),n=7;
-  ctx.lineWidth=.8;ctx.setLineDash([3,4]);ctx.lineDashOffset=-T*40;ctx.strokeStyle=Site.alpha(c.red,.8);ctx.beginPath();
-  swTargets.length=0;
-  for(let k=0;k<n;k++){const fi=((sw+k/n)%1)*(N-1),i=Math.round(fi),v=r0+i;swTargets.push(i);if(!VIS[v])continue;ctx.moveTo(ex,ey+6);ctx.lineTo(PX[v],PY[v])}
-  ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
-  ctx.fillStyle=c.red;for(const i of swTargets){const v=r0+i;if(VIS[v])ctx.fillRect(PX[v]-1.5,PY[v]-1.5,3,3)}
-  ctx.fillStyle=c.bg;ctx.strokeStyle=c.red;ctx.lineWidth=1.3;ctx.fillRect(ex-8,ey-4,16,10);ctx.strokeRect(ex-8,ey-4,16,10);
-  ctx.beginPath();ctx.moveTo(ex-3,ey+6);ctx.lineTo(ex,ey+10);ctx.lineTo(ex+3,ey+6);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(ex-5,ey-4);ctx.lineTo(ex-5,ey-9);ctx.lineTo(ex+5,ey-9);ctx.lineTo(ex+5,ey-4);ctx.stroke();
-  text(ctx,'LIDAR · ROW '+j,Math.min(ex,cw-70),ey-17,c.red,'center',c.bg);
 }
-const swTargets=[];
 function drawHover(ctx,c){
   const v=hoverV;
   ctx.fillStyle=Site.alpha(c.gold,.9);
@@ -391,11 +382,10 @@ function drawRain(ctx,c){
 let pCache=null,pKey='',PL={ml:46,mr:12,w:300,h:150};
 function drawProfile(t,T){
   const f=Site.fitCanvas(pcv,1.5),w=f.w,h=f.h,dpr=f.dpr,ctx=f.ctx;if(w<60||h<40)return;
-  const c=Site.colors(),key=[cutRow,w,h,dpr,Site.realm].join('|');
+  const c=Site.colors(SECT),key=[cutRow,w,h,dpr,Site.realm].join('|');
   if(key!==pKey){pKey=key;buildProfile(w,h,dpr,c)}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,pcv.width,pcv.height);ctx.drawImage(pCache,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
   const pw=w-PL.ml-PL.mr,r0=cutRow*N,yb=h-PL.mb;
-  ctx.fillStyle=c.red;for(const i of swTargets)ctx.fillRect(PL.ml+i/(N-1)*pw-1,yb-5,2,5);
   if(hoverV>=0&&((hoverV/N)|0)===cutRow){const i=hoverV%N,x=PL.ml+i/(N-1)*pw,y=PL.mt+(PL.zhi-raw[hoverV])/(PL.zhi-PL.zlo)*(yb-PL.mt);
     ctx.strokeStyle=c.gold;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,PL.mt);ctx.lineTo(x,yb);ctx.stroke();
     ctx.fillStyle=c.gold;ctx.fillRect(x-3,y-3,6,6);
@@ -414,9 +404,10 @@ function buildProfile(w,h,dpr,c){
   if(profRange)profRange.textContent='row '+cutRow+' · '+Math.round(lo)+'–'+Math.round(hi)+' m';
   /* grid + axis labels */
   ctx.lineWidth=1;ctx.strokeStyle=c.line;ctx.fillStyle=c.mute;
-  for(let k=0;k<3;k++){const z=zlo+(zhi-zlo)*k/2,y=Y(z);ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(w-mr,y);ctx.stroke();text(ctx,Math.round(z)+' m',ml-6,y,c.mute,'right')}
+  const low=h<120;
+  for(let k=0;k<3;k+=low?2:1){const z=zlo+(zhi-zlo)*k/2,y=Y(z);ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(w-mr,y);ctx.stroke();text(ctx,Math.round(z)+' m',ml-6,y,c.mute,'right')}
   const wide=w>600;for(let m=0;m<=SPAN;m+=wide?140:280){const x=ml+m/SPAN*pw;ctx.beginPath();ctx.moveTo(x+.5,yb);ctx.lineTo(x+.5,yb+4);ctx.stroke();
-    if(m>0)text(ctx,m+' m',Math.min(x,w-mr-18),yb+13,c.mute,'center')}
+    if(m>0&&(!low||m===SPAN))text(ctx,m+' m',Math.min(x,w-mr-18),yb+13,c.mute,'center')}
   /* hatch below ground */
   ctx.strokeStyle=Site.alpha(c.fg,.22);ctx.lineWidth=.6;ctx.beginPath();
   for(let x=ml;x<=w-mr;x+=4){ctx.moveTo(x,Y(zAt(raw,x))+1);ctx.lineTo(x,yb)}ctx.stroke();
@@ -432,13 +423,14 @@ function buildProfile(w,h,dpr,c){
   ctx.strokeStyle=c.fg;ctx.lineWidth=1.3;ctx.beginPath();for(let i=0;i<N;i++){const x=X(i),y=Y(raw[r0+i]);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.stroke();
   /* stream crossings */
   let lastLx=-99,i=0;
+  let most=0;for(let q=0;q<N;q++)most=Math.max(most,acc[r0+q]);
   while(i<N){if(acc[r0+i]<CHAN_T){i++;continue}let b=i,k=i;while(k<N&&acc[r0+k]>=CHAN_T){if(acc[r0+k]>acc[r0+b])b=k;k++}i=k;
     const x=X(b),y=Y(raw[r0+b]);ctx.strokeStyle=c.cy;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y-3);ctx.lineTo(x,y-14);ctx.stroke();
     ctx.fillStyle=c.cy;ctx.beginPath();ctx.moveTo(x-3,y-14);ctx.lineTo(x+3,y-14);ctx.lineTo(x,y-9);ctx.closePath();ctx.fill();
-    if(x-lastLx>52){text(ctx,(acc[r0+b]*.01).toFixed(1)+' ha',Site.clamp(x,ml+18,w-mr-18),Math.max(mt+6,y-22),c.cy,'center',c.bg);lastLx=x}}
+    if(low?acc[r0+b]===most:x-lastLx>52){text(ctx,(acc[r0+b]*.01).toFixed(1)+' ha',Site.clamp(x,ml+18,w-mr-18),Math.max(mt+6,y-22),c.cy,'center',c.bg);lastLx=x}}
   /* red baseline */
   ctx.strokeStyle=c.red;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(ml,yb);ctx.lineTo(w-mr,yb);ctx.stroke();
-  text(ctx,'LASER · ROW '+cutRow,ml+2,yb+13,c.red,'left');
+  text(ctx,'ROW '+cutRow,ml+2,yb+13,c.red,'left');
 }
 
 /* ---------- steps + narration ---------- */
@@ -454,7 +446,7 @@ function setRain(on){rainOn=on;if(rainBtn){rainBtn.textContent='Rain: '+(on?'on'
 function setStep(s){
   const prev=step;step=Site.clamp(s|0,0,NSTEP-1);
   stepBtns.forEach(b=>b.setAttribute('aria-selected',+b.dataset.step===step));
-  if(capK)capK.textContent='Step '+(step+1)+' · '+STEPS[step][0];if(capT)capT.textContent=STEPS[step][1];
+  if(capK)capK.textContent='Step '+(step+1)+' · '+STEPS[step][0];if(capT)capT.replaceChildren(...[['cap-full',STEPS[step][1]],['cap-short',SHORT[step]]].map(([cls,t])=>{const e=document.createElement('span');e.className=cls;e.textContent=t;return e}));
   if(step===4)setRain(true);else if(prev===4)setRain(false);
   schedule();
 }
@@ -471,7 +463,7 @@ new IntersectionObserver(es=>{const e=es[es.length-1];
 /* ---------- controls ---------- */
 rainBtn&&rainBtn.addEventListener('click',()=>{stopNarr();setRain(!rainOn);if(rainOn&&!Site.motion)Site.toast('Rain needs Motion on (top bar).');schedule()});
 zexIn&&zexIn.addEventListener('input',()=>{stopNarr();zex=+zexIn.value||4;if(zexOut)zexOut.textContent=zex+'×';schedule()});
-cutIn&&cutIn.addEventListener('input',()=>{stopNarr();cutRow=Site.clamp(+cutIn.value|0,0,N-1);if(cutOut)cutOut.textContent='row '+cutRow;schedule()});
+cutIn&&cutIn.addEventListener('input',()=>{stopNarr();cutRow=Site.clamp(+cutIn.value|0,0,N-1);if(cutOut)cutOut.textContent='row '+cutRow;cutUntil=performance.now()+1600;clearTimeout(cutT);cutT=setTimeout(schedule,1650);schedule()});
 if(zexOut)zexOut.textContent=zex+'×';if(cutOut)cutOut.textContent='row '+cutRow;
 lensBtns.forEach(b=>b.addEventListener('click',()=>{stopNarr();lens=Site.clamp(+b.dataset.lens|0,0,LENS.length-1);
   lensBtns.forEach(o=>o.setAttribute('aria-pressed',+o.dataset.lens===lens));if(lensNote)lensNote.textContent=LENS[lens][2];schedule()}));
@@ -504,6 +496,11 @@ Site.on('realm',()=>{meshKey='';pKey='';schedule()});
 Site.on('motion',on=>{if(!on){pauseNarr();for(const p of P)p.on=0;setRain(false)}else{if(step===4)setRain(true);if(watched)runNarr()}schedule()});
 Site.on('view',v=>{if(v!=='codex'){watched=false;pauseNarr()}meshKey='';pKey='';schedule()});
 Site.onResize(()=>{meshKey='';pKey='';schedule()});
+/* the sheet sizes the canvases, so follow their boxes. Both keys carry width and height */
+if(window.ResizeObserver){const fit=new ResizeObserver(()=>schedule());fit.observe(cv);fit.observe(pcv)}
+/* narrow screens: profile or numbers. Both keep their size, so nothing needs redrawing */
+const flips=[...sec.querySelectorAll('[data-flip]')],labEl=sec.querySelector('.lab');
+flips.forEach(b=>b.addEventListener('click',()=>{labEl.dataset.pane=b.dataset.flip;flips.forEach(o=>o.setAttribute('aria-pressed',o===b))}));
 
 /* initial state: motion on tells the story; motion off shows accumulation */
 setRain(false);

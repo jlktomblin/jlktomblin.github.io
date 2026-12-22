@@ -17,12 +17,14 @@ const Site={
 window.Site=Site;
 
 /* ---------- colours ---------- */
-let colorCache=null;
-Site.colors=function(){
-  if(colorCache)return colorCache;
-  const cs=getComputedStyle(document.body),g=k=>cs.getPropertyValue(k).trim();
-  colorCache={bg:g('--bg'),fg:g('--fg'),mute:g('--mute'),line:g('--line'),line2:g('--line2'),gold:g('--gold'),cy:g('--cy'),red:g('--red')};
-  return colorCache;
+let colorCache=new Map(); // per element: a demo section reads its own colour variables
+Site.colors=function(el){
+  const key=el||document.body;
+  if(colorCache.has(key))return colorCache.get(key);
+  const cs=getComputedStyle(key),g=k=>cs.getPropertyValue(k).trim();
+  const out={bg:g('--bg'),fg:g('--fg'),mute:g('--mute'),line:g('--line'),line2:g('--line2'),gold:g('--gold'),cy:g('--cy'),red:g('--red')};
+  colorCache.set(key,out);
+  return out;
 };
 /* rgba() from a hex colour with alpha */
 Site.alpha=function(hex,a){
@@ -59,7 +61,7 @@ let lastW=innerWidth,lastH=innerHeight;
 addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{
   // ignore mobile URL-bar height jitter: only width changes or big height changes
   if(innerWidth===lastW&&Math.abs(innerHeight-lastH)<120)return;
-  lastW=innerWidth;lastH=innerHeight;colorCache=null;rzFns.forEach(f=>{try{f()}catch(e){console.error(e)}});},140)});
+  lastW=innerWidth;lastH=innerHeight;colorCache.clear();rzFns.forEach(f=>{try{f()}catch(e){console.error(e)}});},140)});
 
 /* ---------- visibility + the one animation loop ---------- */
 const loops=[];
@@ -105,9 +107,9 @@ let codexScroll=0;
 function applyView(){
   const want=location.hash==='#ledger'?'ledger':'codex',prev=Site.view;
   if(want==='ledger'&&prev!=='ledger')codexScroll=scrollY;
-  root.dataset.view=want;colorCache=null; // the resume view has its own colours
+  root.dataset.view=want;colorCache.clear(); // the resume view has its own colours
   document.querySelectorAll('[data-view-link]').forEach(a=>{if(a.dataset.viewLink===want)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(want==='ledger'&&prev!=='ledger'){window.scrollTo({top:0,behavior:'instant'});document.getElementById('ledger').focus({preventScroll:true})}
+  if(want==='ledger'&&prev!=='ledger'){window.scrollTo({top:0,behavior:'instant'});document.getElementById('ledger')?.focus({preventScroll:true})}
   if(want==='codex'&&prev==='ledger'){
     const id=location.hash.slice(1),t=id&&document.getElementById(id);
     if(t&&id!=='signal'&&id!=='codex')requestAnimationFrame(()=>t.scrollIntoView({behavior:'instant'}));
@@ -234,15 +236,15 @@ Site.drag=function(cv,h){
 /* ---------- lazy scenes ----------
    Each scene's script runs when its section is within 1.5 screens. Scripts run in insertion order (async=false),
    so geo lands first. After the hero has settled the rest are prefetched, so arrival costs no network. */
-const SCENES={tally:['tally'],descent:['geo','descent'],lidar:['lidar'],layers:['layers'],
+const SCENES={tally:['tally'],descent:['geo','descent'],voyage:['planet'],lidar:['lidar'],layers:['layers'],
   systems:['soil','systems','orch'],instruments:['sky'],ground:['plates'],oaths:['oaths'],contact:[],finale:['geo','finale']};
-const IDS=Object.keys(SCENES),ver=(document.currentScript.src.split('?')[1]||''),url=n=>'js/'+n+'.js'+(ver&&'?'+ver),added={};
+const IDS=Object.keys(SCENES).filter(id=>document.getElementById(id)),ver=(document.currentScript.src.split('?')[1]||''),url=n=>'js/'+n+'.js'+(ver&&'?'+ver),added={};
 function load(id){let last;(SCENES[id]||[]).forEach(n=>{if(added[n])return;added[n]=1;
   last=document.createElement('script');last.src=url(n);last.async=false;document.body.appendChild(last)});return last}
 /* A jump (dock, link, #hash) loads everything above the target too. Some scenes add height as they arrive,
    so the target is aimed at again once the last one has run. */
 function jump(hash){
-  const id=hash.slice(1),i=IDS.indexOf(id.replace(/^stop-.*/,'descent'));if(i<0)return;
+  const id=hash.slice(1),i=IDS.indexOf(id.replace(/^stop-.*/,'descent').replace(/-demo$/,'').replace(/^(nitrogen|checks|shore)$/,'systems'));if(i<0)return;
   let last;IDS.slice(0,i+2).forEach(k=>last=load(k)||last);
   last&&last.addEventListener('load',()=>{
     const t=document.getElementById(id),ro=new ResizeObserver(()=>t.scrollIntoView()),stop=()=>ro.disconnect();

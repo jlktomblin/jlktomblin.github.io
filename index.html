@@ -22,25 +22,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Jacquard+24&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=45">
-<link rel="stylesheet" href="css/lidar.css?v=45">
-<link rel="stylesheet" href="css/layers.css?v=45">
-<link rel="stylesheet" href="css/systems.css?v=45">
-<link rel="stylesheet" href="css/sky.css?v=45">
-<link rel="stylesheet" href="css/oaths.css?v=45">
-<link rel="stylesheet" href="css/hero.css?v=45">
-<link rel="stylesheet" href="css/tally.css?v=45">
-<link rel="stylesheet" href="css/plates.css?v=45">
-<link rel="stylesheet" href="css/atlas.css?v=45">
-<link rel="stylesheet" href="css/ground.css?v=45">
-<link rel="stylesheet" href="css/finale.css?v=45">
-<link rel="stylesheet" href="css/soil.css?v=45">
-<link rel="stylesheet" href="css/contact.css?v=45">
-<link rel="stylesheet" href="css/words.css?v=45">
+<link rel="stylesheet" href="css/site.css?v=79">
+<link rel="stylesheet" href="css/sky.css?v=79">
+<link rel="stylesheet" href="css/oaths.css?v=79">
+<link rel="stylesheet" href="css/hero.css?v=79">
+<link rel="stylesheet" href="css/tally.css?v=79">
+<link rel="stylesheet" href="css/plates.css?v=79">
+<link rel="stylesheet" href="css/atlas.css?v=79">
+<link rel="stylesheet" href="css/ground.css?v=79">
+<link rel="stylesheet" href="css/finale.css?v=79">
+<link rel="stylesheet" href="css/contact.css?v=79">
+<link rel="stylesheet" href="css/words.css?v=79">
+<link rel="stylesheet" href="css/door.css?v=79">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Jonathan Tomblin","jobTitle":"Environmental Management Co-op Student","alumniOf":{"@type":"CollegeOrUniversity","name":"University of Guelph"},"address":{"@type":"PostalAddress","addressRegion":"ON","addressCountry":"CA"},"url":"https://jlktomblin.github.io/","sameAs":["https://www.linkedin.com/in/jonathan-tomblin/","https://github.com/jlktomblin"],"knowsAbout":["Agronomy","LiDAR","GIS","QGIS","ArcGIS","Soil sampling","Drone imagery","NDVI","Python","SQL","Excess soil management"]}
 </script>
-<script>try{localStorage.removeItem('jt-realm');document.documentElement.dataset.realm='obsidian';if(location.hash==='#ledger')document.documentElement.dataset.view='ledger'}catch(e){}</script>
+<script>if(/^#(lidar|layers|systems)$/.test(location.hash))location.replace('demos.html'+location.hash.replace('systems','nitrogen'));try{localStorage.removeItem('jt-realm');document.documentElement.dataset.realm='obsidian';if(location.hash==='#ledger')document.documentElement.dataset.view='ledger'}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#ledger">Skip to resume</a>
@@ -54,6 +51,7 @@
   <div class="top-controls">
     <div class="seg view-seg" role="group" aria-label="View">
       <a href="#codex" data-view-link="codex" aria-current="page">Portfolio</a>
+      <a class="seg-demos" href="demos.html">Demos</a>
       <a href="#ledger" data-view-link="ledger">Resume</a>
     </div>
     <a class="btn-pdf" href="assets/Jonathan_Tomblin_Resume.pdf" download>PDF</a>
@@ -62,9 +60,7 @@
       <summary>Menu</summary>
       <nav aria-label="Sections">
         <a href="#descent">From Space To Leaf</a>
-        <a href="#lidar">LiDAR Lab</a>
-        <a href="#layers">Field Layers</a>
-        <a href="#systems">Tools Built</a>
+        <a href="#voyage">Demos</a>
         <a href="#instruments">What Are You Hiring For?</a>
         <a href="#ground">The Person</a>
         <a href="#oaths">Working Rules</a>
@@ -145,14 +141,14 @@
         <p class="kicker mono">The descent · 450 km</p>
         <h2 id="descent-title">Somewhere Down There Is Perth County.</h2>
         <p>That is home, in Southwestern Ontario. Scroll to drop from satellite height down to a single corn leaf.</p>
-        <p class="hint mono"><a href="#lidar">Skip to the LiDAR lab ↓</a></p>
+        <p class="hint mono"><a href="#voyage">Skip to the demos ↓</a></p>
       </div>
     </article>
     <article class="d-step" id="stop-drone">
       <div class="d-card panel reveal">
         <p class="kicker mono">Upside Robotics · 120 m</p>
         <h3>Which Field Comes First?</h3>
-        <p>Drone flights were turned into crop health maps, which helped decide where to go first. Flown with a Transport Canada pilot certificate.</p>
+        <p>Drone flights were turned into crop health maps, which helped prioritize fields and applications. Flown with a Transport Canada pilot certificate.</p>
       </div>
     </article>
     <article class="d-step" id="stop-row">
@@ -174,192 +170,25 @@
         <p class="kicker mono">Inside the leaf · 40 <span class="nocase">µm</span></p>
         <h3>The Gold Dots Are Nitrogen.</h3>
         <p>Rain can wash nitrogen below the roots before the plant ever gets it. Python and SQL tools were built to flag where that risk is high.</p>
-        <a class="btn" href="#lidar">See the land underneath <span aria-hidden="true">↓</span></a>
+        <a class="btn" href="#voyage">See the demos <span aria-hidden="true">↓</span></a>
       </div>
     </article>
   </div>
 </section>
 
-<!-- ============ II · PROOF IN THE LAND ============ -->
-<section id="lidar" class="band" aria-labelledby="lidar-title">
-  <header class="band-head reveal">
-    <h2 id="lidar-title">Where The Water Goes Before It Rains.</h2>
-    <p class="lede">LiDAR measures the shape of the land by laser. From that shape, this demo works out where rain will run and where it will sit. A drainage dashboard built at Upside Robotics uses the same method.</p>
-  </header>
-
-  <div class="lab panel reveal">
-    <div class="lab-bar mono">
-      <span class="lab-hint" id="lab-hint"><span class="hint-fine">Drag to rotate · hover to trace water · click to make it rain</span><span class="hint-touch">Drag to rotate · tap to make it rain</span></span>
-    </div>
-    <div class="lab-steps" role="tablist" aria-label="What the model is showing">
-      <button type="button" role="tab" data-step="0" aria-selected="true"><b>1</b> Terrain</button>
-      <button type="button" role="tab" data-step="1" aria-selected="false"><b>2</b> Flow</button>
-      <button type="button" role="tab" data-step="2" aria-selected="false"><b>3</b> Accumulate</button>
-      <button type="button" role="tab" data-step="3" aria-selected="false"><b>4</b> Pond</button>
-      <button type="button" role="tab" data-step="4" aria-selected="false"><b>5</b> Rain</button>
-    </div>
-    <div class="lab-lens mono">
-      <span class="lab-lens-k">Lens</span>
-      <div class="seg" role="group" aria-label="Sensing lens">
-        <button type="button" data-lens="0" aria-pressed="true">Contours</button>
-        <button type="button" data-lens="1" aria-pressed="false">Hachures</button>
-        <button type="button" data-lens="2" aria-pressed="false">Point cloud</button>
-        <button type="button" data-lens="3" aria-pressed="false">Wetness</button>
-      </div>
-      <span class="lab-lens-note" id="lens-note">Same ground, four ways.</span>
-    </div>
-    <div class="lab-grid">
-      <div class="lab-view">
-        <canvas id="terrain" tabindex="0" role="img" aria-label="Rotatable 3D terrain model. Use left and right arrow keys to rotate, up and down to tilt."></canvas>
-        <div class="lab-caption" aria-live="polite">
-          <p class="mono lab-cap-k" id="cap-k">Step 1 · Terrain</p>
-          <p id="cap-t">The long ridges are drumlins, hills shaped by glaciers. The trough is an old meltwater valley.</p>
-        </div>
-        <p class="lab-cell mono" id="cell-readout" aria-live="off">Hover the terrain: <b class="gold">gold</b> = everything that drains through that point, <b class="cy">blue</b> = where it goes next.</p>
-      </div>
-      <aside class="lab-side">
-        <div class="lab-ctrl">
-          <label class="mono" for="zex">Vertical exaggeration <output id="zex-out">4×</output></label>
-          <input type="range" id="zex" min="1" max="10" step="0.5" value="4">
-          <label class="mono" for="cut">Laser transect <output id="cut-out">row 30</output></label>
-          <input type="range" id="cut" min="0" max="55" step="1" value="30">
-          <div class="lab-btns">
-            <button type="button" class="btn" id="rain-btn" aria-pressed="false">Rain: off</button>
-            <button type="button" class="btn" id="narrate-btn">Replay story</button>
-          </div>
-        </div>
-        <dl class="lab-stats mono">
-          <div><dt>Relief</dt><dd id="st-relief">–</dd></div>
-          <div><dt>Steepest slope</dt><dd id="st-slope">–</dd></div>
-          <div><dt>Channel cells</dt><dd id="st-chan">–</dd></div>
-          <div><dt>Ponding area</dt><dd id="st-pond">–</dd></div>
-          <div><dt>Main outlet drains</dt><dd id="st-out">–</dd></div>
-          <div><dt>Raindrops out / held</dt><dd id="st-drops">0 / 0</dd></div>
-        </dl>
-      </aside>
-    </div>
-    <div class="lab-profile">
-      <p class="mono lab-prof-k">2D elevation profile · synced to the red laser · <span id="prof-range"></span></p>
-      <canvas id="profile" role="img" aria-label="Elevation profile along the laser transect."></canvas>
-    </div>
-    <p class="lab-note mono">Modelled terrain. The real dashboard runs on Ontario open LiDAR.</p>
-  </div>
-</section>
-
-<!-- ============ THREE LAYERS, ONE DECISION ============ -->
-<section id="layers" class="band" aria-labelledby="layers-title">
-  <header class="band-head reveal">
-    <h2 id="layers-title">Where Would You Sample?</h2>
-    <p class="lede">Three maps of one field: the soil type, where water collects (TWI), and crop health seen by drone (NDVI). Stack them, and the best places to sample stand out.</p>
-  </header>
-  <div class="lyr panel reveal">
-    <div class="lyr-bar mono"><span>Synthetic 41 ha field, not client data</span><span>Drag to rotate · hover or tap for values</span></div>
-    <div class="lyr-ctl">
-      <div class="lyr-track">
-        <input type="range" id="lyr-range" min="0" max="3" step="0.01" value="0" aria-label="Layer: soil, TWI, NDVI, decision" aria-valuetext="Soil">
-        <div class="lyr-stops"><button type="button" aria-current="true">Soil</button><button type="button" aria-current="false">TWI</button><button type="button" aria-current="false">NDVI</button><button type="button" aria-current="false">Decision</button></div>
-      </div>
-      <div class="lyr-row">
-        <button type="button" class="btn" id="lyr-play" aria-pressed="false">Walk through</button>
-        <button type="button" class="btn" id="lyr-ov" aria-pressed="false">Compare two layers</button>
-        <label class="lyr-swipe mono" id="lyr-swipe" hidden>Swipe <input type="range" id="lyr-swipe-r" min="0" max="100" step="1" value="50" aria-label="Swipe line position"></label>
-      </div>
-    </div>
-    <div class="lyr-grid">
-      <div class="lyr-view">
-        <canvas id="lyr-cv" tabindex="0" role="img" aria-label="Rotatable 3D model of a synthetic field showing soil, topographic wetness, NDVI and the combined management zones. Use the arrow keys to rotate and tilt."></canvas>
-        <div class="lyr-rot" role="group" aria-label="Rotate the field"><div class="seg"><button type="button" data-rot="l" aria-label="Rotate left">&larr;</button><button type="button" data-rot="r" aria-label="Rotate right">&rarr;</button><button type="button" data-rot="u" aria-label="Tilt up">&uarr;</button><button type="button" data-rot="d" aria-label="Tilt down">&darr;</button></div></div>
-      </div>
-      <aside class="lyr-side">
-        <p class="lyr-k mono" id="lyr-name" aria-live="polite">Layer 1 of 3 · Soil</p>
-        <h3 id="lyr-title">Soil Texture And Organic Matter</h3>
-        <p class="lyr-what" id="lyr-what"></p>
-        <dl class="lyr-vals mono" aria-label="Values under the pointer">
-          <div><dt>Soil</dt><dd id="v-soil">&ndash;</dd></div>
-          <div><dt>TWI</dt><dd id="v-twi">&ndash;</dd></div>
-          <div><dt>NDVI</dt><dd id="v-ndvi">&ndash;</dd></div>
-          <div><dt>Zone</dt><dd id="v-zone">&ndash;</dd></div>
-        </dl>
-        <p class="lyr-probe mono" id="lyr-probe"></p>
-        <div class="lyr-dec" id="lyr-dec" hidden>
-          <ul></ul>
-          <p class="lyr-hedge mono">Illustration only. Real rates need local data and an agronomist's call.</p>
-        </div>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<!-- ============ IV · SYSTEMS ============ -->
-<section id="systems" class="band" aria-labelledby="systems-title">
-  <header class="band-head reveal">
-    <h2 id="systems-title">Tools Built Along The Way.</h2>
-    <p class="lede">Three examples. All the numbers shown are made up, so no farm&rsquo;s records are on display.</p>
-  </header>
-  <div class="relics sy-grid">
-    <article class="relic panel sy-b1 reveal">
-      <p class="kicker mono">Build I · Python · Slack</p>
-      <h3>How Much Nitrogen Has The Soil Released?</h3>
-      <p class="sy-lead">As soil warms up, its organic matter breaks down and feeds nitrogen to the crop. That is mineralization. Two prototype Slack bots kept track of it. The first compared the season&rsquo;s heat with past years. The second turned heat, organic matter and wetness into an estimate for every part of the field.</p>
-      <div id="syn" class="syn">
-        <div class="syn-post syn-p1" id="syn-p1"></div>
-        <div class="syn-post syn-p2" id="syn-p2"></div>
-        <div class="sy-ctl syn-ctl">
-          <button type="button" class="btn" id="syn-play"><span>Play</span></button>
-          <input type="range" id="syn-day" min="0" max="152" value="75" step="1" aria-label="Day of the season">
-          <span class="mono" id="syn-date" aria-hidden="true"></span>
-        </div>
-        <figure class="syn-fa">
-          <figcaption><b>1</b> Heat so far, against past seasons</figcaption>
-          <canvas id="syn-a" role="img" aria-label="Accumulated growing degree days from May 1: this season in gold against ten past seasons and their average. Drag or tap to choose the day; the day slider does the same."></canvas>
-        </figure>
-        <figure class="syn-fb">
-          <figcaption><b>2</b> <span id="syn-bt">Nitrogen released</span></figcaption>
-          <div class="syn-stage">
-            <canvas id="syn-b" tabindex="0" role="img" aria-label="The field in three dimensions: height is kilograms of nitrogen per hectare released so far. Drag or use the arrow keys to rotate and tilt."></canvas>
-            <div class="syn-read mono" id="syn-read"><span></span><span></span></div>
-          </div>
-        </figure>
-        <div class="syn-in" role="group" aria-label="The three inputs to the estimate. Choose one to see it alone.">
-          <button type="button" data-in="gdd" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Heat so far</span><span class="mono" id="syn-gdd"></span></button>
-          <button type="button" data-in="om" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Organic matter</span><span class="mono">1.8 to 5.5 %</span></button>
-          <button type="button" data-in="twi" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Wetness (TWI)</span><span class="mono">4 to 13</span></button>
-        </div>
-        <svg class="syn-link" aria-hidden="true"><path id="syn-link"/></svg>
-      </div>
-      <details class="blueprint"><summary class="mono">How the estimate works</summary>
-        <ol class="mono">
-          <li><b>Heat</b> growing degree days (GDD), base 10 °C, added up from May 1</li>
-          <li><b>Compare</b> with ten past seasons: how many days ahead or behind</li>
-          <li><b>Estimate</b> N released = 0.016 × OM % × wetness factor × GDD, cell by cell</li>
-          <li><b>Post</b> both answers to Slack</li>
-        </ol>
-        <p class="syn-note mono">A simplified teaching version of the method.</p>
-      </details>
-    </article>
-    <article class="relic panel sy-b2 reveal">
-      <div>
-        <p class="kicker mono">Build II · QA/QC · SQL</p>
-        <h3 id="sy-snap">When The Sheet And The System Disagree.</h3>
-        <p>What was written down in the field should match what the system says. Where the two differed, each mismatch was traced, corrected and explained in writing.</p>
-        <div class="sy-ctl"><button type="button" class="btn" id="sy-replay">Replay</button><button type="button" class="btn" id="sy-skip">Show result</button></div>
-      </div>
-      <figure class="sy-fig sy-led" id="sy-c3" role="group" aria-label="Two ledgers, field sheet and system output. Three mismatched sample records are flagged, resolved with notes, and stamped reproducible.">
-        <div class="sy-lh mono"><span>Field sheet</span><span>System output</span></div>
-        <ol></ol>
-        <ul class="sy-notes mono"></ul>
-        <div class="sy-stamp"><b>Reproducible</b><span class="mono"></span></div>
-        <figcaption class="mono">Synthetic records · depth in cm</figcaption>
-      </figure>
-    </article>
-      <article class="relic panel sy-orch sy-b2 reveal">
-        <div>
-        <p class="kicker mono">Build III · Python</p>
-        <h3>One AI Model Plans. Cheaper Ones Do The Work.</h3>
-        <p>A personal project. Each task is split up and sent to the cheapest AI model that can handle it. A stronger model checks the difficult parts.</p>
-        </div>
-        <figure class="sy-fig sy-orch-fig"><canvas id="sy-c4" role="img" aria-label="A small line diagram: one task enters a router, splits to plan, fetch, draft and check workers tagged by cost tier, and merges into one answer while a cost tally stays below a single large model."></canvas></figure>
-      </article>
+<!-- ============ THE DOOR TO THE DEMOS ============ -->
+<section id="voyage" class="band door" aria-labelledby="voyage-title">
+  <a class="door-planet" href="demos.html" aria-label="Sail to the demos" data-dive><canvas id="planet" aria-hidden="true"></canvas></a>
+  <div class="door-in reveal">
+    <h2 id="voyage-title">Four Demos, Four Floating Islands.</h2>
+    <p class="lede">All four run in the browser.</p>
+    <ul class="door-list">
+      <li><a href="demos.html#lidar">Where The Water Goes Before It Rains</a><span>LiDAR and GIS</span></li>
+      <li><a href="demos.html#layers">Where Would You Sample?</a><span>Soil, wetness and crop health maps</span></li>
+      <li><a href="demos.html#nitrogen">How Much Nitrogen Has The Soil Released?</a><span>Soil science and Python</span></li>
+      <li><a href="demos.html#checks">Checking The Records, Sharing The Work</a><span>Data checks and AI tools</span></li>
+    </ul>
+    <a class="btn door-go" href="demos.html" data-dive>Set sail</a>
   </div>
 </section>
 
@@ -395,7 +224,6 @@
     </div>
   </div>
 </section>
-
 
 <!-- ============ VI · GROUND TRUTH ============ -->
 <section id="ground" class="band" aria-labelledby="ground-title">
@@ -526,7 +354,7 @@
 <section id="finale" class="finale" aria-labelledby="finale-line">
   <canvas id="finale-cv" role="img" aria-label="A one-bit engraving of a Southwestern Ontario field at first light: corn rows running to the rising sun, a woodlot, a bank barn with a silo and fence posts. One small person holding a soil probe looks up at a distant angel of eyed wheels and wings, whose great eye stays open and watches over the field."></canvas>
   <div class="finale-ground" id="finale-ground">
-    <p class="finale-line" id="finale-line">The map isn&rsquo;t finished. That is the good part.</p>
+    <p class="finale-line" id="finale-line">The map isn&rsquo;t finished.</p>
     <button type="button" class="finale-back" id="finale-back">Back to the beginning</button>
   </div>
 </section>
@@ -614,9 +442,7 @@
   <nav class="dock-chapters mono" aria-label="Chapters">
     <a href="#signal" data-ch="signal">Top</a>
     <a href="#descent" data-ch="descent">Descent</a>
-    <a href="#lidar" data-ch="lidar">LiDAR</a>
-    <a href="#layers" data-ch="layers">Layers</a>
-    <a href="#systems" data-ch="systems">Builds</a>
+    <a href="#voyage" data-ch="voyage">Demos</a>
     <a href="#instruments" data-ch="instruments">Hiring</a>
     <a href="#ground" data-ch="ground">Person</a>
     <a href="#oaths" data-ch="oaths">Principles</a>
@@ -628,9 +454,9 @@
 <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 <canvas id="ink" aria-hidden="true"></canvas>
 
-<script src="js/words.js?v=45"></script>
-<script src="js/core.js?v=45"></script>
-<script src="js/ink.js?v=45"></script>
-<script src="js/angel.js?v=45"></script>
+<script src="js/words.js?v=79"></script>
+<script src="js/core.js?v=79"></script>
+<script src="js/ink.js?v=79"></script>
+<script src="js/angel.js?v=79"></script>
 </body>
 </html>
