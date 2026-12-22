@@ -224,7 +224,13 @@ function setPointer(x,y){
 const buf=[];let lp=null; // last ~30 pointer positions (hero-relative fractions, q[2]/q[3] = client px for spacing), in memory only: never stored, never sent
 addEventListener('pointermove',e=>{completeIntro();lp={x:e.clientX,y:e.clientY,t:e.pointerType};const q=buf[buf.length-1];if(!q||Math.hypot(e.clientX-q[2],e.clientY-q[3])>=28){const r=gbox();if(r.width>=1&&r.height>=1){buf.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.clientX,e.clientY]);if(buf.length>30)buf.shift()}}
   if(performance.now()<lockUntil)return;setPointer(e.clientX,e.clientY);ptrDraw()},{passive:true});
-addEventListener('pointerup',e=>{if(e.pointerType==='touch'){over=false;ptrDraw()}},{passive:true});
+/* a finger: the eye follows it through a swipe too (the browser stops sending pointer events once the page scrolls),
+   and looks at the place it left for a moment before it looks away */
+let away=0;
+const touched=e=>{const t=e.touches[0];if(!t)return;clearTimeout(away);completeIntro();lp={x:t.clientX,y:t.clientY,t:'touch'};
+  if(performance.now()<lockUntil)return;setPointer(t.clientX,t.clientY);ptrDraw()};
+addEventListener('touchstart',touched,{passive:true});addEventListener('touchmove',touched,{passive:true});
+for(const n of['touchend','touchcancel'])addEventListener(n,()=>{clearTimeout(away);away=setTimeout(()=>{over=false;lastCX=null;ptrDraw()},1600)},{passive:true});
 document.documentElement.addEventListener('mouseleave',()=>{over=false;ptrDraw()});
 
 /* ---------- scroll: the eye becomes the camera ---------- */

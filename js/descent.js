@@ -792,17 +792,10 @@ function hud(n,ppm){
   rail.forEach((a,i)=>{a.classList.toggle('on',i===n);if(i===n)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')});
 }
 /* a card arrives when the picture has all but landed on its stop (or has come to rest nearest it), and
-   the phone HUD parks where no card overlaps it (else hides) */
+   On phones the cards simply scroll, and pass over the scale at the top (css/words.css) */
 function cardsAndHud(rects,rest){
   const vh=innerHeight;
   rects.forEach((r,i)=>cards[i].classList.toggle('d-on',r.top<vh*.84&&r.bottom>vh*.18&&(Math.abs(Pd-i)<.3||i===rest)));
-  let p='';
-  if(NARROW){
-    const h=hudEl.offsetHeight||40,hit=t=>rects.some(r=>r.bottom>t-8&&r.top<t+h+8);
-    p=!hit(62)?'t':!hit(vh-h-64)?'b':'x';
-  }
-  if(hudEl._p===p)return;hudEl._p=p;
-  Object.assign(hudEl.style,{top:p==='b'?'auto':'',bottom:p==='b'?'64px':'',opacity:p==='x'?'0':''});
 }
 
 /* ====================================================================
@@ -810,6 +803,9 @@ function cardsAndHud(rects,rest){
    ==================================================================== */
 const D={x:0,y:0,vx:0,vy:0,bank:0,pitch:0,alt:1,sc:1,on:false,spin:0};
 const ptr={x:0,y:0,until:0,down:null};
+/* on touch screens the drone itself is the handle: the only place in the section where a finger does not scroll the page */
+const grip=document.createElement('div');let held=null;
+grip.className='d-grip';grip.innerHTML='<span>Drag the drone</span>';grip.setAttribute('aria-hidden','true');fly&&fly.after(grip);
 let survey=0,shot=null,flyCtx=null,drew=false;
 /* the drone holds over the trial strips and drifts in one slow loop, about 28 s round */
 function surveyAt(t){
@@ -891,11 +887,12 @@ function shadowOf(g){
 function gilt(g,w,key){g.lineWidth=key;g.strokeStyle=C.bg;g.stroke();g.lineWidth=w;g.strokeStyle=C.gold;g.stroke()}
 function flight(dt,now,P,box,rects){
   if(!fly)return;
+  grip.style.visibility='hidden';
   const want=P>.2&&P<2.82&&(Site.motion||Math.abs(P-1)<.3);
   if(!want&&!drew){D.on=false;return}
   flyCtx=Site.fitCanvas(fly,1.5).ctx;const g=flyCtx;g.clearRect(0,0,W,H);drew=false;
   const stop=Math.abs(P-1)<.22;
-  if(!stop){shot=null;ptr.until=0}
+  if(!stop){shot=null;ptr.until=0;held=null}
   if(!want){D.on=false;return}
   const size=NARROW?50:80,s0=size/108;
   const cardsIn=rects.map(r=>({l:r.left-box.left,r:r.right-box.left,t:r.top-box.top,b:r.bottom-box.top})).filter(c=>c.b>0&&c.t<H);
@@ -936,6 +933,7 @@ function flight(dt,now,P,box,rects){
   g.save();g.translate(D.x+off,D.y+off*1.1+10);g.rotate(D.bank*.6);g.scale(s0*D.sc*(1-D.alt*.12),s0*D.sc*(1-D.alt*.12));shadowOf(g);g.restore();
   g.save();g.translate(D.x,D.y+bob);g.rotate(D.bank);g.scale(s0*D.sc,s0*D.sc*(1+D.pitch));aircraft(g,D.spin+.6,!Site.motion,3.5/(s0*D.sc));g.restore();
   drew=true;
+  if(stop&&Site.motion){grip.style.visibility='visible';grip.style.transform='translate('+D.x.toFixed(1)+'px,'+D.y.toFixed(1)+'px)'}
 }
 
 /* ====================================================================
@@ -948,9 +946,10 @@ function chase(to,dt){
     const err=to-Pd,d=Math.abs(err);
     if(d>1.5)hurry=true;else if(d<.3)hurry=false;
     if(d<.0012){Pd=to;speed=0;return}
-    /* stops per second: a fall stays on screen about 1.7 s, or 1 s when the page has got well ahead */
-    const fr=Pd-Math.floor(Pd),falling=fr>lo&&fr<hi,fall=(hi-lo)/(hurry?1:1.7),cap=falling?fall:hurry?2.4:.8;
-    const want=Math.sign(err)*Math.min(cap,d/.09,Math.sqrt(8*d)),a=(hurry&&!falling?30:6)*h;
+    /* stops per second: a fall stays on screen about 1.7 s, or 1 s when the page has got well ahead.
+       On a phone the card is already there when the finger lifts, so the picture keeps up: .75 s, or .4 */
+    const fr=Pd-Math.floor(Pd),falling=fr>lo&&fr<hi,fall=(hi-lo)/(NARROW?(hurry?.4:.75):hurry?1:1.7),cap=falling?fall:hurry?(NARROW?4:2.4):NARROW?1.6:.8;
+    const want=Math.sign(err)*Math.min(cap,d/.09,Math.sqrt(8*d)),a=(hurry&&!falling?30:NARROW?16:6)*h;
     speed+=clamp(want-speed,-a,a);
     if(falling)speed=clamp(speed,-fall,fall);
     Pd+=speed*h;
@@ -1049,7 +1048,22 @@ sec.addEventListener('pointermove',e=>{
   if(!onField(e)){ptr.until=0;return}
   Object.assign(ptr,local(e));ptr.until=performance.now()/1000+2.5;
 },{passive:true});
-sec.addEventListener('pointerleave',()=>{ptr.until=0},{passive:true});
+sec.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')ptr.until=0},{passive:true});
+const carry=e=>{const p=local(e);ptr.x=clamp(p.x+held.dx,20,W-20);ptr.y=clamp(p.y+held.dy,70,H-40);ptr.until=1e12};
+grip.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse')return;e.stopPropagation();const p=local(e);
+  held={id:e.pointerId,dx:D.x-p.x,dy:D.y-p.y,x:e.clientX,y:e.clientY};try{grip.setPointerCapture(e.pointerId)}catch(_){}
+  carry(e);
+});
+grip.addEventListener('pointermove',e=>{
+  if(!held||held.id!==e.pointerId)return;e.stopPropagation();carry(e);
+  if(Math.hypot(e.clientX-held.x,e.clientY-held.y)>12)grip.classList.add('used');
+});
+/* let go: it takes its picture there, and stays until the page moves on */
+for(const n of['pointerup','pointercancel'])grip.addEventListener(n,e=>{
+  if(!held||held.id!==e.pointerId)return;e.stopPropagation();held=null;if(n==='pointerup')shot={x:D.x,y:D.y,t:0,wait:0,lit:false};
+});
+grip.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 sec.addEventListener('pointerdown',e=>{ptr.down=onField(e)&&!e.button?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null},{passive:true});
 sec.addEventListener('pointercancel',()=>{ptr.down=null},{passive:true});
 sec.addEventListener('pointerup',e=>{
@@ -1058,7 +1072,7 @@ sec.addEventListener('pointerup',e=>{
   shot={...local(e),t:0,wait:0,lit:false};ptr.until=0;
 },{passive:true});
 /* ---------- the page settles on each written card, so none is scrolled past by accident ----------
-   Wheel and trackpad: one gesture, one stop. Touch, keys and the scroll bar: when the page comes to rest
+   Wheel and trackpad: one gesture, one stop. A finger is left alone. Keys and the scroll bar: when the page comes to rest
    between two stops it carries on to the next one in the same direction. Past either end it scrolls freely. */
 const offs=()=>{const vc=innerHeight/2;return steps.map(q=>{const b=q.getBoundingClientRect();return b.top+b.height/2-vc})};
 let glide=0,lockTo=0,lastWheel=0,lastSize=0,lastY=scrollY,dir=0,resting=0,finger=false;
@@ -1090,8 +1104,9 @@ addEventListener('wheel',e=>{
   if(size<4)return;                       /* the last breath of a trackpad fling */
   settleOn(i);lockTo=now+1500;
 },{passive:false});
-addEventListener('touchstart',()=>{finger=true;unglide()},{passive:true});
-for(const t of['touchend','touchcancel'])addEventListener(t,()=>{finger=false;rest()},{passive:true});
+/* once a finger has been used the page never moves by itself, until a wheel or a key is */
+addEventListener('touchstart',()=>{finger=true;clearTimeout(resting);unglide()},{passive:true});
+for(const t of['wheel','keydown'])addEventListener(t,()=>{finger=false},{passive:true});
 addEventListener('pointerdown',unglide,{passive:true});
 function rest(){
   clearTimeout(resting);
@@ -1101,7 +1116,7 @@ function rest(){
     const i=nextStop(dir);if(i>=0)settleOn(i);
   },180);
 }
-addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-lastY)>1)dir=Math.sign(y-lastY);lastY=y;if(!glide)rest()},{passive:true});
+addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-lastY)>1)dir=Math.sign(y-lastY);lastY=y;if(!glide&&!finger)rest()},{passive:true});
 
 /* cards stay readable without this class; it only adds their arrival and leaving */
 sec.classList.add('d-armed');

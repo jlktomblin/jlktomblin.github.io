@@ -145,7 +145,7 @@ const foam=(half)=>{
     [[-7.2,1.6],[-9.9,2],[7.6,1.8],[9.6,2],[5.2,1.4],[-5.2,1.1]].forEach((c,i)=>clump(c[0],c[1],.75,.48,i*3));
   }];
   ISLES.forEach((f,k)=>{o=k*w*h*4;f();foam(11.7)});
-  return{w,h,out,W,Y0,Y1};
+  return{w,h,out,Y0,u};
 }
-window.engraveIsles=engrave;
+onmessage=e=>{const P=engrave(e.data);postMessage(P,[P.out.buffer])}; /* sea.js runs this file as a worker */
 })();

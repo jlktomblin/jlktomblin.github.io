@@ -243,7 +243,11 @@ function load(id){let last;(SCENES[id]||[]).forEach(n=>{if(added[n])return;added
   last=document.createElement('script');last.src=url(n);last.async=false;document.body.appendChild(last)});return last}
 /* A jump (dock, link, #hash) loads everything above the target too. Some scenes add height as they arrive,
    so the target is aimed at again once the last one has run. */
+/* the sections below the first screen are laid out when the browser is idle, never in the middle of a swipe */
+const full=()=>root.classList.remove('first');
+addEventListener('load',()=>window.requestIdleCallback?requestIdleCallback(full,{timeout:1200}):setTimeout(full,600));addEventListener('keydown',full,{once:true});
 function jump(hash){
+  full();
   const id=hash.slice(1),i=IDS.indexOf(id.replace(/^stop-.*/,'descent').replace(/-demo$/,'').replace(/^(nitrogen|checks|shore)$/,'systems'));if(i<0)return;
   let last;IDS.slice(0,i+2).forEach(k=>last=load(k)||last);
   last&&last.addEventListener('load',()=>{
@@ -259,8 +263,12 @@ function settle(){
   if(settled)return;settled=true;
   const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){near.unobserve(e.target);load(e.target.id)}}),{rootMargin:'150% 0px'});
   IDS.forEach(id=>{const el=document.getElementById(id);if(el)near.observe(el)});
-  (window.requestIdleCallback||setTimeout)(()=>new Set(IDS.flatMap(id=>SCENES[id])).forEach(n=>{if(!added[n]){
-    const l=document.createElement('link');l.rel='prefetch';l.href=url(n);document.head.appendChild(l)}}));
+  (window.requestIdleCallback||setTimeout)(()=>{
+    const early=h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)};
+    new Set(IDS.flatMap(id=>SCENES[id])).forEach(n=>{if(!added[n])early(url(n))});
+    /* from the home page, the demos are the likely next stop */
+    if(document.getElementById('voyage')){early('demos.html');['sea','isles'].forEach(n=>early(url(n)));early('css/sea.css'+(ver&&'?'+ver))}
+  });
 }
 ['scroll','wheel','touchstart','pointerdown','keydown'].forEach(t=>addEventListener(t,settle,{once:true,passive:true}));
 addEventListener('DOMContentLoaded',()=>{jump(location.hash);setTimeout(settle,1800)}); // after ink and angel have run

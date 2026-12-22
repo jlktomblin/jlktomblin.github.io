@@ -19,18 +19,25 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://jlktomblin.github.io/assets/og-demos.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230B0B0C'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23EDE6D6' stroke-width='3'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='8' fill='%23EDE6D6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%230B0B0C'/%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23C9A24B' stroke-width='2' stroke-dasharray='2 4'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Jacquard+24&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=82">
-<link rel="stylesheet" href="css/lidar.css?v=82">
-<link rel="stylesheet" href="css/layers.css?v=82">
-<link rel="stylesheet" href="css/systems.css?v=82">
-<link rel="stylesheet" href="css/atlas.css?v=82">
-<link rel="stylesheet" href="css/soil.css?v=82">
-<link rel="stylesheet" href="css/words.css?v=82">
-<link rel="stylesheet" href="css/sea.css?v=82">
+<link rel="preload" as="image" fetchpriority="low" type="image/webp" href="assets/sea/w660.webp" media="(min-aspect-ratio:9/10) and (max-height:720px) and (max-width:1920px)">
+<link rel="preload" as="image" fetchpriority="low" type="image/webp" href="assets/sea/w780.webp" media="(min-aspect-ratio:9/10) and (min-height:720.02px) and (max-height:840px) and (max-width:1920px)">
+<link rel="preload" as="image" fetchpriority="low" type="image/webp" href="assets/sea/w900.webp" media="(min-aspect-ratio:9/10) and (min-height:840.02px) and (max-height:980px) and (max-width:1920px)">
+<link rel="preload" as="image" fetchpriority="low" type="image/webp" href="assets/sea/w1080.webp" media="(min-aspect-ratio:9/10) and (min-height:980.02px) and (max-height:1080px) and (max-width:1920px)">
+<link rel="preload" as="image" fetchpriority="low" type="image/webp" href="assets/sea/w1300.webp" media="(min-aspect-ratio:9/10) and (min-height:1080.02px),(min-aspect-ratio:9/10) and (min-width:1920.02px)">
+<link rel="preload" as="image" fetchpriority="low" type="image/webp" href="assets/sea/t760.webp" media="(max-aspect-ratio:899/1000) and (max-width:759.98px) and (max-height:760px)">
+<link rel="preload" as="image" fetchpriority="low" type="image/webp" href="assets/sea/t880.webp" media="(max-aspect-ratio:899/1000) and (max-width:759.98px) and (min-height:760.02px)">
+<link rel="preload" as="image" fetchpriority="low" type="image/webp" href="assets/sea/t1180.webp" media="(max-aspect-ratio:899/1000) and (min-width:760px)">
+<link rel="stylesheet" href="css/site.css?v=94">
+<link rel="stylesheet" href="css/lidar.css?v=94">
+<link rel="stylesheet" href="css/layers.css?v=94">
+<link rel="stylesheet" href="css/systems.css?v=94">
+<link rel="stylesheet" href="css/atlas.css?v=94">
+<link rel="stylesheet" href="css/soil.css?v=94">
+<link rel="stylesheet" href="css/words.css?v=94">
+<link rel="stylesheet" href="css/sea.css?v=94">
 <script>document.documentElement.dataset.realm='obsidian'</script>
+<script>try{if(!location.hash&&performance.getEntriesByType('navigation')[0].type==='navigate')document.documentElement.classList.add('first')}catch(e){}</script>
 </head>
 <body class="voyage">
 <canvas id="sea" aria-hidden="true"></canvas>
@@ -330,10 +337,9 @@ swapped = sorted(sheet_only_id) == sorted(system_only_id)</pre>
 <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 <canvas id="ink" aria-hidden="true"></canvas>
 
-<script src="js/words.js?v=82"></script>
-<script src="js/core.js?v=82"></script>
-<script src="js/ink.js?v=82"></script>
-<script src="js/isles.js?v=82"></script>
-<script src="js/sea.js?v=82"></script>
+<script src="js/words.js?v=94"></script>
+<script src="js/core.js?v=94"></script>
+<script src="js/ink.js?v=94"></script>
+<script src="js/sea.js?v=94"></script>
 </body>
 </html>

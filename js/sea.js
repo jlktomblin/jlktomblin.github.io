@@ -7,7 +7,7 @@
 const Site=window.Site,cv=document.getElementById('sea');
 if(!Site||!cv)return;
 const clamp=Site.clamp,mixn=(a,b,u)=>a+(b-a)*u,ease=u=>u*u*(3-2*u);
-const gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});
+let gl=null; /* begun after the first paint, at the foot of the drawing part: the words come first */
 
 /* ---------- the world ---------- */
 /* x, z, radius, kind (0 floats on the swell, 1 is fixed land) */
@@ -91,8 +91,8 @@ void wheel(vec2 p,bool tall,float f,bool lo){
   if(r>R+.06||p.y<.008)return;
   float sx=.34+.09*sin(uT*.06);vec2 e=vec2(v.x/sx,v.y);float r2=length(e);
   float inner=(r2-Rm)*r2/(length(vec2(e.x/sx,e.y))*w*.85+1e-5),outer=(r-Rm)/w;
-  if(abs(inner)<1.3&&(abs(outer)>1.3||v.x<0.))rim(inner,atan(e.x,e.y),28.,Rm,w*.85,-uT*.025,f,lo);
-  else if(abs(outer)<1.3)rim(outer,atan(v.x,v.y),34.,Rm,w,uT*.018,f,lo);
+  bool in_=abs(inner)<1.3&&(abs(outer)>1.3||v.x<0.);
+  if(in_||abs(outer)<1.3)rim(in_?inner:outer,in_?atan(e.x,e.y):atan(v.x,v.y),in_?28.:34.,Rm,in_?w*.85:w,uT*(in_?-.025:.018),f,lo);
 }
 #endif
 #ifdef S1
@@ -250,12 +250,12 @@ void birds(vec3 d){
 }
 void main(){
   B=bayer(ivec2(gl_FragCoord.xy));DOT=2./(1.35*uRes.y);bool tall=uRes.x<uRes.y*.9;
-  if(uEnv>.5){ /* the whole sky laid out flat, small, for the water to look up */
-    vec2 v=gl_FragCoord.xy/ENV;float e=v.y*v.y,a=uYaw+(v.x-.5)*3.2,c=sqrt(max(0.,1.-e*e));
-    skyTone(vec3(sin(a)*c,e,cos(a)*c),true);O=vec4(clamp(Tn,0.,1.),Au,0.,1.);return;
-  }
+  bool flat_=uEnv>.5; /* the whole sky laid out flat, small, for the water to look up */
   vec2 q=(gl_FragCoord.xy*2.-uRes)/uRes.y;vec3 rd=normalize(q.x*uX+q.y*uY+1.35*uZ);
-  skyTone(rd,false);birds(rd);show(q,tall);
+  if(flat_){vec2 v=gl_FragCoord.xy/ENV;float e=v.y*v.y,a=uYaw+(v.x-.5)*3.2,c=sqrt(max(0.,1.-e*e));rd=vec3(sin(a)*c,e,cos(a)*c);}
+  skyTone(rd,flat_); /* called once for both: each call is a full copy to build */
+  if(flat_){O=vec4(clamp(Tn,0.,1.),Au,0.,1.);return;}
+  birds(rd);show(q,tall);
 }`;
 const SEA=`float swell(vec2 p){
   float d=1.;for(int i=0;i<5;i++)d*=smoothstep(uI[i].z+5.,uI[i].z+30.,length(p-uI[i].xy));
@@ -292,11 +292,16 @@ void main(){
   B=bayer(ip);DOT=2./(1.35*uRes.y);
   bool tall=uRes.x<uRes.y*.9;
   float t=0.,m=0.,hit=0.,far=260.,graze=0.,edge=0.,wet=0.;vec3 rr=rd;vec3 p=uRo;
+  /* the march, and on land three more turns of the same loop for the slope: one copy of ground() builds twice as fast */
+  int k=0;float e0=0.;vec3 hs=vec3(0.);
   if(rd.y<.2){
     if(rd.y<0.)t=max(0.,(uRo.y-5.2)/-rd.y);
-    for(int i=0;i<56;i++){
-      p=uRo+rd*t;float h=p.y-ground(p.xz,m),tol=t*DOT;
-      if(h<.6*tol){hit=1.;break;}
+    for(int i=0;i<59;i++){
+      if(k==0){if(i>55)break;p=uRo+rd*t;}
+      float mm,g=ground(k==0?p.xz:p.xz+e0*vec2(k==2,k==3),mm);
+      if(k>0){hs+=g*vec3(k==1,k==2,k==3);if(++k>3)break;continue;}
+      m=mm;float h=p.y-g,tol=t*DOT;
+      if(h<.6*tol){hit=1.;if(m<=.3)break;k=1;e0=.04+.006*t;continue;}
       /* a ray that all but touches a crest and goes on draws that crest's edge of light */
       if(h<2.2*tol)graze=t;else if(graze>0.&&h>5.*tol)edge=graze;
       t+=max(h/(max(-rd.y,0.)+.4),.01*t);
@@ -307,18 +312,17 @@ void main(){
   if(hit>.5){
     far=t;vec2 a=p.xz;
     if(m>.3){
-      float e=.04+.006*t,mm,h0=ground(a,mm);
-      vec3 n=normalize(vec3(h0-ground(a+vec2(e,0),mm),e,h0-ground(a+vec2(0,e),mm)));
+      vec3 n=normalize(vec3(hs.x-hs.y,max(e0,.01),hs.x-hs.z));
       float light=max(dot(n,normalize(vec3(-.55,.6,.45))),0.),g=noise(a*vec2(7.,3.));
       float P=exp2(ceil(log2(5.5*t*DOT)));                              /* solid dark ground, a few long strokes where the light falls */
       Au=0.;Tn=light>.5&&g>.34?.24+.3*(light-.5):0.;
       Lc=(p.y*1.6+a.y*.22+.1*noise(a*1.3))/P;Lw=t*DOT/P;Tn=Tn>0.?max(Tn,Lw*1.05):0.;
       if(m<.55&&noise(a*1.6)>.3)put(1.,0.,1.);                          /* one foam line */
     }else{
-      float e=.08+.008*t,h0=swell(a)+chop(a);
-      vec3 n=normalize(vec3(h0-swell(a+vec2(e,0))-chop(a+vec2(e,0)),e,h0-swell(a+vec2(0,e))-chop(a+vec2(0,e))));
+      float e=.08+.008*t;vec3 w3=vec3(0.);for(int j=0;j<3;j++){vec2 b=a+e*vec2(j==1,j==2);w3+=(swell(b)+chop(b))*vec3(j==0,j==1,j==2);}
+      float h0=w3.x;vec3 n=normalize(vec3(h0-w3.y,e,h0-w3.z));
       vec3 r=reflect(rd,n);r.y=abs(r.y);rr=r;wet=t;
-      vec2 en=texture(uEnvT,vec2((atan(r.x,r.z)-uYaw)/3.2+.5,sqrt(r.y))).rg;
+      vec2 en=textureLod(uEnvT,vec2((atan(r.x,r.z)-uYaw)/3.2+.5,sqrt(r.y)),0.).rg;
       float shine=en.r,gold=en.g,fr=pow(1.-max(dot(n,-rd),0.),3.);
       float crest=smoothstep(.3,3.8,h0),light=max(dot(n,normalize(vec3(-.35,.5,.8))),0.);
       float tone=uL.z*(.07+.16*light*light+.42*crest+.12*smoothstep(.02,.22,chop(a)/.5+.1)*exp(-t*.02));
@@ -430,14 +434,21 @@ const BASE=new Float32Array(5),L4=new Float32Array(4),RIP=new Float32Array(16);
 let px=2,s=null,vel=0,time=8,last=0,open=false,busy=0,ptrX=0,ptrY=0,lookX=0,lookY=0,ripAt=0,cam=null,seen=false;
 /* the plates are cut to the dots of this screen, and cut again if it changes shape */
 let cutFor=0,recut=0,PL=[1,0,1,1];
+const graver=new Worker('js/isles.js?'+(document.currentScript.src.split('?')[1]||''));
+let asked=0,plates=null;
+graver.onmessage=e=>{plates=e.data;wake()};
+/* true once there are plates to print from. The engraving is done in a worker, while the programs build */
 function cutPlates(tall){
-  const u=stand(1,tall)*2/(1.35*cv.height);if(Math.abs(u/cutFor-1)<.02)return;
-  if(cutFor&&!recut){recut=setTimeout(()=>{recut=0;cutFor=0;wake()},400);return}
-  if(cutFor)return;
-  cutFor=u;const P=window.engraveIsles(u),t=gl.TEXTURE_2D_ARRAY;
+  const u=stand(1,tall)*2/(1.35*cv.height);
+  if(Math.abs(u/asked-1)>=.02||!asked){
+    if(!asked){asked=u;graver.postMessage(u)}
+    else if(!recut)recut=setTimeout(()=>{recut=0;asked=0;wake()},400);
+  }
+  if(!gl||!plates||plates.u===cutFor)return cutFor>0;
+  const P=plates,t=gl.TEXTURE_2D_ARRAY;cutFor=P.u;
   gl.texImage3D(t,0,gl.RGBA8,P.w,P.h,5,0,gl.RGBA,gl.UNSIGNED_BYTE,P.out);gl.generateMipmap(t);
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST_MIPMAP_NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(t,k,v);
-  PL=[P.w*u/2,P.Y0,P.h*u,u];
+  PL=[P.w*P.u/2,P.Y0,P.h*P.u,P.u];return true;
 }
 function size(){
   px=innerWidth<760?1.3:2; /* a small screen is held closer: finer dots */
@@ -452,9 +463,7 @@ function onWater(cx,cy){
   return t>0&&t<90?[cam.ro[0]+d[0]*t,cam.ro[2]+d[2]*t]:null;
 }
 function draw(){
-  const sk=pickSky();if(!ready(sea)||!sk)return false;
-  size();
-  const tall=innerWidth<innerHeight*.9;cutPlates(tall);
+  size();const tall=innerWidth<innerHeight*.9,cut=cutPlates(tall),sk=pickSky();if(!cut||!ready(sea)||!sk)return false;
   const c=camera(s,tall);
   /* at sea the eye rides the swell gently; ashore it stands on the island and moves with it */
   const y=mixn(5.4+swell(c[0],c[1],time)*.6,swell(c[0],c[1],time)*.95+bump(c[0],c[1])+2.2,c[4])+(s>4.4?(s-4.4)*1.6:0);
@@ -499,14 +508,17 @@ function step(t){
   const dt=Math.min(.25,last?(t-last)/1000:.03);last=t;
   /* the ship has weight: it gathers way, and has a top speed */
   const err=to-s,cap=Math.max(.62,Math.abs(err)*1.5),want=clamp(err*2.6,-cap,cap);vel+=(want-vel)*Math.min(1,dt*3.2);s=Math.abs(err)<.0004?to:s+vel*dt;if(covered){s+=(to-s)*.35;vel=0} // hidden behind a demo: just keep up
-  time+=dt*(covered?.5:1);lookX+=(ptrX-lookX)*Math.min(1,dt*2.4);lookY+=(ptrY-lookY)*Math.min(1,dt*2.4);
+  if(seen)time+=dt*(covered?.5:1); /* the clock starts with the first frame, which is the one in assets/sea */
+  lookX+=(ptrX-lookX)*Math.min(1,dt*2.4);lookY+=(ptrY-lookY)*Math.min(1,dt*2.4);
   draw();
   /* the dots never grow: the fine grain is the drawing. A slow machine simply sails at fewer frames */
 }
 const wake=()=>{if(!busy)busy=requestAnimationFrame(step)};
-let drawn=!!gl;
-if(gl)try{compile()}catch(e){console.error(e);drawn=false} /* no sea, but the chart and the sailing still work */
-if(drawn){
+/* the plates can be engraved before there is anything to print them with */
+size();cutPlates(innerWidth<innerHeight*.9);
+function begin(){
+  gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});if(!gl)return;
+  try{compile()}catch(e){console.error(e);gl=null;return} /* no sea, but the still picture, the chart and the sailing are there */
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(busy);busy=1});
   cv.addEventListener('webglcontextrestored',()=>{compile();busy=0;wake()});
   addEventListener('scroll',wake,{passive:true});addEventListener('resize',wake);document.addEventListener('visibilitychange',()=>{last=0;wake()});
@@ -519,6 +531,10 @@ if(drawn){
   },{passive:true});
   wake();
 }
+/* starting WebGL keeps the graphics card from showing anything else, so wait until the words are on the screen */
+{let on=false;const go=()=>{if(!on){on=true;begin()}};
+  try{new PerformanceObserver(l=>{if(l.getEntriesByName('first-contentful-paint').length)go()}).observe({type:'paint',buffered:true})}catch(e){go()}
+  setTimeout(go,1500)}
 
 /* ---------- the chart: a gold diamond travels along it as the page sails ---------- */
 const chart=document.querySelector('.chart'),markEl=chart&&chart.querySelector('.chart-mark'),path=chart&&chart.querySelector('path'),links=chart?[...chart.querySelectorAll('a')]:[];
